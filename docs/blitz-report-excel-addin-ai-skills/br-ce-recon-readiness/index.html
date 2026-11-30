@@ -34,6 +34,9 @@ management period close.
 
 ## Inputs
 - **Bank Account** (one or several) — required; **Period** / statement date range.
+- **Responsibility** — a `Cash Management` responsibility that can access every bank account (scope
+  check `CE Transactions Available for Reconciliation` → `Bank Account Name`), chosen as br-run-reports&#x27;
+  reference *Responsibility for a module check* describes. Pass it to every run.
 
 ## Reports used (authoritative names — do NOT broad-search for them)
 These exact report names are known. When you ask br-run-reports to run one, pass the

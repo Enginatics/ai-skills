@@ -38,6 +38,9 @@ the uninvoiced receipts backlog", "receipt accrual reconciliation status".
 ## Inputs
 - **Operating Unit** — required; **Period**. *(Optional:* materiality $ for the accrual variance —
   default in CONFIG.)*
+- **Responsibility** — the one the orchestrator passes, else a `Purchasing` responsibility that can
+  access the operating unit (scope check `CST AP and PO Accrual Reconciliation` → `Operating Unit`),
+  chosen as br-run-reports' reference *Responsibility for a module check* describes. Pass it to every run.
 
 ## Reports used (authoritative names — do NOT broad-search for them)
 Pass the **documented name directly** to br-run-reports — no discovery search first. **Fallback:**

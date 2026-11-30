@@ -39,6 +39,11 @@ skill is **read-only**: it reconciles and reports; it changes nothing.
 
 ## Inputs
 - **Ledger** (required); **Period**; *optional:* which subledgers to include (default AP, AR, INV, FA).
+- **Responsibility per source report** — each report runs under a responsibility of its own module
+  (`Payables`, `Receivables`, `Inventory`, `Assets`, `General Ledger`) that can access its scope (scope
+  check on the report's own `Operating Unit`, `Ledger`, `Organization Code` or `Book` parameter), as
+  br-run-reports' reference *Responsibility for a module check* describes: a GL figure tied against a
+  subledger report that saw nothing shows a false difference.
 - **AR explainer** (opt-in, asked once up front): explain the AR difference per customer. It runs
   one more report and the drills of the reference, so it is offered, never run by default.
 
@@ -54,13 +59,13 @@ parameters only if you need an exact LOV spelling. **Fallback:** only if a run r
 | `AR Aging to GL Reconciliation` | Ledger + Period + **Period From** (the first period of that financial year; always pass it: omitted, the add-in sends a default computed for another period) | per receivable account the GL closing balance, the aging's AR closing balance, the difference and the reconciling items; template `Customer Differences` for the explainer. On `#BLITZ_REPORT_NOT_FOUND` (a Blitz Report build before this report) use `AR to GL Reconciliation`, which ties only the period's Receivables activity, and say so |
 | `CST Period Close Subinventory Value` (+ `CST AP and PO Accrual Reconciliation`) | Org / Ledger + Period | INV value |
 | `FA Journal Entry Reserve Ledger` | Book + Period | FA cost + reserve |
-| `GL Trial Balance Detail` | Ledger + Period | GL control balances (all four tie-outs) |
+| `GL Trial Balance - Detail` | Ledger + Period | GL control balances (all four tie-outs) |
 
 ## CONFIG
 ### Subledger → source report → GL control account
 | Subledger | Subledger balance source | GL side | Tie-out |
 |---|---|---|---|
-| AP | `AP Trial Balance` (liability ending balance) | GL liability control account (`GL Trial Balance Detail`) | AP ending = GL liability |
+| AP | `AP Trial Balance` (liability ending balance) | GL liability control account (`GL Trial Balance - Detail`) | AP ending = GL liability |
 | AR | `AR Aging to GL Reconciliation` (AR Closing Balance) | its own GL Closing Balance per receivable account | AR closing = GL closing per account; the report's Closing Difference |
 | INV | `CST Period Close Subinventory Value` (+ `CST AP and PO Accrual Reconciliation`) | GL inventory / accrual accounts | INV value = GL inventory |
 | FA | `FA Journal Entry Reserve Ledger` (cost + reserve) | GL asset / accumulated-depreciation accounts | FA = GL asset accounts |
@@ -74,7 +79,7 @@ parameters only if you need an exact LOV spelling. **Fallback:** only if a run r
 `Subledger_GL_Recon` (first), then one sheet per subledger (`AP_TB`, `AR_GL`, [`AR_GL_Explained`], `INV_Value`, `FA_Reserve`), GL balance sheet last.
 
 ## Pipeline
-1. **Extract — DELEGATE.** For each included subledger, br-run-reports runs its source report (CONFIG) for the Ledger+Period, plus **"GL Trial Balance Detail"** for the GL control balances. Wait for each; do nothing mid-run.
+1. **Extract — DELEGATE.** For each included subledger, br-run-reports runs its source report (CONFIG) for the Ledger+Period, plus **"GL Trial Balance - Detail"** for the GL control balances. Wait for each; do nothing mid-run.
 2. **Anchor & tie-out** *(single `execute_office_js` call)*. In one call: read each subledger's ending balance and the matching GL control balance (the **reconciliation anchor** for the final step), compute variance = subledger − GL per subledger, and classify per CONFIG materiality. Trust formula_results from the write call. No re-read needed here.
 3. **Scorecard** *(single `execute_office_js` call)* (delegate to br-data-dashboard if it fires; else build inline). Write all sections to `Subledger_GL_Recon` in one call: the tie-out table (subledger, subledger balance, GL balance, variance, status), the RAG banner, and the worst-variance highlight.
    - **Build mechanics (learned on a real run):** build on a NEW sheet at **position 0** (first tab); leave each report on the sheet br-run-reports created (its report name) — do NOT rename it, the dashboard links to it. **Do NOT use a multi-row `copyToRange`** to fill formula rows (it can latch onto the wrong source box and duplicate headers into the data) — write each row's formula explicitly. After building, scan **beyond** the dashboard's column range, clear any stray cells, and widen amount columns so values don't render as `######`.

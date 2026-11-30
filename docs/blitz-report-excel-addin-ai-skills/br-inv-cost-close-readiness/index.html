@@ -36,6 +36,11 @@ accounting, pending cost adjustments.
 
 ## Inputs
 - **Organization Code** (one or several; ask which orgs) — required; **Period** (Period From / Period To).
+- **Responsibility** — the one the orchestrator passes, else an `Inventory` (then `Cost Management`)
+  responsibility whose access holds every organization (scope check `INV Period Close Pending
+  Transactions` → `Organization Code`), chosen as br-run-reports&#x27; reference *Responsibility for a module
+  check* describes. Pass it to every run: under a responsibility without access to an organization,
+  every report of this skill returns no rows for it and the organization looks clean.
 
 ## Reports used (authoritative names — do NOT broad-search for them)
 These exact report names are known. When you ask br-run-reports to run one, pass the

@@ -211,6 +211,7 @@ Whether you hand-author the XML or generate it, these four decide correctness an
 - `.ldt` from a newer EBS may not FNDLOAD on an older conversion instance.
 - Wrapper + child (temp table + BIP child) programs convert to ONE report via `<DB_PACKAGE>` before/after-report triggers (`xxen_xdo.before_report` writes bind-anchor values into same-named package variables; `afterreport` cleans up). Warm per-row lookup caches set-based in `beforereport`.
 - Noetix views: closure gathered into `noetix/`; transform catalogue (`#` wrapper views → base tables, ACL maps → `hr_operating_units`/`gl_ledgers`/MOAC, `xxk_gl_acct` → `gcck` + `&segment_columns`, `noetix_env_pkg.get_language` → `userenv('lang')`, drop `A$*`); parameters designed from the standard library.
+- Oracle's generated business views (`INVFG_ITEM_CATEGORY_ASGNS`, `INVFG_ORGANIZATION_ITEMS`, `OEFG_ORDER_LINES` and the like) are standard objects: read their text on the conversion instance instead of asking the customer for it. In `INVFG_ITEM_CATEGORY_ASGNS` `CATEGORY_TYPE_NAME` is the category set, `CATEGORY_NAME` the concatenated category segments, and each `<SEGMENT>_<structure id>` column is the plain `segmentN` of the row with no structure filter, so two such columns with different structure ids on one row are two segments of the same category.
 
 ## Value fidelity (the acceptance of every delivery)
 

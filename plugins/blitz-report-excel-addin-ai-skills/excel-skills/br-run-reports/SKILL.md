@@ -45,6 +45,10 @@ reference. This file is only the summary.
 ## Core rules (full list in the reference)
 
 - Use report and parameter names EXACTLY as the discovery functions return them.
+- A check of a module (close readiness, exceptions, reconciliation) runs that module's reports under a
+  responsibility of the module that can access the scope, not the current one: the reference's
+  *Responsibility for a module check*. Under another responsibility an organization's data can come
+  back empty and read as "nothing pending".
 - Keep every helper formula on `blitz_`; never activate that sheet; when finished clear it and hide
   it. Never delete a sheet: a deletion by the assistant can crash Excel. The report data lands on
   its own new sheet - that is the user's deliverable, leave it visible.

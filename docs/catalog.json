@@ -475,7 +475,8 @@
     "reports": [
       "CAC Accounting Period Status",
       "GL Journals",
-      "GL Period Status"
+      "GL Period Status",
+      "GL Trial Balance - Detail"
     ],
     "download": "plugins/blitz-report-excel-addin-ai-skills/zips/br-gl-close-readiness.zip",
     "path": "plugins/blitz-report-excel-addin-ai-skills/excel-skills/br-gl-close-readiness",
@@ -908,10 +909,11 @@
     "title": "Month-End Close Readiness Orchestrator",
     "type": "excel",
     "category": "Period Close",
-    "description": "Orchestrate a full Oracle EBS month-end close readiness assessment in Excel: run the per-module readiness checks (AP, AR, Inventory/Costing, FA, GL), the close-process monitor, and the subledger-to-GL reconciliation, then assemble one master scorecard with a per-module red/amber/green status, the ranked blockers, and the recommended close sequence. Use when the user asks \"are we ready to close {period}\", \"month-end readiness\", or a full close status.",
+    "description": "Orchestrate a full Oracle EBS month-end close readiness assessment in Excel: run the per-module readiness checks (AP, AR, Inventory/Costing, GL, and Fixed Assets for a named book), the close-process monitor, and the subledger-to-GL reconciliation, then assemble one master scorecard with a per-module red/amber/green status, the ranked blockers, and the recommended close sequence. Use when the user asks \"are we ready to close {period}\", \"month-end readiness\", or a full close status.",
     "writes": false,
     "reports": [
       "AP Period Close Exceptions",
+      "AR Autoinvoice Interface",
       "CAC Accounting Period Status",
       "FND Concurrent Requests",
       "GL Period Status",
@@ -935,7 +937,8 @@
     "reports": [
       "AR Aging to GL Reconciliation",
       "CST Period Close Subinventory Value",
-      "FA Journal Entry Reserve Ledger"
+      "FA Journal Entry Reserve Ledger",
+      "GL Trial Balance - Detail"
     ],
     "download": "plugins/blitz-report-excel-addin-ai-skills/zips/br-subledger-gl-reconciliation.zip",
     "path": "plugins/blitz-report-excel-addin-ai-skills/excel-skills/br-subledger-gl-reconciliation",

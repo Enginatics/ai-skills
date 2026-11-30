@@ -37,6 +37,26 @@ Every discovery/run function below takes an optional trailing **`environment`** 
 - When the user names an environment/responsibility, pass the SAME values to the parameter-inspection
   AND the run, so the parameters/LOVs you see match where the report will actually run.
 
+## Responsibility for a module check
+A report returns only the data its responsibility can access: an inventory report run under a General
+Ledger responsibility returns no rows for an organization outside that responsibility's access, which
+reads as "nothing pending". A skill that judges a module (close readiness, exceptions, reconciliation)
+therefore runs each module's reports under a responsibility of that module with access to the scope
+(operating unit, organization, ledger, book), never simply the current one:
+1. Unless the user named a responsibility for the module, list them once: `=br_responsibilities_external()`.
+2. Candidates are the names containing the module's word (the skill names it, e.g. `Payables`,
+   `Inventory`); try first those that also contain the operating unit or ledger name.
+3. Check a candidate with the list of values of the parameter that takes the scope value:
+   `=br_param_values_external("<report>","<scope parameter>","","","<responsibility>")`. It fits when
+   every scope value is in the list (that list follows the same access as the report's data). Write the
+   checks of all modules in one operation; for a module whose candidate fails, check its next
+   candidate (at most three per module).
+4. Pass the module's responsibility as the last argument of every discovery and run call of that
+   module: `=br_run_report_external("<Report>","<params>","","","<responsibility>")`. The selection is
+   sticky, so a call without it runs under whatever the previous call selected.
+5. No responsibility fits: show the module as `Not assessed (no responsibility with access to <scope>)`
+   and say so in the answer. Never score it, and never run it under a responsibility that failed the check.
+
 ## Keep the workbook tidy — use a hidden helper sheet
 Do all discovery (`br_report_list_external`, `br_report_params_external`), the run trigger, the
 status check, and any intermediate/helper formulas on a dedicated helper sheet named
@@ -87,7 +107,9 @@ matching name, then re-run. Step 1 below is for when you do NOT already have the
      should ask the user about; a `Must Set?=""` empty LOV just means "leave it to the server".
    - **A non-empty `Default` is applied when you omit the parameter.** E.g. if `Ledger` shows a
      default of `Vision Operations (USA)`, omitting it runs for *that* ledger — not "all ledgers".
-     To scope differently (a specific value, or to broaden), set the parameter explicitly.
+     To scope differently (a specific value, or to broaden), set the parameter explicitly. To drop
+     a default and run for all values, pass `<null>` (`Requested By=<null>`): an empty value is not
+     sent, so the run applies the default again.
    - Also set any other parameters you want to filter or restrict on.
    - `Multiple = Y` means the parameter accepts a list (comma-separated values).
    - **Dependencies (`Depends On`):** a dependent parameter's valid values depend on its parent(s).

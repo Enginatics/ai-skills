@@ -51,6 +51,9 @@ invoices/payments, untransferred AP accounting, unconfirmed payment batches.
 - **Operating Unit** *or* **Ledger** (required) — ask if not supplied.
 - **Period Name** (required, e.g. `May-26`) — or a From/To accounting-date range.
 - *Optional:* Supplier filter; "also reconcile AP to GL"; "also show hold exposure".
+- **Responsibility** — the one the orchestrator passes, else a `Payables` responsibility that can access
+  the operating unit (scope check `AP Period Close Exceptions` → `Operating Unit`), chosen as
+  br-run-reports' reference *Responsibility for a module check* describes. Pass it to every run.
 
 ## Reports used  (authoritative names — do NOT broad-search for them)
 These exact report names are known. When you ask br-run-reports to run one, pass the

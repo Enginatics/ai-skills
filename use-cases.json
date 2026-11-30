@@ -24,7 +24,7 @@
           "AP Period Close Exceptions",
           "AP Trial Balance",
           "AR Unaccounted Transaction Sweep",
-          "AR Autoinvoice Interface Summary",
+          "AR Autoinvoice Interface",
           "INV Period Close Pending Transactions",
           "CAC Inventory Pending Cost Adjustment",
           "FA Unposted Mass Additions",
@@ -69,7 +69,7 @@
           "AR Aging to GL Reconciliation",
           "CST Period Close Subinventory Value",
           "CST AP and PO Accrual Reconciliation",
-          "GL Trial Balance Detail"
+          "GL Trial Balance - Detail"
         ],
         "note": "",
         "writes": false

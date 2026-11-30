@@ -37,6 +37,9 @@ subledgers still open, trial balance out of balance, suspense balances.
 
 ## Inputs
 - **Ledger** (required); **Period** (Period From / Period To, e.g. `May-26`). Optional Chart of Accounts.
+- **Responsibility** — the one the orchestrator passes, else a `General Ledger` responsibility that can
+  access the ledger (scope check `GL Period Status` → `Ledger`), chosen as br-run-reports' reference
+  *Responsibility for a module check* describes. Pass it to every run.
 
 ## Reports used (authoritative names — do NOT broad-search for them)
 These exact report names are known. When you ask br-run-reports to run one, pass the
@@ -48,7 +51,7 @@ parameters only if you need an exact LOV spelling. **Fallback:** only if a run r
 |---|---|---|
 | `GL Period Status` | Ledger + Period (Chart of Accounts defaults from the Ledger) | **The verdict driver** — and the period-status check: shows the GL period AND each subledger's period status, so no separate `CAC Accounting Period Status` call is needed here. If a wrong Chart of Accounts default is applied (e.g. an unrelated COA), set **Chart of Accounts** to the ledger's COA (e.g. `Operations Accounting Flex`). |
 | `GL Journals` | filtered to the period; posted = No / error | Unposted/error journals |
-| `GL Trial Balance Detail` *(optional)* | Ledger + Period | Balance / suspense tie-out |
+| `GL Trial Balance - Detail` *(optional)* | Ledger + Period | Balance / suspense tie-out |
 
 ## CONFIG
 ### Checks → class + remediation
@@ -57,7 +60,7 @@ parameters only if you need an exact LOV spelling. **Fallback:** only if a run r
 | Subledger periods still Open for the period (`GL Period Status`) | **Blocker** | Close AP/AR/INV/FA first (see their readiness skills) before closing GL |
 | Unposted journals (`GL Journals`, posted = No) | **Blocker** | Run **Posting**; for adjusting/top-side entries, load via **GL journal upload** then post |
 | Journals in error / Journal Import errors | **Blocker** | Fix and repost |
-| Trial balance not balanced / suspense balances (`GL Trial Balance Detail`) | **Blocker** | Investigate suspense / unbalanced sources |
+| Trial balance not balanced / suspense balances (`GL Trial Balance - Detail`) | **Blocker** | Investigate suspense / unbalanced sources |
 | Untranslated or unrevalued balances (foreign-currency ledgers) | **Review** | Run Translation / Revaluation if required |
 
 ### Readiness (RAG)
@@ -69,7 +72,7 @@ parameters only if you need an exact LOV spelling. **Fallback:** only if a run r
 `GL_Close_Readiness` (first), `GL_Period_Status`, `GL_Unposted_Journals`, [`GL_Trial_Balance`], (raw last).
 
 ## Pipeline
-1. **Extract — DELEGATE.** Ask br-run-reports to run **"GL Period Status"** (Ledger + Period) → `GL_Period_Status`, then **"GL Journals"** filtered to the period (unposted/error) → `GL_Unposted_Journals`. Optionally **"GL Trial Balance Detail"** → `GL_Trial_Balance` if reconciling balance. Do nothing while each runs; wait for completion before the next.
+1. **Extract — DELEGATE.** Ask br-run-reports to run **"GL Period Status"** (Ledger + Period) → `GL_Period_Status`, then **"GL Journals"** filtered to the period (unposted/error) → `GL_Unposted_Journals`. Optionally **"GL Trial Balance - Detail"** → `GL_Trial_Balance` if reconciling balance. Do nothing while each runs; wait for completion before the next.
 2. **Anchor.** Record unposted-journal count + total, and which modules' periods are still Open. If everything clean → Green scorecard.
 3. **Score.** Apply CONFIG: list blockers ranked by impact (subledger-open first, then unposted $); attach remediation; flag manual vs runnable.
 4. **Scorecard *(single `execute_office_js` call)*** (delegate to br-data-dashboard if it fires; else build inline). Write all scorecard sections to `GL_Close_Readiness` in one call: RAG banner (ledger+period); period-status grid per module; unposted journals count/$ by source; blocking-items list. KPIs tie to the raw sheets. Any charts follow in a second call.

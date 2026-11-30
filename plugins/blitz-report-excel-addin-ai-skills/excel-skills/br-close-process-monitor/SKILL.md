@@ -48,7 +48,7 @@ parameters only if you need an exact LOV spelling. **Fallback:** only if a run r
 
 | Report (exact name) | Run with | Notes |
 |---|---|---|
-| `FND Concurrent Requests` | Started within Days (default 3) | **The verdict driver** — close-program request status |
+| `FND Concurrent Requests` | Started within Days (default 3), Requested By = `<null>` | **The verdict driver** — close-program request status. Requested By defaults to the logged-in user; `<null>` clears it, so the requests of every user are read |
 | `FND SOA Runtime Error` *(optional)* | — | ISG/SOA close-time failures |
 
 ## CONFIG
@@ -75,7 +75,7 @@ Payables Accounting Process, Receivables Accounting, Revaluation, Translation, M
 `Close_Process_Monitor` (first), `SOA_Errors` (optional), `Close_Requests` (last).
 
 ## Pipeline
-1. **Extract — DELEGATE.** br-run-reports runs **"FND Concurrent Requests"** with **Started within Days** = {input/3} → `Close_Requests`. Optionally **"FND SOA Runtime Error"** → `SOA_Errors` for ISG/SOA close-time failures. Wait for completion; do nothing mid-run.
+1. **Extract — DELEGATE.** br-run-reports runs **"FND Concurrent Requests"** with **Started within Days** = {input/3} and **Requested By** = `<null>` (never omit it: omitted, the report returns only the logged-in user's requests) → `Close_Requests`. Optionally **"FND SOA Runtime Error"** → `SOA_Errors` for ISG/SOA close-time failures. Wait for completion; do nothing mid-run.
 2. **Filter, anchor & score** *(single `execute_office_js` call)*. In one call: read the `Close_Requests` columns, keep only the close-program family (CONFIG), record counts by status (Error / Warning / Running / Pending / Normal) — the **reconciliation anchor** for the final step (none errored/stuck → Green) — apply CONFIG scoring, and write back the errored & stuck list sorted first, each with request id, program, phase/status, and the recommendation. Trust formula_results from the write call. No re-read needed here.
 3. **Dashboard** *(single `execute_office_js` call)* (delegate to br-data-dashboard if it fires; else build inline). Write all sections to `Close_Process_Monitor` in one call: RAG banner, close-family request status counts, and the errored/stuck list with request ids.
    - **Build mechanics (learned on a real run):** build on a NEW sheet at **position 0** (first tab); leave each report on the sheet br-run-reports created (its report name) — do NOT rename it, the dashboard links to it. **Do NOT use a multi-row `copyToRange`** to fill formula rows (it can latch onto the wrong source box and duplicate headers into the data) — write each row's formula explicitly. After building, scan **beyond** the dashboard's column range, clear any stray cells, and widen amount columns so values don't render as `######`.

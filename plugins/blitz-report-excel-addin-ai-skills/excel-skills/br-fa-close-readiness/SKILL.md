@@ -37,6 +37,9 @@ depreciation not run/closed, FA↔GL reconciliation.
 
 ## Inputs
 - **Book** (corporate/tax book) — required; **Period**.
+- **Responsibility** — the one the orchestrator passes, else an `Assets` responsibility that can access
+  the book (scope check `FA Depreciation by period` → `Book`), chosen as br-run-reports' reference
+  *Responsibility for a module check* describes. Pass it to every run.
 
 ## Reports used (authoritative names — do NOT broad-search for them)
 These exact report names are known. When you ask br-run-reports to run one, pass the

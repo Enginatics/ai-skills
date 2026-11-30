@@ -53,7 +53,7 @@ A finance lead asks one question and gets a red, amber or green scorecard per mo
 
 **Close readiness, one question**: "Are we ready to close May?" · "What is still blocking the period close, module by module?" · "Give me the close scorecard for AP, AR, inventory, assets and GL, with the blockers ranked."  
 Skills: `br-month-end-readiness`, `br-ap-close-readiness`, `br-ar-close-readiness`, `br-inv-cost-close-readiness`, `br-fa-close-readiness`, `br-gl-close-readiness`  
-Reports: AP Period Close Exceptions, AP Trial Balance, AR Unaccounted Transaction Sweep, AR Autoinvoice Interface Summary, INV Period Close Pending Transactions, CAC Inventory Pending Cost Adjustment, FA Unposted Mass Additions, GL Period Status, CAC Accounting Period Status
+Reports: AP Period Close Exceptions, AP Trial Balance, AR Unaccounted Transaction Sweep, AR Autoinvoice Interface, INV Period Close Pending Transactions, CAC Inventory Pending Cost Adjustment, FA Unposted Mass Additions, GL Period Status, CAC Accounting Period Status
 
 **Purchasing accrual leg**: "Does the receipt accrual tie out, and how big is the uninvoiced backlog?" · "Which uninvoiced receipts are the oldest and largest?" · "Is purchasing ready for the close?"  
 Skills: `br-po-close-readiness`  
@@ -61,7 +61,7 @@ Reports: CST AP and PO Accrual Reconciliation, CST Uninvoiced Receipts, CAC Acco
 
 **Subledger-to-GL reconciliation**: "Do AP, AR, inventory and assets tie to the ledger for this period?" · "Where does the AP trial balance differ from the GL liability account?" · "Why does the AR aging not match the receivable accounts, customer by customer?"  
 Skills: `br-subledger-gl-reconciliation`  
-Reports: AP Trial Balance, AR Aging to GL Reconciliation, CST Period Close Subinventory Value, CST AP and PO Accrual Reconciliation, GL Trial Balance Detail
+Reports: AP Trial Balance, AR Aging to GL Reconciliation, CST Period Close Subinventory Value, CST AP and PO Accrual Reconciliation, GL Trial Balance - Detail
 
 **Close-process health and bank reconciliation readiness**: "Are the close programs actually running clean, and is the bank reconciliation caught up?" · "Which concurrent programs failed or ran long during the close?" · "How many bank statement lines are still unreconciled, and how old are they?"  
 Skills: `br-close-process-monitor`, `br-ce-recon-readiness`  

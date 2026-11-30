@@ -50,6 +50,10 @@ reference. This file is only the summary.
 ## Core rules (full list in the reference)
 
 - Use report and parameter names EXACTLY as the discovery functions return them.
+- A check of a module (close readiness, exceptions, reconciliation) runs that module&#x27;s reports under a
+  responsibility of the module that can access the scope, not the current one: the reference&#x27;s
+  *Responsibility for a module check*. Under another responsibility an organization&#x27;s data can come
+  back empty and read as &quot;nothing pending&quot;.
 - Keep every helper formula on `blitz_`; never activate that sheet; when finished clear it and hide
   it. Never delete a sheet: a deletion by the assistant can crash Excel. The report data lands on
   its own new sheet - that is the user&#x27;s deliverable, leave it visible.
@@ -98,6 +102,26 @@ Every discovery/run function below takes an optional trailing **`environment`** 
   call and subsequent calls, so you can set it once (e.g. on the run) or repeat it on each call.
 - When the user names an environment/responsibility, pass the SAME values to the parameter-inspection
   AND the run, so the parameters/LOVs you see match where the report will actually run.
+
+## Responsibility for a module check
+A report returns only the data its responsibility can access: an inventory report run under a General
+Ledger responsibility returns no rows for an organization outside that responsibility&#x27;s access, which
+reads as &quot;nothing pending&quot;. A skill that judges a module (close readiness, exceptions, reconciliation)
+therefore runs each module&#x27;s reports under a responsibility of that module with access to the scope
+(operating unit, organization, ledger, book), never simply the current one:
+1. Unless the user named a responsibility for the module, list them once: `=br_responsibilities_external()`.
+2. Candidates are the names containing the module&#x27;s word (the skill names it, e.g. `Payables`,
+   `Inventory`); try first those that also contain the operating unit or ledger name.
+3. Check a candidate with the list of values of the parameter that takes the scope value:
+   `=br_param_values_external(&quot;&lt;report&gt;&quot;,&quot;&lt;scope parameter&gt;&quot;,&quot;&quot;,&quot;&quot;,&quot;&lt;responsibility&gt;&quot;)`. It fits when
+   every scope value is in the list (that list follows the same access as the report&#x27;s data). Write the
+   checks of all modules in one operation; for a module whose candidate fails, check its next
+   candidate (at most three per module).
+4. Pass the module&#x27;s responsibility as the last argument of every discovery and run call of that
+   module: `=br_run_report_external(&quot;&lt;Report&gt;&quot;,&quot;&lt;params&gt;&quot;,&quot;&quot;,&quot;&quot;,&quot;&lt;responsibility&gt;&quot;)`. The selection is
+   sticky, so a call without it runs under whatever the previous call selected.
+5. No responsibility fits: show the module as `Not assessed (no responsibility with access to &lt;scope&gt;)`
+   and say so in the answer. Never score it, and never run it under a responsibility that failed the check.
 
 ## Keep the workbook tidy — use a hidden helper sheet
 Do all discovery (`br_report_list_external`, `br_report_params_external`), the run trigger, the
@@ -149,7 +173,9 @@ matching name, then re-run. Step 1 below is for when you do NOT already have the
      should ask the user about; a `Must Set?=&quot;&quot;` empty LOV just means &quot;leave it to the server&quot;.
    - **A non-empty `Default` is applied when you omit the parameter.** E.g. if `Ledger` shows a
      default of `Vision Operations (USA)`, omitting it runs for *that* ledger — not &quot;all ledgers&quot;.
-     To scope differently (a specific value, or to broaden), set the parameter explicitly.
+     To scope differently (a specific value, or to broaden), set the parameter explicitly. To drop
+     a default and run for all values, pass `&lt;null&gt;` (`Requested By=&lt;null&gt;`): an empty value is not
+     sent, so the run applies the default again.
    - Also set any other parameters you want to filter or restrict on.
    - `Multiple = Y` means the parameter accepts a list (comma-separated values).
    - **Dependencies (`Depends On`):** a dependent parameter&#x27;s valid values depend on its parent(s).

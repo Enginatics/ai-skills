@@ -38,6 +38,9 @@ unapplied/unidentified receipts, AutoInvoice interface errors, AR↔GL out of ba
 
 ## Inputs
 - **Operating Unit** *or* **Ledger** (required); **Period Name** (or From/To Accounting Date).
+- **Responsibility** — the one the orchestrator passes, else a `Receivables` responsibility that can
+  access the operating unit (scope check `AR Autoinvoice Interface` → `Operating Unit`), chosen as
+  br-run-reports' reference *Responsibility for a module check* describes. Pass it to every run.
 
 ## Reports used (authoritative names — do NOT broad-search for them)
 These exact report names are known. When you ask br-run-reports to run one, pass the
@@ -49,7 +52,7 @@ parameters only if you need an exact LOV spelling. **Fallback:** only if a run r
 |---|---|---|
 | `AR Unaccounted Transaction Sweep` | **Reporting Level + Reporting Context** (e.g. Reporting Level=`Operating Unit`, Reporting Context=`<OU>`) + Period; **Sweep Now = No** (read-only list). It does **NOT** take a bare `Operating Unit` param. | **The verdict driver.** Receivables (always present) |
 | `CAC Accounting Period Status` | **Functional Area = Receivables** (the param is `Functional Area`, NOT `Application`) + OU/Ledger + Period | Period-status check (Step 1c). **Costing/CAC** — may be absent → note it and skip |
-| `AR Autoinvoice Interface Summary` | **Operating Unit only — no Period param** | Interface-error check |
+| `AR Autoinvoice Interface` | **Operating Unit only — no Period param** | Interface-error check |
 | `AR to GL Reconciliation` *(optional)* | Ledger + Period | AR↔GL tie-out — only if the user asks |
 
 **If a run returns a bare/uninformative `ERROR` (e.g. `ERROR: ERROR`), the param names didn't match the report** — have br-run-reports inspect params (`br_report_params_external`) and adapt, then retry. Do NOT abandon the run.
@@ -59,7 +62,7 @@ parameters only if you need an exact LOV spelling. **Fallback:** only if a run r
 | Check (source report) | Class | Remediation |
 |---|---|---|
 | Unaccounted AR transactions (`AR Unaccounted Transaction Sweep`, **Sweep Now = No** = read-only list) | **Blocker** | Run **Create Accounting** (Receivables); or sweep to next period if policy allows |
-| AutoInvoice interface errors (`AR Autoinvoice Interface Summary`) | **Blocker** | Correct the interface rows and resubmit AutoInvoice Import |
+| AutoInvoice interface errors (`AR Autoinvoice Interface`) | **Blocker** | Correct the interface rows and resubmit AutoInvoice Import |
 | Incomplete transactions (not completed → not accounted) | **Blocker** | Complete the transactions |
 | Unapplied / unidentified receipts | **Review** | Apply receipts (closed-loop: receipt application upload) |
 | AR↔GL variance (`AR to GL Reconciliation`) | **Blocker** | Investigate the reconciling difference |
@@ -73,7 +76,7 @@ parameters only if you need an exact LOV spelling. **Fallback:** only if a run r
 `AR_Close_Readiness` (first), [`AR_GL_Recon`], `AR_AutoInvoice_Errors`, `AR_Unaccounted` (last).
 
 ## Pipeline
-1. **Extract — DELEGATE.** br-run-reports runs **"AR Unaccounted Transaction Sweep"** with **Reporting Level + Reporting Context** (e.g. Operating Unit = the OU) + Period and **Sweep Now = No** (read-only) → `AR_Unaccounted`; then **"AR Autoinvoice Interface Summary"** (Operating Unit only — no Period) → `AR_AutoInvoice_Errors`; optionally **"AR to GL Reconciliation"** → `AR_GL_Recon`. Wait for each to fully complete before the next; do nothing mid-run.
+1. **Extract — DELEGATE.** br-run-reports runs **"AR Unaccounted Transaction Sweep"** with **Reporting Level + Reporting Context** (e.g. Operating Unit = the OU) + Period and **Sweep Now = No** (read-only) → `AR_Unaccounted`; then **"AR Autoinvoice Interface"** (Operating Unit only — no Period) → `AR_AutoInvoice_Errors`; optionally **"AR to GL Reconciliation"** → `AR_GL_Recon`. Wait for each to fully complete before the next; do nothing mid-run.
 1c. **Confirm the period is open (recommended).** Delegate to br-run-reports to run **"CAC Accounting Period Status"** (**Functional Area = Receivables** — the param is `Functional Area`, not `Application` — for the OU/Ledger + Period). Confirm the AR period is **Open** — a "ready to close" verdict is meaningless if it's already Closed or still Future. Show the status on the scorecard. If the report isn't found on the instance, note that and proceed (don't block on it).
 2. **Anchor.** Record unaccounted count + $ and AutoInvoice error count. Clean → Green scorecard.
 3. **Score.** Apply CONFIG; rank blockers by $; attach remediation; flag runnable vs manual.
