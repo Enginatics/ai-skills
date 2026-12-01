@@ -115,7 +115,10 @@ reads.
 ### Step 1b — Anchor  (ONLY after extraction is confirmed complete)
 The data is on the sheet br-run-reports created (named after the report, e.g.
 `AP Period Close Exceptions`) — **do not rename it**; refer to it by that name. Record the row
-**count** and the **SUM of `invoice_amount`** — both are reconciliation anchors. **If zero rows:**
+count, the **document count** and the **amount** — the reconciliation anchors. The report repeats
+an invoice's `invoice_amount` on each of its distribution, line and event rows and a payment's on
+each of its history rows, so count and sum each invoice, payment and payment batch once, with the
+formulas of br-analytics-standards Rule 7. **If zero rows:**
 AP has no exceptions for the period — skip to the scorecard (Steps 6–7) and produce a **Green**
 verdict stating "no AP close exceptions for {period}".
 
@@ -126,10 +129,10 @@ is meaningless if it's already Closed or still Future. Show the current status o
 the report isn't found on the instance, note that and proceed (don't block on it).
 
 ### Step 2 — Summarise by exception type  *(single `execute_office_js` call)*
-In one call: read the `exception_type` and `invoice_amount` columns, compute the **count** and
-**SUM(invoice_amount)** by `exception_type`, add a `Class` and `Remediation` per the CONFIG map,
+In one call: compute the **document count** and **amount** by `exception_type` (Rule 7, each
+document once), add a `Class` and `Remediation` per the CONFIG map,
 and write the summary pivot — all in one JS block. Trust the JS return value for the per-type
-totals; confirm the total equals the Step-1b anchor.
+totals; confirm the module total equals the Step-1b anchor.
 
 ### Step 3 — Readiness verdict  (you)
 Apply the CONFIG RAG rule. List the blocking items ranked by amount, each with its recommended
@@ -152,10 +155,10 @@ aggregate by hold name, and show count + amount-remaining for the accounting-blo
 ### Step 6 — Scorecard  *(single `execute_office_js` call)*  (delegate to br-data-dashboard if it fires; else build inline)
 Write all scorecard sections to the **`AP Close Readiness`** sheet (new, at position 0) in one call:
 a big **RAG status banner** (period + OU + current period status); a table of exception types with
-count, $ amount, class, and remediation; the ranked blocking-items list (linked live to the report
+documents, $ amount, class, and remediation; the ranked blocking-items list (linked live to the report
 sheet); and, if Steps 4–5 ran, the AP↔GL variance and the close-relevant holds panel. **Every KPI
-must be a formula referencing the report sheet** (COUNTIFS/SUMIFS) so the dashboard refreshes when
-the report is re-run. Any charts follow in a second call.
+must be a formula referencing the report sheet** (the Rule 7 document formulas, never COUNTIF/SUMIFS
+over the rows) so the dashboard refreshes when the report is re-run. Any charts follow in a second call.
 - **Build-mechanics caveats (learned on a real run):**
   - **Do NOT use a multi-row `copyToRange` to fill formula rows** — it can latch onto the wrong
     source bounding box and duplicate header rows into the data, leaving stray cells (this misfired
@@ -175,15 +178,16 @@ anything that legitimately may remain (review-class). If you couldn't confirm pe
 The dashboard is already first (built at position 0). Make **`AP Close Readiness`** the active sheet
 so the workbook opens on it. Don't reorder or disturb the report sheet(s).
 
-**Then do the one permitted verification read:** confirm the scorecard's total exception count and
-SUM(invoice_amount) equal the Step-1b anchors. This is the only explicit re-read allowed in the
+**Then do the one permitted verification read:** confirm the scorecard's total document count and
+amount equal the Step-1b anchors. This is the only explicit re-read allowed in the
 entire pipeline outside of Step 1b.
 
 ---
 
 ## Validation (before declaring done)
-- **Reconcile:** the scorecard's total exception count = the Step-1b row count, and the per-type
-  counts/amounts sum to the totals. (Holds, if shown, reconcile separately: blocking + non-blocking = total.)
+- **Reconcile:** the scorecard's total document count and amount = the Step-1b anchors; the per-type
+  figures add up to at least the totals (more when a document is listed under two exception types).
+  (Holds, if shown, reconcile separately: blocking + non-blocking = total.)
 - **Verdict sanity:** Red only if a Blocker-class row exists; Green only if no Blocker rows.
 - **No stray cells and no `######`** outside the intended dashboard range.
 

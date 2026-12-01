@@ -64,9 +64,26 @@ All recommendation bullets, insight text, and status labels for a single sheet g
 that sheet). Do not call `set_cell_range` once per bullet or once per row.
 
 ## Rule 7 — Anchor before analysis; reconcile at the end
-Before any analytics step: capture the row count and a SUM of the key amount column as
-the reconciliation anchor. At the final validation step: confirm the dashboard/scorecard
+Before any analytics step: capture the row count and the total of the key amount column, taken as
+below, as the reconciliation anchor. At the final validation step: confirm the dashboard/scorecard
 total equals the anchor. This is the one permitted verification read outside of Step 1b.
+
+**Count and sum each document once.** A report with one row per detail line repeats its document's
+amount on every line (an invoice's amount on each distribution, a payment's on each history row), so
+COUNTIF counts lines and SUMIFS multiplies each amount by its number of lines. For these reports a
+count is the number of documents and an amount takes each document's amount once:
+
+| Report | Amount column | Document columns |
+|---|---|---|
+| `AP Period Close Exceptions` | `Invoice Amount` | `Operating Unit`, `Supplier Name`, `Invoice Number`, `Check Number`, `Bank Account Name`, `Payment Batch Name` |
+
+With `<doc ranges>` = the document columns' data ranges on the report sheet, comma-separated,
+`<amount>` = the amount column's data range and `<type>` = the column the figures are split by
+(`Exception Type`):
+- documents: `=IFERROR(ROWS(UNIQUE(FILTER(HSTACK(<doc ranges>),<type>="<value>"))),0)`
+- amount: `=IFERROR(SUM(TAKE(UNIQUE(FILTER(HSTACK(<doc ranges>,<amount>),<type>="<value>")),,-1)),0)`
+- module total: the same two with `<type><>""` as the filter, so a document listed under two types
+  counts once in the total, and the per-type figures may add up to more than the total.
 
 ## Rule 8 — Chained orchestrations: each sub-skill follows these rules independently
 When a master skill (e.g. `br-month-end-readiness`) delegates to sub-skills
@@ -79,7 +96,7 @@ to inspect their output — read the return values from the sub-skill's final JS
 | Step type | Max calls |
 |---|---|
 | Extract (br-run-reports delegation) | As needed by br-run-reports |
-| Anchor (rename + row count + SUM) | 1 × execute_office_js |
+| Anchor (row count + amount, Rule 7) | 1 × execute_office_js |
 | Add derived columns to source sheet | 1 × execute_office_js |
 | Anomaly / clustering / RFM / forecast | 1 × execute_office_js |
 | Output sheet data (scorecard/dashboard) | 1 × execute_office_js |

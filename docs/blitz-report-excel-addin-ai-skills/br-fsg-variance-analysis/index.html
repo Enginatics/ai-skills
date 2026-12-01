@@ -52,14 +52,17 @@ Flagged lines by absolute variance, largest first (a dynamic-array formula on th
 blanks as 0), written with Op 1. Depth (a): go to Op 5.
 
 ## Op 3 — Explain the top lines from their journals
-For each of the top 5 flagged lines (ask before more than 10 drills): drill the CURRENT balance cell
-to `Journals`; for a period comparison also drill the COMPARISON cell (budget has no journals - drill
-actual only). One drill at a time, two operations each, and no analysis in between: read the drill
-sheets&#x27; heading row once, then write the analysis of ALL lines in ONE operation after the last
-drill. On that analysis sheet, per line:
-- tie out each drill to its balance (br-run-fsg `drill-and-detail.md`) - report any gap;
-- total each drill by Source Name, then Category Name, then Journal Name;
-- the change per group between the two drills is the driver list - keep groups that exist in only
+For each of the top 5 flagged lines (ask before more than 10 drills): ONE drill to `Journals` per
+line. For a period comparison it takes the CURRENT and the COMPARISON cell together
+(`=br_fsg_drill_external(&quot;&lt;current cell&gt;,&lt;comparison cell&gt;&quot;,&quot;Journals&quot;,&quot;&lt;Sheet name&gt;&quot;)`): one sheet
+holds the lines of both periods, told apart by their Period Name. Against a budget, drill the
+current cell only (budget has no journals). One drill at a time, two operations each, and no
+analysis in between: read the drill sheets&#x27; heading row once, then write the analysis of ALL lines
+in ONE operation after the last drill. On that analysis sheet, per line:
+- tie out each period&#x27;s lines (`SUMIFS` on Period Name) to its balance (br-run-fsg
+  `drill-and-detail.md`) - report any gap;
+- total each period&#x27;s lines by Source Name, then Category Name, then Journal Name;
+- the change per group between the two periods is the driver list - keep groups that exist in only
   one of the periods (new or vanished activity is often the whole story). The changes must add up to
   the line&#x27;s variance; report a gap if they do not.
 

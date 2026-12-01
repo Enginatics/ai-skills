@@ -491,7 +491,9 @@
     "category": "Getting Started",
     "description": "Shared performance and coding standards for all br_ analytics skills (br-ap-holds-analysis, br-ap-close-readiness, br-ar-close-readiness, br-gl-close-readiness, br-fa-close-readiness, br-inv-cost-close-readiness, br-ce-recon-readiness, br-subledger-gl-reconciliation, br-close-process-monitor, br-month-end-readiness). Read at the start of any br_ skill run via read_skill(\"br-analytics-standards\").",
     "writes": false,
-    "reports": [],
+    "reports": [
+      "AP Period Close Exceptions"
+    ],
     "download": "plugins/blitz-report-excel-addin-ai-skills/zips/br-analytics-standards.zip",
     "path": "plugins/blitz-report-excel-addin-ai-skills/excel-skills/br-analytics-standards",
     "prompts": []

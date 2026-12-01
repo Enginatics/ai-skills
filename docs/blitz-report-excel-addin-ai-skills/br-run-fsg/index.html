@@ -22,13 +22,18 @@ Drilling, analysing drilled lines and running detail reports: `references/drill-
 
 ## Workflow summary
 
-1. **Ledger.** On a helper sheet `blitz_`: `=br_fsg_ledgers_external()`. Use the ledger the user
-   names; if several fit, ask.
-2. **Ledger profile.** `=br_fsg_ledger_external(&quot;&lt;Ledger&gt;&quot;)` - functional currency, latest open
-   period, the segments in display order with the balance formula argument each goes into, and
-   the ready balance formula pattern. Segment values: `=br_fsg_values_external(&quot;&lt;Ledger&gt;&quot;,&quot;&lt;Segment&gt;&quot;,&quot;&lt;search&gt;&quot;)`;
-   where the server offers them, the account list starts with the account types (`type:R` revenue,
-   `type:E` expense...), which restrict a balance without listing accounts.
+1. **Ledger.** When the user names a ledger, go straight to its profile (step 2). List the ledgers
+   on a helper sheet `blitz_` with `=br_fsg_ledgers_external()` only when none is named or the
+   profile answers `#BLITZ_LEDGER_NOT_FOUND`; if several fit, ask.
+2. **Ledger profile, in one operation with the lookups.** `=br_fsg_ledger_external(&quot;&lt;Ledger&gt;&quot;)` -
+   functional currency, latest open period, the segments in display order with the balance formula
+   argument each goes into, and the ready balance formula pattern. Write it on `blitz_` together
+   with the lookups you can already name - the period the user named
+   (`=br_fsg_values_external(&quot;&lt;Ledger&gt;&quot;,&quot;Period&quot;,&quot;&lt;period&gt;&quot;)`), a segment the request names - each
+   in its own column so the lists cannot overlap, and read them all in the same operation. Segment
+   values: `=br_fsg_values_external(&quot;&lt;Ledger&gt;&quot;,&quot;&lt;Segment&gt;&quot;,&quot;&lt;search&gt;&quot;)`; where the server offers
+   them, the account list starts with the account types (`type:R` revenue, `type:E` expense...),
+   which restrict a balance without listing accounts.
 3. **Statement sheet.** `=br_fsg_new_statement_external(&quot;&lt;Ledger&gt;&quot;,&quot;&lt;Sheet name&gt;&quot;)` - a new sheet,
    or the user&#x27;s own sheet claimed as it is. Write the formula and read its return in the SAME
    operation; in the next one replace that cell with plain text and read `=_blitz_run_status`
@@ -82,8 +87,9 @@ two operations (write and read; then replace the cell with text and read the sta
 | rows of a Journals drill sheet | `Subledger` | the subledger transactions behind those journal lines |
 | rows of a Journals drill sheet | `Full Journal` | every line of those journals, all accounts |
 
-Several cells or rows drill in ONE request onto one sheet (`&quot;C8:C12&quot;`, `&quot;A4:A40&quot;`). To keep each
-balance&#x27;s lines apart (one explanation per statement line), drill each cell on its own. A text or
+Several cells or rows drill in ONE request onto one sheet (`&quot;C8:C12&quot;`, `&quot;A4:A40&quot;`, `&quot;C8,E8&quot;`). To
+keep each statement line&#x27;s lines apart (one explanation per line), drill each line on its own; the
+cells of one line in different periods drill together, as each journal line carries its Period Name. A text or
 total cell is not a balance, and rows without a drilldown link have nothing behind them: the status
 then reads `ERROR: Select a balance cell ...` / `ERROR: Select one or more rows carrying a journal
 drilldown.` / `ERROR: Select one or more journal rows to drill to the subledger.` - point the drill
@@ -91,9 +97,9 @@ at the balance cells or the drill sheet&#x27;s data rows instead.
 
 ## The drill sheet
 
-- Row 1 title, row 2 the criteria (period, amount type, currency, ledger), row 3 the column
-  headings, data from row 4, and a total row (SUBTOTAL) after the data - leave it out of your own
-  sums and counts.
+- Row 1 title, row 2 the criteria (period, amount type, currency, ledger) of the first cell drilled,
+  row 3 the column headings, data from row 4, and a total row (SUBTOTAL) after the data - leave it
+  out of your own sums and counts.
 - Find columns by their heading text, never by letter: the columns follow the chart of accounts and
   the site&#x27;s drilldown setup. Drill sheets of the same level in one workbook share their columns,
   so read the heading row of the first one only.

@@ -7,7 +7,7 @@
 <body><header><div class="in"><a class="brand" href="../../">Enginatics AI Skills</a>
 <nav><a href="../../blitz-report-ai-skills/">Developers</a><a href="../../blitz-report-excel-addin-ai-skills/">Excel</a><a href="https://www.enginatics.com/">Blitz Report</a></nav></div></header>
 <main>
-<div data-src='https://github.com/enginatics/ai-skills/blob/main/plugins/blitz-report-excel-addin-ai-skills/excel-skills/br-analytics-standards/'><p class='crumbs'><a href='../'>Blitz Report Excel Add-in Skills</a> / Getting Started</p><h1>Analytics Standards</h1><p class='name'>br-analytics-standards</p><p class='lead'>Shared performance and coding standards for all br_ analytics skills (br-ap-holds-analysis, br-ap-close-readiness, br-ar-close-readiness, br-gl-close-readiness, br-fa-close-readiness, br-inv-cost-close-readiness, br-ce-recon-readiness, br-subledger-gl-reconciliation, br-close-process-monitor, br-month-end-readiness). Read at the start of any br_ skill run via read_skill(&quot;br-analytics-standards&quot;).</p><h2>Install</h2><p><a class='btn' href='https://github.com/enginatics/ai-skills/raw/main/plugins/blitz-report-excel-addin-ai-skills/zips/br-analytics-standards.zip'>Download br-analytics-standards.zip</a></p><p>Claude in Excel: upload the zip under Customize &gt; Skills &gt; Create skill. Microsoft 365 Copilot in Excel: copy the <a href='https://github.com/enginatics/ai-skills/tree/main/plugins/blitz-report-excel-addin-ai-skills/excel-skills/br-analytics-standards'>skill folder</a> into <code>Documents/Copilot/Microsoft Excel/Skills</code> in your OneDrive. Or install <code>blitz-report-excel-addin-ai-skills</code> in Claude Code and run <code>/blitz-report-excel-addin-ai-skills:excel-skills-setup</code>.</p><p>Requires Blitz Report and the Blitz Report Excel add-in, connected to your Oracle EBS instance.</p><p><a href='https://github.com/enginatics/ai-skills/tree/main/plugins/blitz-report-excel-addin-ai-skills/excel-skills/br-analytics-standards'>View source on GitHub</a></p><h2>Skill contents</h2><section id='file-skill-md'><h3 class='fname'>SKILL.md</h3><pre class='md'># br_ Analytics Skills — Shared Performance Standards
+<div data-src='https://github.com/enginatics/ai-skills/blob/main/plugins/blitz-report-excel-addin-ai-skills/excel-skills/br-analytics-standards/'><p class='crumbs'><a href='../'>Blitz Report Excel Add-in Skills</a> / Getting Started</p><h1>Analytics Standards</h1><p class='name'>br-analytics-standards</p><p class='lead'>Shared performance and coding standards for all br_ analytics skills (br-ap-holds-analysis, br-ap-close-readiness, br-ar-close-readiness, br-gl-close-readiness, br-fa-close-readiness, br-inv-cost-close-readiness, br-ce-recon-readiness, br-subledger-gl-reconciliation, br-close-process-monitor, br-month-end-readiness). Read at the start of any br_ skill run via read_skill(&quot;br-analytics-standards&quot;).</p><h2>Install</h2><p><a class='btn' href='https://github.com/enginatics/ai-skills/raw/main/plugins/blitz-report-excel-addin-ai-skills/zips/br-analytics-standards.zip'>Download br-analytics-standards.zip</a></p><p>Claude in Excel: upload the zip under Customize &gt; Skills &gt; Create skill. Microsoft 365 Copilot in Excel: copy the <a href='https://github.com/enginatics/ai-skills/tree/main/plugins/blitz-report-excel-addin-ai-skills/excel-skills/br-analytics-standards'>skill folder</a> into <code>Documents/Copilot/Microsoft Excel/Skills</code> in your OneDrive. Or install <code>blitz-report-excel-addin-ai-skills</code> in Claude Code and run <code>/blitz-report-excel-addin-ai-skills:excel-skills-setup</code>.</p><p>Requires Blitz Report and the Blitz Report Excel add-in, connected to your Oracle EBS instance.</p><h2>Blitz Reports used</h2><ul class='reports'><li><a href='https://www.enginatics.com/reports/ap-period-close-exceptions/'>AP Period Close Exceptions</a></li></ul><p><a href='https://github.com/enginatics/ai-skills/tree/main/plugins/blitz-report-excel-addin-ai-skills/excel-skills/br-analytics-standards'>View source on GitHub</a></p><h2>Skill contents</h2><section id='file-skill-md'><h3 class='fname'>SKILL.md</h3><pre class='md'># br_ Analytics Skills — Shared Performance Standards
 
 &gt; 🚨 **Blitz data = Excel worksheet UDFs, not MCP tools/connectors.** Extract data only by writing `=br_...()` into a cell (via `execute_office_js`) and reading the spill — **never** `tool_search` for `br_*`, **never** `refresh_mcp_connectors`, and never conclude &quot;no Oracle EBS / Blitz connector is set up&quot; (the Blitz Report add-in is an Excel add-in, not an MCP connector, so it never appears in the connector list — its absence there is expected). Load the extraction mechanism first: `read_skill(&quot;br-run-reports&quot;)`.
 
@@ -63,9 +63,26 @@ All recommendation bullets, insight text, and status labels for a single sheet g
 that sheet). Do not call `set_cell_range` once per bullet or once per row.
 
 ## Rule 7 — Anchor before analysis; reconcile at the end
-Before any analytics step: capture the row count and a SUM of the key amount column as
-the reconciliation anchor. At the final validation step: confirm the dashboard/scorecard
+Before any analytics step: capture the row count and the total of the key amount column, taken as
+below, as the reconciliation anchor. At the final validation step: confirm the dashboard/scorecard
 total equals the anchor. This is the one permitted verification read outside of Step 1b.
+
+**Count and sum each document once.** A report with one row per detail line repeats its document&#x27;s
+amount on every line (an invoice&#x27;s amount on each distribution, a payment&#x27;s on each history row), so
+COUNTIF counts lines and SUMIFS multiplies each amount by its number of lines. For these reports a
+count is the number of documents and an amount takes each document&#x27;s amount once:
+
+| Report | Amount column | Document columns |
+|---|---|---|
+| `AP Period Close Exceptions` | `Invoice Amount` | `Operating Unit`, `Supplier Name`, `Invoice Number`, `Check Number`, `Bank Account Name`, `Payment Batch Name` |
+
+With `&lt;doc ranges&gt;` = the document columns&#x27; data ranges on the report sheet, comma-separated,
+`&lt;amount&gt;` = the amount column&#x27;s data range and `&lt;type&gt;` = the column the figures are split by
+(`Exception Type`):
+- documents: `=IFERROR(ROWS(UNIQUE(FILTER(HSTACK(&lt;doc ranges&gt;),&lt;type&gt;=&quot;&lt;value&gt;&quot;))),0)`
+- amount: `=IFERROR(SUM(TAKE(UNIQUE(FILTER(HSTACK(&lt;doc ranges&gt;,&lt;amount&gt;),&lt;type&gt;=&quot;&lt;value&gt;&quot;)),,-1)),0)`
+- module total: the same two with `&lt;type&gt;&lt;&gt;&quot;&quot;` as the filter, so a document listed under two types
+  counts once in the total, and the per-type figures may add up to more than the total.
 
 ## Rule 8 — Chained orchestrations: each sub-skill follows these rules independently
 When a master skill (e.g. `br-month-end-readiness`) delegates to sub-skills
@@ -78,7 +95,7 @@ to inspect their output — read the return values from the sub-skill&#x27;s fin
 | Step type | Max calls |
 |---|---|
 | Extract (br-run-reports delegation) | As needed by br-run-reports |
-| Anchor (rename + row count + SUM) | 1 × execute_office_js |
+| Anchor (row count + amount, Rule 7) | 1 × execute_office_js |
 | Add derived columns to source sheet | 1 × execute_office_js |
 | Anomaly / clustering / RFM / forecast | 1 × execute_office_js |
 | Output sheet data (scorecard/dashboard) | 1 × execute_office_js |

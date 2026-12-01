@@ -18,13 +18,18 @@ Drilling, analysing drilled lines and running detail reports: `references/drill-
 
 ## Workflow summary
 
-1. **Ledger.** On a helper sheet `blitz_`: `=br_fsg_ledgers_external()`. Use the ledger the user
-   names; if several fit, ask.
-2. **Ledger profile.** `=br_fsg_ledger_external("<Ledger>")` - functional currency, latest open
-   period, the segments in display order with the balance formula argument each goes into, and
-   the ready balance formula pattern. Segment values: `=br_fsg_values_external("<Ledger>","<Segment>","<search>")`;
-   where the server offers them, the account list starts with the account types (`type:R` revenue,
-   `type:E` expense...), which restrict a balance without listing accounts.
+1. **Ledger.** When the user names a ledger, go straight to its profile (step 2). List the ledgers
+   on a helper sheet `blitz_` with `=br_fsg_ledgers_external()` only when none is named or the
+   profile answers `#BLITZ_LEDGER_NOT_FOUND`; if several fit, ask.
+2. **Ledger profile, in one operation with the lookups.** `=br_fsg_ledger_external("<Ledger>")` -
+   functional currency, latest open period, the segments in display order with the balance formula
+   argument each goes into, and the ready balance formula pattern. Write it on `blitz_` together
+   with the lookups you can already name - the period the user named
+   (`=br_fsg_values_external("<Ledger>","Period","<period>")`), a segment the request names - each
+   in its own column so the lists cannot overlap, and read them all in the same operation. Segment
+   values: `=br_fsg_values_external("<Ledger>","<Segment>","<search>")`; where the server offers
+   them, the account list starts with the account types (`type:R` revenue, `type:E` expense...),
+   which restrict a balance without listing accounts.
 3. **Statement sheet.** `=br_fsg_new_statement_external("<Ledger>","<Sheet name>")` - a new sheet,
    or the user's own sheet claimed as it is. Write the formula and read its return in the SAME
    operation; in the next one replace that cell with plain text and read `=_blitz_run_status`

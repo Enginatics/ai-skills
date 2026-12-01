@@ -15,8 +15,9 @@ two operations (write and read; then replace the cell with text and read the sta
 | rows of a Journals drill sheet | `Subledger` | the subledger transactions behind those journal lines |
 | rows of a Journals drill sheet | `Full Journal` | every line of those journals, all accounts |
 
-Several cells or rows drill in ONE request onto one sheet (`"C8:C12"`, `"A4:A40"`). To keep each
-balance's lines apart (one explanation per statement line), drill each cell on its own. A text or
+Several cells or rows drill in ONE request onto one sheet (`"C8:C12"`, `"A4:A40"`, `"C8,E8"`). To
+keep each statement line's lines apart (one explanation per line), drill each line on its own; the
+cells of one line in different periods drill together, as each journal line carries its Period Name. A text or
 total cell is not a balance, and rows without a drilldown link have nothing behind them: the status
 then reads `ERROR: Select a balance cell ...` / `ERROR: Select one or more rows carrying a journal
 drilldown.` / `ERROR: Select one or more journal rows to drill to the subledger.` - point the drill
@@ -24,9 +25,9 @@ at the balance cells or the drill sheet's data rows instead.
 
 ## The drill sheet
 
-- Row 1 title, row 2 the criteria (period, amount type, currency, ledger), row 3 the column
-  headings, data from row 4, and a total row (SUBTOTAL) after the data - leave it out of your own
-  sums and counts.
+- Row 1 title, row 2 the criteria (period, amount type, currency, ledger) of the first cell drilled,
+  row 3 the column headings, data from row 4, and a total row (SUBTOTAL) after the data - leave it
+  out of your own sums and counts.
 - Find columns by their heading text, never by letter: the columns follow the chart of accounts and
   the site's drilldown setup. Drill sheets of the same level in one workbook share their columns,
   so read the heading row of the first one only.
