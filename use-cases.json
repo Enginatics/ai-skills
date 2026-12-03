@@ -113,6 +113,24 @@
         "writes": false
       },
       {
+        "title": "IFRS 18 statement of profit or loss",
+        "prompts": [
+          "Build our IFRS 18 statement of profit or loss for Dec-27 with the restated comparative period.",
+          "Map our income and expense accounts to the IFRS 18 categories and show which ones the accountant has to decide.",
+          "Reconcile our adjusted operating profit to the IFRS 18 operating profit."
+        ],
+        "skills": [
+          "br-ifrs18-statements",
+          "br-run-fsg"
+        ],
+        "slug": "ifrs-18-statement-of-profit-or-loss",
+        "reports": [
+          "GL Financial Statement and Drilldown (FSG)"
+        ],
+        "note": "Proposes each account's category and line with its reason; the accountant confirms the mapping before the statement is final.",
+        "writes": false
+      },
+      {
         "title": "Finish a converted financial statement",
         "prompts": [
           "Finish this statement converted from Spreadsheet Server: fix what the converter could not.",

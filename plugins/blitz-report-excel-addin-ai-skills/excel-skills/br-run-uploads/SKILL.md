@@ -196,10 +196,13 @@ clear it before re-running, rather than working down the sheet into ground you a
    `=br_process_upload_external()`
    - It performs the same mark → autofill → validate steps itself before submitting, so step 4b is
      an optional review point, never a prerequisite.
-   - This runs the SAME circuit as the ribbon **Upload** button: it **validates every row first**
-     (invalid rows are flagged and NOT sent), builds the file, submits it to EBS, waits for the
-     concurrent request, and **renders the per-row result back into the sheet** (Status + Message),
-     then sets `_blitz_run_status` to `DONE: <n> succeeded, <n> errored (request <id>)` or `ERROR:`.
+   - This runs the SAME circuit as the ribbon **Upload** button: it **validates every row first**,
+     builds the file, submits it to EBS, waits for the concurrent request, and **renders the
+     per-row result back into the sheet** (Status + Message), then sets `_blitz_run_status` to
+     `DONE: <n> succeeded, <n> errored (request <id>)` or `ERROR:`.
+   - **One invalid row stops the whole upload**: nothing is sent and the status is an `ERROR:`
+     naming the invalid rows. Read them with `br_validation_results_external`, fix the values (or
+     ask the user whether to delete those rows) and process again.
    - Put it in row 1, a few columns to the RIGHT of the sheet's **used range** (hidden columns
      extend past the last column the contract lists). The cell returns
      `BLITZ_PROCESSING: ...`; the add-in **clears that trigger cell itself** when processing ends, so

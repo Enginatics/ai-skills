@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IFRS 18 statement of profit or loss - Blitz Report Excel Add-in Skills</title><meta name="description" content="Build an IFRS 18 statement of profit or loss from Oracle EBS General Ledger balances with Blitz FSG in Excel - map every income and expense account to the IFRS 18 categories (operating, investing, financing, income taxes, discontinued operations) for the accountant to confirm, present operating prof">
+<link rel="canonical" href="https://www.enginatics.com/ai-skills/br-ifrs18-statements/"><meta property="og:type" content="website"><meta property="og:site_name" content="Enginatics AI Skills">
+<meta property="og:title" content="IFRS 18 statement of profit or loss - Blitz Report Excel Add-in Skills"><meta property="og:description" content="Build an IFRS 18 statement of profit or loss from Oracle EBS General Ledger balances with Blitz FSG in Excel - map every income and expense account to the IFRS 18 categories (operating, investing, financing, income taxes, discontinued operations) for the accountant to confirm, present operating prof"><meta property="og:url" content="https://www.enginatics.com/ai-skills/br-ifrs18-statements/">
+<link rel="stylesheet" href="../../assets/site.css"></head>
+<body><header><div class="in"><a class="brand" href="../../">Enginatics AI Skills</a>
+<nav><a href="../../blitz-report-ai-skills/">Developers</a><a href="../../blitz-report-excel-addin-ai-skills/">Excel</a><a href="https://www.enginatics.com/">Blitz Report</a></nav></div></header>
+<main>
+<div data-src='https://github.com/enginatics/ai-skills/blob/main/plugins/blitz-report-excel-addin-ai-skills/excel-skills/br-ifrs18-statements/'><p class='crumbs'><a href='../'>Blitz Report Excel Add-in Skills</a> / General Ledger</p><h1>IFRS 18 statement of profit or loss</h1><p class='name'>br-ifrs18-statements</p><p class='lead'>Build an IFRS 18 statement of profit or loss from Oracle EBS General Ledger balances with Blitz FSG in Excel - map every income and expense account to the IFRS 18 categories (operating, investing, financing, income taxes, discontinued operations) for the accountant to confirm, present operating profit and profit before financing and income taxes with the restated comparative period, and add the expenses-by-nature note, the management-defined performance measure reconciliation and the first-year bridge from the IAS 1 layout.</p><h2>When to use</h2><p>Use for IFRS 18 (also AASB 18 and HKFRS 18), the new income statement format, IFRS 18 transition, restating comparatives, operating profit under IFRS 18 or management performance measures. Read-only - never writes to Oracle EBS.</p><h2>Install</h2><p><a class='btn' href='https://github.com/enginatics/ai-skills/raw/main/plugins/blitz-report-excel-addin-ai-skills/zips/br-ifrs18-statements.zip'>Download br-ifrs18-statements.zip</a></p><p>Claude in Excel: upload the zip under Customize &gt; Skills &gt; Create skill. Microsoft 365 Copilot in Excel: copy the <a href='https://github.com/enginatics/ai-skills/tree/main/plugins/blitz-report-excel-addin-ai-skills/excel-skills/br-ifrs18-statements'>skill folder</a> into <code>Documents/Copilot/Microsoft Excel/Skills</code> in your OneDrive. Or install <code>blitz-report-excel-addin-ai-skills</code> in Claude Code and run <code>/blitz-report-excel-addin-ai-skills:excel-skills-setup</code>.</p><p>Requires Blitz Report and the Blitz Report Excel add-in, connected to your Oracle EBS instance.</p><p><a href='https://github.com/enginatics/ai-skills/tree/main/plugins/blitz-report-excel-addin-ai-skills/excel-skills/br-ifrs18-statements'>View source on GitHub</a></p><h2>Skill contents</h2><p class='files'><a href='#file-skill-md'>SKILL.md</a><a href='#file-references-ifrs18-rules-md'>references/ifrs18-rules.md</a><a href='#file-references-workbook-layout-md'>references/workbook-layout.md</a></p><section id='file-skill-md'><h3 class='fname'>SKILL.md</h3><pre class='md'># IFRS 18 statement of profit or loss (br-ifrs18-statements)
+
+Every balance, refresh and drill runs through the **br-run-fsg** skill: read its
+`references/fsg-mechanics.md` before writing any balance formula. The IFRS 18 rules behind each
+proposal: `references/ifrs18-rules.md`. Sheets, formulas and checks: `references/workbook-layout.md`.
+
+The skill builds the statement and proves it complete; it does not make the IFRS 18 judgements.
+Each account&#x27;s category and line is a proposal with its reason until the accountant confirms it,
+and whether the statement complies with IFRS 18 is the accountant&#x27;s and the auditor&#x27;s decision.
+
+## Op 0 — One question message, up front
+Skip what the request already answers, take the default for the rest and name it in the reply. A
+workbook that already holds the `IFRS 18 Mapping` sheet is not rebuilt: a new period is Op 6,
+explaining a line is Op 7. Otherwise ask in ONE message, with the default for each:
+- **Ledger**, and the entity: one balancing segment value, or the whole ledger (default).
+- **Period**: the year-end period, year to date (default), or an interim period (year to date, or
+  quarter to date for the quarter). The comparative is the same period of the prior year.
+- **Operating expenses**: by nature (default), by function, or mixed. By function: does the
+  function come from the accounts (cost of sales accounts, selling expense accounts) or from a
+  segment such as Department (name it)?
+- **Main business activity**: none of the special ones (default), investing in assets (investment
+  entity, insurer, property investor) or providing finance to customers (bank, finance company).
+  The special ones change the classification (rules).
+- **Starting mapping**: propose one from the accounts (default), the user&#x27;s own mapping (sheet and
+  columns), or GL parent values that already stand for the lines (name them).
+- **Optional parts**: the management-defined performance measures (each measure&#x27;s name and how the
+  company defines it) and the first-year bridge from the current layout (the sheet holding the
+  IAS 1 statement, or the published figures). The expenses-by-nature note is built whenever an
+  operating line is by function.
+
+## Op 1 — The mapping sheet and its control totals
+Ledger profile and period check through br-run-fsg, together with the check that the server offers
+account types (layout). Make the sheet `IFRS 18 Mapping` a statement of the ledger, write the
+criteria block and the control totals (revenue and expense accounts,
+current and comparative) in ONE operation and refresh. Continue only on `DONE` with no cell left
+without an answer. Read the comparative period back: it must be the same period of the prior year
+(a calendar with 13 regular periods needs `-13`).
+
+## Op 2 — Find every income and expense account
+Drill the two revenue control cells together to `Balances`, then the two expense control cells
+together: two drills, one at a time. On `blitz_`, list the distinct accounts of each drill sheet
+with their descriptions (and the function segment value, when the function comes from a segment),
+leaving out blank values (the total row). Write them as values into the mapping from row 10,
+sorted by account, with the account type of the drill they came from. An account found in both
+drills is one row: type `Revenue / Expense`, and a Basis note.
+
+## Op 3 — Propose the mapping
+Fill Category, Line, Nature, Basis and Status for every row from `references/ifrs18-rules.md`, the
+account&#x27;s description and type, or the user&#x27;s own mapping or parent values. Never classify
+silently and never leave a row out: a row no rule fits gets `Accountant decides` and a provisional
+operating line, so the totals stay complete. Write every column and the balance formulas in ONE
+operation and refresh the mapping sheet.
+
+## Op 4 — The statement
+Sheet `IFRS 18 Statement`, a plain sheet: the lines in IFRS 18 order, each summed from the
+mapping, the subtotals by category, and the checks (layout), in ONE operation. Its title says
+draft while any mapping row is not `Confirmed`. A Line or Category the accountant changes in the
+mapping moves the amount at once, without a refresh.
+
+## Op 5 — Notes, as agreed in Op 0
+- **Expenses by nature**, whenever an operating line is by function: from the Nature column.
+- **Management-defined performance measures**: the user names the adjustments; tag their accounts
+  in the MPM Adjustment column. Never invent an amount: an adjustment that is not a whole account,
+  and the income tax and non-controlling interest effects, are input cells for the accountant.
+- **First-year bridge**: give each account its IAS 1 line from the old statement&#x27;s row criteria
+  (values, ranges, lists, exclusions, wildcards, parent values, account types), as values, then
+  prove it: each IAS 1 line&#x27;s total must equal the previously presented figure. A difference names
+  the line to correct; never report around it.
+
+## Op 6 — Check and reply (also: a later period)
+Read every check of the layout&#x27;s *Before you report*. A later period: change the Period cell and
+refresh the mapping sheet with `force` TRUE; a difference in the control totals means new accounts:
+run Op 2 again and add only the accounts the mapping lacks, as `Proposed`.
+Reply with: ledger, entity, periods, amount type, currency and sign convention; operating profit,
+profit before financing and income taxes and profit for both periods; the check results; every
+`Accountant decides` row with its amount, largest first, and the largest lines to confirm; the
+sheets built. Close by saying that the classification is a proposal for the accountant and that
+compliance with IFRS 18 is for the accountant and the auditor to decide.
+
+## Op 7 — Explain a line
+Drill the line&#x27;s account cells on the mapping sheet (Current and Comparative together) to
+`Journals` in one request, then analyse per br-run-fsg `drill-and-detail.md`.
+
+## Core rules
+- Numbers come only from cells the add-in calculated or Excel formulas over them; never type in a
+  computed number.
+- One mapping row per account (or account and function value), on one line, in one category. Every
+  account with a balance is on the mapping, and every mapping row is on a line.
+- Build on new sheets only. Ask before writing over cells the user already has; never delete a
+  sheet.
+- Talk about accounts, lines, categories and periods in the user&#x27;s terms; never name the add-in&#x27;s
+  functions, `blitz_` or the status name.
+- Read-only: nothing is written to Oracle EBS.</pre></section><section id='file-references-ifrs18-rules-md'><h3 class='fname'>references/ifrs18-rules.md</h3><pre class='md'># br-ifrs18-statements — IFRS 18 rules for the proposal
+
+IFRS 18 Presentation and Disclosure in Financial Statements replaces IAS 1 for annual periods
+beginning on or after 1 January 2027 (earlier application allowed), applied retrospectively: the
+comparative period is restated. AASB 18 and HKFRS 18 carry the same requirements. These rules give
+the common cases and the Basis text for each proposal. They are not the standard: every row stays
+`Proposed` until the accountant confirms it, and a row marked `Accountant decides` is never
+presented as settled.
+
+## The five categories of the statement of profit or loss
+
+| Category | What it holds |
+|---|---|
+| Operating | Everything no other category takes: revenue, cost of sales, selling, distribution, administrative and research expenses, other operating income and expenses, impairment of operating assets, gains and losses on disposal of property, plant and equipment, credit losses on trade receivables, exchange differences on trade receivables and payables. |
+| Investing | Income and expenses of investments in associates, joint ventures and unconsolidated subsidiaries (the equity-method share is always investing, whatever the business); of cash and cash equivalents (interest on bank deposits); and of other assets that earn a return individually and largely independently of the company&#x27;s other resources (investment property, loans given, bonds and shares held): their income, remeasurement, gains and losses on disposal, and the costs directly attributable to acquiring or disposing of them. |
+| Financing | Of liabilities that only raise finance (bank loans, bonds, notes, borrowings from related parties): interest, exchange differences, fair value changes, issue and redemption costs. Of other liabilities (lease liabilities, defined benefit obligations, discounted provisions, payables on extended credit): only the interest and the effect of changes in interest rates (lease interest, net interest on the defined benefit liability, unwinding of discounts); their other income and expenses are operating. |
+| Income taxes | Current and deferred income tax in the scope of IAS 12. Other taxes (property, payroll, non-recoverable sales tax, customs duty) are operating. |
+| Discontinued operations | The results of operations classified as discontinued under IFRS 5, as one amount. |
+
+## Proposal by account
+
+Read the account description and type. Write Category, Line, Nature and a Basis of a few words
+(the texts below); Status `Proposed`, or `Accountant decides` where the table says so.
+
+| Account describes | Category, Line | Nature | Status, Basis |
+|---|---|---|---|
+| Sales, revenue, service or contract income | Operating, Revenue | | Proposed, revenue account |
+| Cost of goods sold, cost of sales | Operating, Cost of sales (by function); by nature, Raw materials and consumables used | | by function Proposed, cost of sales account; by nature Accountant decides, cost of sales carries absorbed labour and overhead |
+| Salaries, wages, payroll, bonus, pension service cost, staff welfare | Operating, Employee benefits expense (by nature) or the function line | Employee benefits | Proposed, employee benefits |
+| Depreciation of property, plant and equipment or right-of-use assets | Operating, Depreciation and amortisation or the function line | Depreciation | Proposed, depreciation |
+| Amortisation of intangible assets | Operating, as above | Amortisation | Proposed, amortisation |
+| Impairment of property, plant, equipment, intangibles or goodwill | Operating, Impairment losses or the function line | Impairment losses and reversals | Proposed, impairment of non-financial assets |
+| Inventory write-down, obsolescence, net realisable value provision | Operating, the line holding inventory costs | Inventory write-downs and reversals | Proposed, inventory write-down |
+| Bad debts, expected credit losses on receivables | Operating, Impairment losses on trade receivables | | Proposed, credit losses on operating receivables |
+| Gain or loss on disposal of fixed assets | Operating, Other operating income or Other operating expenses | | Proposed, disposal of operating assets |
+| Bank charges | Operating, Other operating expenses | | Proposed, charges on payments are operating; fees for arranging borrowings are financing |
+| Interest income on bank accounts, deposits, cash | Investing, Interest income on cash and cash equivalents | | Proposed, cash and cash equivalents |
+| Dividend income, income from investments, interest on loans given, gain or loss on sale of investments | Investing, Income from investments | | Proposed, return from an investment |
+| Share of profit or loss of associates or joint ventures | Investing, Share of profit or loss of associates and joint ventures | | Proposed, equity-method investment |
+| Rental income, fair value change or depreciation of investment property | Investing, Income from investment property | | Accountant decides, investment property unless renting property is the main business |
+| Interest on bank loans, overdrafts, bonds, notes; loan arrangement fees; amortised borrowing costs | Financing, Interest expense on borrowings | | Proposed, liability that only raises finance |
+| Interest on lease liabilities | Financing, Interest on lease liabilities | | Proposed, interest on another liability |
+| Unwinding of discount on provisions, net interest on pension obligations | Financing, Other finance expenses | | Proposed, interest on another liability |
+| Income tax, deferred tax | Income taxes, Income tax expense | | Proposed, IAS 12 income tax |
+| Withholding tax, other taxes | Operating, Other operating expenses | | Accountant decides, IAS 12 or another tax |
+| Exchange gains and losses | Operating, Other operating income or expenses | | Accountant decides, follows the item that gave rise to it (operating for trade balances, financing for borrowings, investing for cash); operating where splitting takes undue cost or effort |
+| Derivatives, hedging, fair value of derivatives | Operating, Other operating income or expenses | | Accountant decides, category of the risk the derivative manages |
+| Other income, miscellaneous income or expense, suspense, clearing | Operating, Other operating income or expenses | | Accountant decides, content unknown |
+| Discontinued operation (usually a company or segment value, not an account) | Discontinued operations | | Accountant decides, IFRS 5 classification |
+
+Main business activity (Op 0) overrides the table, and every row it touches is `Accountant decides`:
+- **Investing in assets as a main business activity**: the income and expenses of those assets go
+  to operating instead of investing; the equity-method share stays investing.
+- **Providing finance to customers as a main business activity**: interest income and expense of
+  that business, and the income of cash and cash equivalents, go to operating; the company chooses
+  a policy for its other borrowings. If all financing income and expenses go to operating, profit
+  before financing and income taxes is not required.
+
+## Lines and subtotals, in order
+
+1. Operating lines: Revenue first, then the expense lines. By nature, for example: Raw materials
+   and consumables used, Employee benefits expense, Depreciation and amortisation, Impairment
+   losses, Other operating expenses. By function: Cost of sales, Selling and distribution
+   expenses, Administrative expenses, Research and development expenses, Other operating income,
+   Other operating expenses.
+2. **Operating profit** (required).
+3. Investing lines, with the share of profit or loss of associates and joint ventures on its own
+   line.
+4. **Profit before financing and income taxes** (required, except as above).
+5. Financing lines.
+6. **Profit before income taxes**.
+7. Income taxes.
+8. **Profit from continuing operations**, only when there are discontinued operations.
+9. Discontinued operations, as one amount.
+10. **Profit for the year** (or period), required.
+
+The face also needs, where they apply: revenue, the share of profit or loss of equity-accounted
+associates and joint ventures, income tax expense, discontinued operations, and the lines other
+standards require, such as impairment losses on financial assets or insurance revenue. The
+accountant names those that apply. Keep a line labelled Other small: IFRS 18 allows it only where no
+more informative label fits, and its content is explained in the notes.
+
+## Expenses by nature note
+
+When any operating line is presented by function, one note gives depreciation, amortisation,
+employee benefits, impairment losses and their reversals on non-financial assets, and write-downs
+of inventories and their reversals, each in total and for each operating line item it sits in. Tag
+the accounts in the Nature column. Labour and depreciation absorbed into inventory or other assets
+(standard costing) sit on other accounts; the accountant decides how the note treats them.
+
+## Management-defined performance measures
+
+A management-defined performance measure is a subtotal of income and expenses that the company uses
+in public communications outside the financial statements to give management&#x27;s view of an aspect
+of its performance: adjusted operating profit, underlying profit, adjusted EBIT. Subtotals IFRS 18
+lists or requires are not such measures, for example gross profit, operating profit before
+depreciation, amortisation and impairment, profit before income taxes and profit from continuing
+operations. Only the user says which measures the company publishes. The note gives, per measure:
+what it measures and why it is useful, how it is calculated, its reconciliation to the most
+directly comparable subtotal IFRS 18 lists or requires, the income tax effect and the effect on
+non-controlling interests of each reconciling item with how the tax effect was determined, and the
+amount of each reconciling item in each statement line it sits in.
+
+## First-year bridge
+
+In the first annual period under IFRS 18 the company discloses, for the comparative period, a
+reconciliation for each line of the statement of profit or loss between the restated amount and the
+amount previously presented under IAS 1. The bridge sheet gives it: restated lines against IAS 1
+lines, proved by the previously presented total of each IAS 1 line.
+
+## Not built by this skill
+
+The statement of financial position, the statement of cash flows (whose indirect method now starts
+from operating profit, with fixed categories for interest and dividends) and earnings per share.
+Say so when asked, and offer the statement of profit or loss.</pre></section><section id='file-references-workbook-layout-md'><h3 class='fname'>references/workbook-layout.md</h3><pre class='md'># br-ifrs18-statements — sheets, formulas and checks
+
+The formulas below assume a five-segment chart whose profile pattern is
+`=br_balance(&quot;&lt;Period&gt;&quot;,&quot;PTD&quot;,&quot;USD&quot;,&quot;T&quot;,&quot;A&quot;,,,,,,,,&quot;&lt;Company (1)&gt;&quot;,&quot;&lt;Department (2)&gt;&quot;,&quot;&lt;Account (3)&gt;&quot;,&quot;&lt;Sub-Account (4)&gt;&quot;,&quot;&lt;Product (5)&gt;&quot;)`,
+with Company the balancing segment and Department the function segment. Build every formula from
+YOUR ledger&#x27;s pattern: the segment slots follow the chart&#x27;s column order, not the display order.
+
+Every balance carries multiplier `&quot;-1&quot;`: income shows positive and expenses negative, so every
+subtotal is a plain sum and profit shows positive. Say so in the reply. Number format for amounts:
+`#,##0;(#,##0);&quot;-&quot;`.
+
+Lay out blocks so cells of one format sit next to each other, and write each block in one call
+(a single contiguous range); several blocks can go in one operation. Set Text format on literal
+period, account and segment cells before writing them, and General on cells that will hold
+formulas.
+
+## Sheet `IFRS 18 Mapping` (a statement sheet of the ledger)
+
+Criteria block, A1:B7 (labels in A):
+
+| Row | A | B |
+|---|---|---|
+| 1 | Period | `Dec-27` (Text, with the `PERIOD_NAME` list marker as in br-run-fsg) |
+| 2 | Amount Type | `YTD` (Text; `QTD` for a quarter) |
+| 3 | Currency | the functional currency (Text) |
+| 4 | Currency Type | `T` (Text) |
+| 5 | Balance Type | `A` (Text) |
+| 6 | Comparative Period | `=br_period_offset($B$1,-12,,&quot;Exclude&quot;)` (General) |
+| 7 | Entity | the balancing segment value, or empty for the whole ledger (Text) |
+
+Control totals, D1:F5:
+
+| Row | D | E | F |
+|---|---|---|---|
+| 1 | | `=$B$1` | `=$B$6` |
+| 2 | Revenue accounts | `=br_balance($B$1,$B$2,$B$3,$B$4,$B$5,,,,,&quot;-1&quot;,,,$B$7,&quot;&quot;,&quot;type:R&quot;,&quot;&quot;,&quot;&quot;)` | the same with `$B$6` |
+| 3 | Expense accounts | the same with `&quot;type:E&quot;` | the same with `$B$6` |
+| 4 | Mapped accounts | `=SUM(E10:E5000)` | `=SUM(F10:F5000)` |
+| 5 | Difference | `=E2+E3-E4` | `=F2+F3-F4` |
+
+Rows 4 and 5 are written in Op 3. `&quot;type:R&quot;` and `&quot;type:E&quot;` in the account slot keep the accounts
+of the revenue and the expense account type (the code only, Text): this skill uses them only for
+these control totals and to find the accounts, never as statement lines. Check first that the
+server offers them: `=br_fsg_values_external(&quot;&lt;Ledger&gt;&quot;,&quot;Account&quot;,&quot;type:&quot;)` on `blitz_` lists
+`type:R`, `type:E` and the other types; `(no values ...)` means it does not. Then stop and tell the
+user that this server cannot total income and expense accounts by type, which the skill needs.
+
+Mapping rows: headings in row 9, one row per account from row 10. Bound every range that reads the
+mapping at row 5000 (10000 when there are more rows), so accounts added later are included.
+
+| Column | Heading | Content |
+|---|---|---|
+| A | Account | account value (Text) |
+| B | the function segment&#x27;s name, or `Function` | the function segment value, only when the function comes from a segment; else empty |
+| C | Description | account description from the drill sheet |
+| D | Account Type | `Revenue`, `Expense`, or `Revenue / Expense` |
+| E | Current | `=br_balance($B$1,$B$2,$B$3,$B$4,$B$5,,,,,&quot;-1&quot;,,,$B$7,$B10,$A10,&quot;&quot;,&quot;&quot;)` |
+| F | Comparative | the same with `$B$6` |
+| G | Category | `Operating`, `Investing`, `Financing`, `Income taxes` or `Discontinued operations`, exactly |
+| H | Line | the statement line, exactly as on the statement |
+| I | Nature | `Depreciation`, `Amortisation`, `Employee benefits`, `Impairment losses and reversals`, `Inventory write-downs and reversals`, or empty |
+| J | IAS 1 Line | the line on the old statement (bridge only) |
+| K | MPM Adjustment | the name of the performance measure adjustment the account belongs to (measures only) |
+| L | Basis | the rule applied, in a few words |
+| M | Status | `Proposed`, `Accountant decides` or `Confirmed` (the accountant sets Confirmed) |
+
+`$B10` goes in the function segment&#x27;s slot only when the function comes from a segment; otherwise
+that slot stays `&quot;&quot;`. Write A:D, E:F and G:M as three blocks.
+
+Drill sheets of Op 2: columns are found by heading text in row 3 (the account segment&#x27;s name and
+`&lt;name&gt; desc`); data from row 4; the total row at the end has empty segment values.
+
+## Sheet `IFRS 18 Statement` (a plain sheet)
+
+| Row | Content |
+|---|---|
+| 1 | A1 `=IF(COUNTIFS(&#x27;IFRS 18 Mapping&#x27;!$A$10:$A$5000,&quot;&lt;&gt;&quot;,&#x27;IFRS 18 Mapping&#x27;!$M$10:$M$5000,&quot;&lt;&gt;Confirmed&quot;)&gt;0,&quot;Statement of profit or loss - draft&quot;,&quot;Statement of profit or loss&quot;)` |
+| 2 | ledger, entity or `all entities`, amount type, currency, and `income positive, expenses in brackets` (Text) |
+| 4 | headings: A `Category`, B `Line`, C `=&#x27;IFRS 18 Mapping&#x27;!$B$1`, D `=&#x27;IFRS 18 Mapping&#x27;!$B$6`, E `Mixed categories` |
+| 5 on | the lines and subtotals in the order of `ifrs18-rules.md` |
+
+A line row: A the category (exactly as in the mapping), B the line, C
+`=SUMIFS(&#x27;IFRS 18 Mapping&#x27;!$E$10:$E$5000,&#x27;IFRS 18 Mapping&#x27;!$H$10:$H$5000,$B5)`, D the same over
+column F, E `=COUNTIFS(&#x27;IFRS 18 Mapping&#x27;!$H$10:$H$5000,$B5,&#x27;IFRS 18 Mapping&#x27;!$G$10:$G$5000,&quot;&lt;&gt;&quot;&amp;$A5)`.
+
+A subtotal row: A empty (so no subtotal is summed twice), B the subtotal in bold, and, with
+`&lt;lines&gt;` the rows from the first line to the last line of the statement:
+- Operating profit: `=SUMIFS(C&lt;lines&gt;,$A&lt;lines&gt;,&quot;Operating&quot;)`
+- Profit before financing and income taxes: the operating profit cell `+SUMIFS(C&lt;lines&gt;,$A&lt;lines&gt;,&quot;Investing&quot;)`
+- Profit before income taxes: the cell above `+SUMIFS(C&lt;lines&gt;,$A&lt;lines&gt;,&quot;Financing&quot;)`
+- Profit from continuing operations: the cell above `+SUMIFS(C&lt;lines&gt;,$A&lt;lines&gt;,&quot;Income taxes&quot;)`
+- Profit for the year: the cell above `+SUMIFS(C&lt;lines&gt;,$A&lt;lines&gt;,&quot;Discontinued operations&quot;)`, or
+  the profit before income taxes cell plus the income taxes when there are no discontinued
+  operations.
+
+Checks, under the statement, both columns:
+
+| Check | Formula (current column) | Must read |
+|---|---|---|
+| Income and expenses not on the statement | profit for the year `-(&#x27;IFRS 18 Mapping&#x27;!E2+&#x27;IFRS 18 Mapping&#x27;!E3)` | 0 |
+| Accounts without a line | `=COUNTIFS(&#x27;IFRS 18 Mapping&#x27;!$A$10:$A$5000,&quot;&lt;&gt;&quot;,&#x27;IFRS 18 Mapping&#x27;!$H$10:$H$5000,&quot;&quot;)` | 0 |
+| Lines mixing categories | `=SUM(E&lt;lines&gt;)` | 0 |
+| Accounts the accountant decides | `=COUNTIF(&#x27;IFRS 18 Mapping&#x27;!$M$10:$M$5000,&quot;Accountant decides&quot;)` | reported |
+
+## Sheet `IFRS 18 Nature` (only when an operating line is by function)
+
+Row 3: A `Nature`, then one column per operating line of the statement (written as values in
+statement order), then `Total`. Rows 4 to 8: the five natures, exactly as in mapping column I. A
+cell: `=-SUMIFS(&#x27;IFRS 18 Mapping&#x27;!$E$10:$E$5000,&#x27;IFRS 18 Mapping&#x27;!$I$10:$I$5000,$A4,&#x27;IFRS 18 Mapping&#x27;!$H$10:$H$5000,B$3)`,
+so expenses show positive; Total `=SUM(B4:&lt;last&gt;4)`. A second block from row 11 for the
+comparative period over column F, headed by the comparative period.
+
+## Sheet `IFRS 18 MPM` (only when the user named measures)
+
+One block per measure. Columns: A label, B current, C comparative, D income tax effect, E effect on
+non-controlling interests, F to G the same two effects for the comparative.
+1. The measure&#x27;s name (bold).
+2. `What it measures and why it is useful`, then the user&#x27;s text, or an empty input cell.
+3. `How it is calculated`, then the user&#x27;s text, or an empty input cell.
+4. The nearest subtotal IFRS 18 lists or requires: B and C link to that subtotal on the statement.
+5. One row per adjustment: B `=-SUMIFS(&#x27;IFRS 18 Mapping&#x27;!$E$10:$E$5000,&#x27;IFRS 18 Mapping&#x27;!$K$10:$K$5000,&quot;&lt;adjustment&gt;&quot;)`,
+   C the same over column F (adding back an expense increases the measure). An adjustment that is
+   not a whole account is an input cell labelled `entered by the accountant`. D to G stay empty
+   input cells.
+6. The measure: `=SUM(` the subtotal row to the last adjustment row `)`.
+7. `How the tax effect was determined`, an empty input cell.
+8. Under the block, each adjustment&#x27;s amount per statement line it sits in:
+   `=-SUMIFS(&lt;column E&gt;,&lt;column K&gt;,&quot;&lt;adjustment&gt;&quot;,&lt;column H&gt;,&quot;&lt;line&gt;&quot;)` for each line its accounts
+   carry.
+
+## Sheet `IFRS 18 Bridge` (only when asked)
+
+Comparative period. Row 3: A `IFRS 18 line`, then one column per IAS 1 line of the old statement
+in its order, then `Restated`. From row 4, one row per IFRS 18 line in statement order. A cell:
+`=SUMIFS(&#x27;IFRS 18 Mapping&#x27;!$F$10:$F$5000,&#x27;IFRS 18 Mapping&#x27;!$H$10:$H$5000,$A4,&#x27;IFRS 18 Mapping&#x27;!$J$10:$J$5000,B$3)`;
+Restated `=SUM` of the row, and beside it its difference to the statement&#x27;s comparative for that
+line (must read 0). Under the lines: `Total` (sum of each column), `Previously presented` (a link to
+the old statement&#x27;s cell when it shows the comparative period, else the published figure the user
+gives, in this sheet&#x27;s sign convention), and `Difference` (Total minus Previously presented, must
+read 0 in every column). An account that fits no IAS 1 line gets `Not on the IAS 1 statement`, its
+own column, which is a finding to report.
+
+## Before you report
+
+- Mapping sheet refresh `DONE` with no cell left without an answer.
+- Control total Difference (mapping E5, F5) is 0: otherwise accounts are missing from the mapping.
+- Every check under the statement reads 0 in both columns, and the bridge differences read 0.
+- Name the checks that do not, with the amount; never present the statement as complete then.</pre></section></div>
+</main>
+<footer><div class="in">Enginatics AI skills for Oracle E-Business Suite and <a href="https://www.enginatics.com/">Blitz Report</a>. Feedback: <a href="mailto:support@enginatics.com">support@enginatics.com</a></div></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script><script src="../../assets/site.js"></script></body></html>

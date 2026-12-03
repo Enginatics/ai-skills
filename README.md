@@ -71,6 +71,10 @@ Reports: FND Concurrent Requests, CE Transactions Available for Reconciliation
 Skills: `br-run-fsg`, `br-fsg-variance-analysis`  
 Reports: GL Financial Statement and Drilldown (FSG), GL Account Analysis
 
+**IFRS 18 statement of profit or loss**: "Build our IFRS 18 statement of profit or loss for Dec-27 with the restated comparative period." · "Map our income and expense accounts to the IFRS 18 categories and show which ones the accountant has to decide." · "Reconcile our adjusted operating profit to the IFRS 18 operating profit."  
+Skills: `br-ifrs18-statements`, `br-run-fsg`  
+Reports: GL Financial Statement and Drilldown (FSG)
+
 **Finish a converted financial statement**: "Finish this statement converted from Spreadsheet Server: fix what the converter could not." · "Go through the conversion log of this workbook and tell me what still needs attention."  
 Skills: `br-fsg-conversion-review`
 

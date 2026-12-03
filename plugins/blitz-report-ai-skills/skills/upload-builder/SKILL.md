@@ -139,7 +139,7 @@ Before designing the column list, determine how errors and successes will be det
 
 2. **How to link upload rows to the created/updated entities?**
    - **Preferred**: hidden ID columns returned as `in out` parameters from the API (e.g., `p_wip_entity_id in out`). The Success SQL joins on these IDs.
-   - **Interface-based fallback**: when the API inserts into interface tables and a concurrent program creates the actual entities, the IDs aren't available at upload time. Join on logical business keys instead (e.g., `xu.job_name=we.wip_entity_name`). Use outer joins for detail entities (operations, resources, components) since not every upload row has all detail types.
+   - **Interface-based**: when a concurrent program creates the entities from interface tables, the IDs are not available to the row procedure. The post procedure looks each row's entity up right after the program, while the run's own records are certain (its interface rows, the program's request id on the records), stages the id in `xxen_upload_result_stage` for the run (`xxen_upload.run_id`), and the Success SQL reads it back through a getter keyed on the run and joins on the id. Never identify a run's records later by business keys alone or by a creation date or user window: a run's result is rendered again long after it ran, and a later run can create a record with the same key. Read a staged id only for a row the upload processed, as a row that fails validation before the procedure keeps the hidden id cells of an earlier upload of the file. Use outer joins for detail entities (operations, resources, components) since not every upload row has all detail types.
 
 3. **Post procedure `request_id_` pattern** — for interface-based uploads:
    - Add `request_id_ out number` to the post procedure signature
@@ -147,12 +147,7 @@ Before designing the column list, determine how errors and successes will be det
    - Add a corresponding `UPLOAD_PARAMETERS_ROW` with `SOURCE=P`, `IN_OUT=out`, `COLUMN_NAME=REQUEST_ID_`
    - The Success SQL can then use `xu.request_id_` to correlate with the concurrent request
 
-4. **Success message showing actions taken** — use the post procedure's `request_id_` to determine what happened:
-   - Query `fnd_concurrent_requests.actual_start_date` for the processing request
-   - Compare each entity's `creation_date` and `last_update_date` against this timestamp
-   - `creation_date >= actual_start_date` → "created"
-   - `last_update_date >= actual_start_date` → "updated"
-   - Concatenate across entities to build a descriptive message (e.g., "Job created, Operation 10 created, Resource 10 created")
+4. **Success message showing actions taken** — the procedure knows whether it created or updated each entity: stage that action with the id, or return it in an out column, and build the message from it (e.g., "Job created, Operation 10 created, Resource 10 created"). Comparing `creation_date` and `last_update_date` with the request's `actual_start_date` gives the wrong action once another process updates the record, and none once the request is purged.
 
 #### Impact on Column List
 
@@ -160,7 +155,7 @@ These decisions feed directly into the column list (Phase 1.3):
 - **Hidden rowid columns** — one per interface table inserted into, positioned after `modified_columns_` in the outer query
 - **`request_id_`** — already a standard framework column, but ensure it's included when the post procedure returns a concurrent request ID
 - **Hidden ID columns** — for linking Success SQL to actual entities (e.g., `wip_entity_id`)
-- **Business key columns** — must be sufficient to join back to the entity tables in the Success SQL
+- **Business key columns** — must identify the record for the create-or-update decision; the Success SQL joins on the record's id (see 2. above)
 
 ### 1.3 Design Column List
 

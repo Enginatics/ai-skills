@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Financial statements in Excel - Blitz Report Excel Add-in Skills</title><meta name="description" content="Build, refresh, read and drill Oracle EBS financial statements in Excel with Blitz FSG through the Blitz Report add-in - income statement, balance sheet, trial balance, account balances by period or by account type, actual vs budget - and explain a number by drilling it to account balances, journal ">
+<title>Financial statements in Excel - Blitz Report Excel Add-in Skills</title><meta name="description" content="Build, refresh, read and drill Oracle EBS financial statements in Excel with Blitz FSG through the Blitz Report add-in - income statement, balance sheet, trial balance, account balances by period, actual vs budget - and explain a number by drilling it to account balances, journal lines and subledger">
 <link rel="canonical" href="https://www.enginatics.com/ai-skills/br-run-fsg/"><meta property="og:type" content="website"><meta property="og:site_name" content="Enginatics AI Skills">
-<meta property="og:title" content="Financial statements in Excel - Blitz Report Excel Add-in Skills"><meta property="og:description" content="Build, refresh, read and drill Oracle EBS financial statements in Excel with Blitz FSG through the Blitz Report add-in - income statement, balance sheet, trial balance, account balances by period or by account type, actual vs budget - and explain a number by drilling it to account balances, journal "><meta property="og:url" content="https://www.enginatics.com/ai-skills/br-run-fsg/">
+<meta property="og:title" content="Financial statements in Excel - Blitz Report Excel Add-in Skills"><meta property="og:description" content="Build, refresh, read and drill Oracle EBS financial statements in Excel with Blitz FSG through the Blitz Report add-in - income statement, balance sheet, trial balance, account balances by period, actual vs budget - and explain a number by drilling it to account balances, journal lines and subledger"><meta property="og:url" content="https://www.enginatics.com/ai-skills/br-run-fsg/">
 <link rel="stylesheet" href="../../assets/site.css"></head>
 <body><header><div class="in"><a class="brand" href="../../">Enginatics AI Skills</a>
 <nav><a href="../../blitz-report-ai-skills/">Developers</a><a href="../../blitz-report-excel-addin-ai-skills/">Excel</a><a href="https://www.enginatics.com/">Blitz Report</a></nav></div></header>
 <main>
-<div data-src='https://github.com/enginatics/ai-skills/blob/main/plugins/blitz-report-excel-addin-ai-skills/excel-skills/br-run-fsg/'><p class='crumbs'><a href='../'>Blitz Report Excel Add-in Skills</a> / Getting Started</p><h1>Financial statements in Excel</h1><p class='name'>br-run-fsg</p><p class='lead'>Build, refresh, read and drill Oracle EBS financial statements in Excel with Blitz FSG through the Blitz Report add-in - income statement, balance sheet, trial balance, account balances by period or by account type, actual vs budget - and explain a number by drilling it to account balances, journal lines and subledger transactions, then on to the invoices, purchase orders or payments behind them.</p><h2>When to use</h2><p>Use when the user asks for a financial statement, P&amp;L, balance sheet, a GL or account balance for a period (&quot;what was cash at the end of December&quot;), or to explain, drill, trace or tie out a balance. Read-only - never writes to Oracle EBS.</p><h2>Install</h2><p><a class='btn' href='https://github.com/enginatics/ai-skills/raw/main/plugins/blitz-report-excel-addin-ai-skills/zips/br-run-fsg.zip'>Download br-run-fsg.zip</a></p><p>Claude in Excel: upload the zip under Customize &gt; Skills &gt; Create skill. Microsoft 365 Copilot in Excel: copy the <a href='https://github.com/enginatics/ai-skills/tree/main/plugins/blitz-report-excel-addin-ai-skills/excel-skills/br-run-fsg'>skill folder</a> into <code>Documents/Copilot/Microsoft Excel/Skills</code> in your OneDrive. Or install <code>blitz-report-excel-addin-ai-skills</code> in Claude Code and run <code>/blitz-report-excel-addin-ai-skills:excel-skills-setup</code>.</p><p>Requires Blitz Report and the Blitz Report Excel add-in, connected to your Oracle EBS instance.</p><p><a href='https://github.com/enginatics/ai-skills/tree/main/plugins/blitz-report-excel-addin-ai-skills/excel-skills/br-run-fsg'>View source on GitHub</a></p><h2>Skill contents</h2><p class='files'><a href='#file-skill-md'>SKILL.md</a><a href='#file-references-drill-and-detail-md'>references/drill-and-detail.md</a><a href='#file-references-fsg-mechanics-md'>references/fsg-mechanics.md</a><a href='#file-references-statement-recipes-md'>references/statement-recipes.md</a></p><section id='file-skill-md'><h3 class='fname'>SKILL.md</h3><pre class='md'># Financial statements in Excel (br-run-fsg)
+<div data-src='https://github.com/enginatics/ai-skills/blob/main/plugins/blitz-report-excel-addin-ai-skills/excel-skills/br-run-fsg/'><p class='crumbs'><a href='../'>Blitz Report Excel Add-in Skills</a> / Getting Started</p><h1>Financial statements in Excel</h1><p class='name'>br-run-fsg</p><p class='lead'>Build, refresh, read and drill Oracle EBS financial statements in Excel with Blitz FSG through the Blitz Report add-in - income statement, balance sheet, trial balance, account balances by period, actual vs budget - and explain a number by drilling it to account balances, journal lines and subledger transactions, then on to the invoices, purchase orders or payments behind them.</p><h2>When to use</h2><p>Use when the user asks for a financial statement, P&amp;L, balance sheet, a GL or account balance for a period (&quot;what was cash at the end of December&quot;), or to explain, drill, trace or tie out a balance. Read-only - never writes to Oracle EBS.</p><h2>Install</h2><p><a class='btn' href='https://github.com/enginatics/ai-skills/raw/main/plugins/blitz-report-excel-addin-ai-skills/zips/br-run-fsg.zip'>Download br-run-fsg.zip</a></p><p>Claude in Excel: upload the zip under Customize &gt; Skills &gt; Create skill. Microsoft 365 Copilot in Excel: copy the <a href='https://github.com/enginatics/ai-skills/tree/main/plugins/blitz-report-excel-addin-ai-skills/excel-skills/br-run-fsg'>skill folder</a> into <code>Documents/Copilot/Microsoft Excel/Skills</code> in your OneDrive. Or install <code>blitz-report-excel-addin-ai-skills</code> in Claude Code and run <code>/blitz-report-excel-addin-ai-skills:excel-skills-setup</code>.</p><p>Requires Blitz Report and the Blitz Report Excel add-in, connected to your Oracle EBS instance.</p><p><a href='https://github.com/enginatics/ai-skills/tree/main/plugins/blitz-report-excel-addin-ai-skills/excel-skills/br-run-fsg'>View source on GitHub</a></p><h2>Skill contents</h2><p class='files'><a href='#file-skill-md'>SKILL.md</a><a href='#file-references-drill-and-detail-md'>references/drill-and-detail.md</a><a href='#file-references-fsg-mechanics-md'>references/fsg-mechanics.md</a><a href='#file-references-statement-recipes-md'>references/statement-recipes.md</a></p><section id='file-skill-md'><h3 class='fname'>SKILL.md</h3><pre class='md'># Financial statements in Excel (br-run-fsg)
 
 A Blitz FSG statement is an ordinary worksheet whose cells hold balance formulas the Blitz
 Report add-in calculates from Oracle General Ledger. You write the statement (labels, account
@@ -19,6 +19,8 @@ to connect on the Blitz Report ribbon; `#NAME?` = the add-in is not loaded.
 **Read `references/fsg-mechanics.md` before your first statement** (functions, balance formula
 arguments, segment syntax, statuses). Recipes for common statements: `references/statement-recipes.md`.
 Drilling, analysing drilled lines and running detail reports: `references/drill-and-detail.md`.
+An IFRS 18 statement of profit or loss (its categories, operating profit and IFRS 18 notes) is the
+**br-ifrs18-statements** skill.
 
 ## Workflow summary
 
@@ -31,9 +33,7 @@ Drilling, analysing drilled lines and running detail reports: `references/drill-
    with the lookups you can already name - the period the user named
    (`=br_fsg_values_external(&quot;&lt;Ledger&gt;&quot;,&quot;Period&quot;,&quot;&lt;period&gt;&quot;)`), a segment the request names - each
    in its own column so the lists cannot overlap, and read them all in the same operation. Segment
-   values: `=br_fsg_values_external(&quot;&lt;Ledger&gt;&quot;,&quot;&lt;Segment&gt;&quot;,&quot;&lt;search&gt;&quot;)`; where the server offers
-   them, the account list starts with the account types (`type:R` revenue, `type:E` expense...),
-   which restrict a balance without listing accounts.
+   values: `=br_fsg_values_external(&quot;&lt;Ledger&gt;&quot;,&quot;&lt;Segment&gt;&quot;,&quot;&lt;search&gt;&quot;)`.
 3. **Statement sheet.** `=br_fsg_new_statement_external(&quot;&lt;Ledger&gt;&quot;,&quot;&lt;Sheet name&gt;&quot;)` - a new sheet,
    or the user&#x27;s own sheet claimed as it is. Write the formula and read its return in the SAME
    operation; in the next one replace that cell with plain text and read `=_blitz_run_status`
@@ -283,16 +283,6 @@ Segment value syntax: one value `&quot;1110&quot;`, a range `&quot;1110-1199&quo
 Always restrict the account segment: a balance restricted only on the balancing segment (company)
 nets to zero, as double entry does.
 
-Account type, in the account segment only: `&quot;type:R&quot;` keeps the accounts of one account type, by its
-code - `A` asset, `L` liability, `O` owners&#x27; equity, `R` revenue, `E` expense (`D` and `C` are the
-budgetary types). It applies together with the other entries of the argument: `&quot;4000-4999;type:R&quot;`
-is the revenue accounts of that range, `&quot;type:R;type:E&quot;` both types, `&quot;~type:E&quot;` leaves the expense
-accounts out. The account list shows the types as its first rows, with their names:
-`=br_fsg_values_external(&quot;&lt;Ledger&gt;&quot;,&quot;Account&quot;,&quot;type:&quot;)`. When it answers `(no values ...)` the server
-does not offer the filter - classify by account ranges or parent values instead. Only the code is a
-type: a name (`type:Revenue`), an unknown code, or a type in another segment answers
-`invalid (&lt;segment&gt;)`.
-
 Signs: balances are debit positive and credit negative, so revenue, liabilities and equity come
 back negative. Present them positive with multiplier `-1` on those rows, and say which convention
 the statement uses.
@@ -301,7 +291,7 @@ the statement uses.
 
 | Formula | Returns |
 |---|---|
-| `=br_segment_description(&quot;&lt;Segment name&gt;&quot;, &lt;value&gt;)` | the description of a segment value, or the name of an account type (`&quot;type:R&quot;` gives Revenue in the user&#x27;s language); the segment name exactly as the profile lists it, e.g. `&quot;Account (3)&quot;` |
+| `=br_segment_description(&quot;&lt;Segment name&gt;&quot;, &lt;value&gt;)` | the description of a segment value; the segment name exactly as the profile lists it, e.g. `&quot;Account (3)&quot;` |
 | `=br_period_offset(&lt;period&gt;, &lt;n&gt;, , [adjustment])` | the period n periods before (negative) or after; `&quot;Exclude&quot;` as the 4th argument skips adjustment periods - use it for the same period last year (`-12`) |
 | `=br_period_name(&lt;year&gt;, &lt;period number&gt;)` | the name of a period by year and number |
 | `=br_daily_rate(&lt;from currency&gt;, &lt;to currency&gt;, &lt;conversion type&gt;, &lt;date&gt;)` | a daily exchange rate |
@@ -337,8 +327,7 @@ the statement uses.
 - `still without an answer: &lt;cells&gt;` lists cells showing `(pending)`, an error, or the add-in&#x27;s own
   answer: `Error (Period)` / `(Amount Type)` / `(Currency)` / `(Currency Type)` / `(Balance Type)` -
   that argument is empty or unusable; `invalid (Period)` - no such period in the ledger;
-  `invalid (&lt;segment&gt;)` - that segment&#x27;s criterion is refused, such as an account type that is not
-  one of the codes; `Error(Segment)` - the segment name of a description is not the profile&#x27;s. A cell waiting on a
+  `Error(Segment)` - the segment name of a description is not the profile&#x27;s. A cell waiting on a
   period cell that is still `(pending)` resolves on the next refresh.</pre></section><section id='file-references-statement-recipes-md'><h3 class='fname'>references/statement-recipes.md</h3><pre class='md'># br-run-fsg — statement recipes
 
 All formulas below assume a five-segment chart whose profile pattern is
@@ -388,9 +377,7 @@ period cell that holds a formula gets none. Tell the user the list is there.
 
 1. Agree the structure with the user before building: which accounts or account ranges make up each
    line (revenue, cost of sales, operating expenses...; assets, liabilities, equity). Offer what the
-   chart already has: its account types (next recipe) split it into assets, liabilities, equity,
-   revenue and expenses without any account list, and narrow a line to one type
-   (`5000-5999;type:E`); parent values (`Parent` = Yes in the segment list) are ready-made summary lines,
+   chart already has: parent values (`Parent` = Yes in the segment list) are ready-made summary lines,
    and `=br_fsg_values_external(&quot;&lt;Ledger&gt;&quot;,&quot;Account&quot;,,&quot;&lt;parent&gt;&quot;)` lists what one rolls up. Never
    guess the account classification silently - state it, the user confirms. Built from a parent,
    the statement carries EVERY detail value it rolls up: one that fits no section goes on an
@@ -405,20 +392,6 @@ period cell that holds a formula gets none. Tell the user the list is there.
 5. A `Check` row under the bottom line: the bottom line minus the balance of the parent itself (the
    parent value in the account slot, multiplier `-1` when profit shows positive). It reads 0 when no
    account is missing; anything else is an account left off - add it, never report around it.
-
-## By account type
-
-Needs the account types in the account list (mechanics, segment value syntax). One row per type:
-the type in column B as Text (`type:R`), its name in A with `=br_segment_description(&quot;Account (3)&quot;,$B8)`,
-the balance in C with `$B8` in the account slot.
-- Income statement (`PTD` or `YTD`): `type:R` with multiplier `-1`, `type:E`, and the result as
-  `=C8-C9`.
-- Balance sheet (`YTD`): `type:A`; `type:L` and `type:O` with multiplier `-1`; the result of the year
-  `type:R;type:E` with multiplier `-1`, part of equity until the year is closed. Assets equal the
-  other three lines together.
-- A finer line keeps the type and narrows it: `4000-4199;type:R`. A range the user calls revenue
-  holds accounts of another type when `4000-4999;~type:R` does not read 0 - show that line rather
-  than leaving it out.
 
 ## Columns per period
 

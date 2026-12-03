@@ -485,6 +485,22 @@
     ]
   },
   {
+    "name": "br-ifrs18-statements",
+    "title": "IFRS 18 statement of profit or loss",
+    "type": "excel",
+    "category": "General Ledger",
+    "description": "Build an IFRS 18 statement of profit or loss from Oracle EBS General Ledger balances with Blitz FSG in Excel - map every income and expense account to the IFRS 18 categories (operating, investing, financing, income taxes, discontinued operations) for the accountant to confirm, present operating profit and profit before financing and income taxes with the restated comparative period, and add the expenses-by-nature note, the management-defined performance measure reconciliation and the first-year bridge from the IAS 1 layout. Use for IFRS 18 (also AASB 18 and HKFRS 18), the new income statement format, IFRS 18 transition, restating comparatives, operating profit under IFRS 18 or management performance measures. Read-only - never writes to Oracle EBS.",
+    "writes": false,
+    "reports": [],
+    "download": "plugins/blitz-report-excel-addin-ai-skills/zips/br-ifrs18-statements.zip",
+    "path": "plugins/blitz-report-excel-addin-ai-skills/excel-skills/br-ifrs18-statements",
+    "prompts": [
+      "Build our IFRS 18 statement of profit or loss for Dec-27 with the restated comparative period.",
+      "Map our income and expense accounts to the IFRS 18 categories and show which ones the accountant has to decide.",
+      "Reconcile our adjusted operating profit to the IFRS 18 operating profit."
+    ]
+  },
+  {
     "name": "br-analytics-standards",
     "title": "Analytics Standards",
     "type": "excel",
@@ -519,7 +535,7 @@
     "title": "Financial statements in Excel",
     "type": "excel",
     "category": "Getting Started",
-    "description": "Build, refresh, read and drill Oracle EBS financial statements in Excel with Blitz FSG through the Blitz Report add-in - income statement, balance sheet, trial balance, account balances by period or by account type, actual vs budget - and explain a number by drilling it to account balances, journal lines and subledger transactions, then on to the invoices, purchase orders or payments behind them. Use when the user asks for a financial statement, P&L, balance sheet, a GL or account balance for a period (\"what was cash at the end of December\"), or to explain, drill, trace or tie out a balance. Read-only - never writes to Oracle EBS.",
+    "description": "Build, refresh, read and drill Oracle EBS financial statements in Excel with Blitz FSG through the Blitz Report add-in - income statement, balance sheet, trial balance, account balances by period, actual vs budget - and explain a number by drilling it to account balances, journal lines and subledger transactions, then on to the invoices, purchase orders or payments behind them. Use when the user asks for a financial statement, P&L, balance sheet, a GL or account balance for a period (\"what was cash at the end of December\"), or to explain, drill, trace or tie out a balance. Read-only - never writes to Oracle EBS.",
     "writes": false,
     "reports": [],
     "download": "plugins/blitz-report-excel-addin-ai-skills/zips/br-run-fsg.zip",

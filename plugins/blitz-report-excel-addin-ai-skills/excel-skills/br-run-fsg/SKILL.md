@@ -1,6 +1,6 @@
 ---
 name: br-run-fsg
-description: Build, refresh, read and drill Oracle EBS financial statements in Excel with Blitz FSG through the Blitz Report add-in - income statement, balance sheet, trial balance, account balances by period or by account type, actual vs budget - and explain a number by drilling it to account balances, journal lines and subledger transactions, then on to the invoices, purchase orders or payments behind them. Use when the user asks for a financial statement, P&L, balance sheet, a GL or account balance for a period ("what was cash at the end of December"), or to explain, drill, trace or tie out a balance. Read-only - never writes to Oracle EBS.
+description: Build, refresh, read and drill Oracle EBS financial statements in Excel with Blitz FSG through the Blitz Report add-in - income statement, balance sheet, trial balance, account balances by period, actual vs budget - and explain a number by drilling it to account balances, journal lines and subledger transactions, then on to the invoices, purchase orders or payments behind them. Use when the user asks for a financial statement, P&L, balance sheet, a GL or account balance for a period ("what was cash at the end of December"), or to explain, drill, trace or tie out a balance. Read-only - never writes to Oracle EBS.
 ---
 
 # Financial statements in Excel (br-run-fsg)
@@ -15,6 +15,8 @@ to connect on the Blitz Report ribbon; `#NAME?` = the add-in is not loaded.
 **Read `references/fsg-mechanics.md` before your first statement** (functions, balance formula
 arguments, segment syntax, statuses). Recipes for common statements: `references/statement-recipes.md`.
 Drilling, analysing drilled lines and running detail reports: `references/drill-and-detail.md`.
+An IFRS 18 statement of profit or loss (its categories, operating profit and IFRS 18 notes) is the
+**br-ifrs18-statements** skill.
 
 ## Workflow summary
 
@@ -27,9 +29,7 @@ Drilling, analysing drilled lines and running detail reports: `references/drill-
    with the lookups you can already name - the period the user named
    (`=br_fsg_values_external("<Ledger>","Period","<period>")`), a segment the request names - each
    in its own column so the lists cannot overlap, and read them all in the same operation. Segment
-   values: `=br_fsg_values_external("<Ledger>","<Segment>","<search>")`; where the server offers
-   them, the account list starts with the account types (`type:R` revenue, `type:E` expense...),
-   which restrict a balance without listing accounts.
+   values: `=br_fsg_values_external("<Ledger>","<Segment>","<search>")`.
 3. **Statement sheet.** `=br_fsg_new_statement_external("<Ledger>","<Sheet name>")` - a new sheet,
    or the user's own sheet claimed as it is. Write the formula and read its return in the SAME
    operation; in the next one replace that cell with plain text and read `=_blitz_run_status`
