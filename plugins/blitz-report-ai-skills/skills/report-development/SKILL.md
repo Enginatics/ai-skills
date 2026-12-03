@@ -225,6 +225,7 @@ e.g. `mil.inventory_location_type=to_number(xxen_util.lookup_code(:locator_type,
 - Do NOT use `xxen_util.contains` in SQL_TEXT — that pattern has the column wrapped in a function on the right side, which defeats auto-detection
 - `xxen_util.contains` is for LOV_QUERY_DSP dependent filtering only (`:$flex$.param` syntax)
 - A multi-select parameter that chooses output columns without filtering rows takes two sub-rows. The displayed row carries the LOV and `x.column_name=:display_columns` on a lexical anchor placed in a comment of the main SQL (`/*&display_columns_list*/`): that row is what makes the run screen offer multiple values, and the in-clause it generates lands inside the comment, where its `:run_id` is not bound. The second row, on a select-list lexical (`&display_columns`), is a `select` returning one `<expression> <alias>,` line per chosen column from an inline list of names and expressions, filtered by `xxen_util.contains(:display_columns,x.column_name)='Y'` (a dynamic lexical sees the raw `<multiple_values>A;B` value). A blank parameter removes both anchors, so the optional columns are then absent; declare both anchors in `<ANCHORS>`.
+- A multi-select capable parameter whose bind also occurs in the main SQL outside its own `SQL_TEXT` (a lookup in the select list) is bound as null there on a multiple-values run, because only the parameter's fragment is expanded: that lookup returns nothing, with no error (the request log shows `Name (:bind) =`). Where the other use needs the value, write the filter with the bind on the left (`:bind=column`), which makes the parameter single-value, and confirm with `xxen_api.multiple_values_allowed`.
 - Several values keep their wildcards only where the comparison opens the `SQL_TEXT`: `<expression> like :bind` or `not like :bind` on its first line, with that bind as the first bind of the text, becomes one `like` per value. A `like` further down, such as inside a subquery of the fragment, becomes an `in` list of the entered values, so `A%;B%` matches nothing and no error shows. Give such a filter `=` and a list without Free Text.
 
 **Reference:** [Blitz Report Developer Guide - Multiple Values](https://www.enginatics.com/blitz-report-developer-guide/#multiple_values)
@@ -441,7 +442,6 @@ Any change to an existing report XML must follow the standard before/after workf
   <REPORTS_ROW>
    <GUID>hex-guid</GUID>
    <SQL_TEXT>...with &apos; escaping...</SQL_TEXT>
-   <ENABLED>Y</ENABLED>
    <REPORT_TRANSLATIONS><REPORT_TRANSLATIONS_ROW><LANGUAGE>US</LANGUAGE><REPORT_NAME>Name</REPORT_NAME></REPORT_TRANSLATIONS_ROW></REPORT_TRANSLATIONS>
    <CATEGORY_ASSIGNMENTS><CATEGORY_ASSIGNMENTS_ROW><CATEGORY>Enginatics</CATEGORY></CATEGORY_ASSIGNMENTS_ROW></CATEGORY_ASSIGNMENTS>
    <ANCHORS>...</ANCHORS>

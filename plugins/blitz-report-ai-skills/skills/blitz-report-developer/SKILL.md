@@ -40,7 +40,7 @@ This skill helps create and maintain Blitz Reports and uploads for Oracle E-Busi
 
 ## Report XML Structure
 
-The `<CATEGORIES>` section is **required** — it defines the category before `<REPORTS>` so the import can create/find it. Without it, `<CATEGORY_ASSIGNMENTS>` inside the report will silently fail.
+Include a `<CATEGORIES>` section when the report's category may not exist on the target yet (a new customer category): it defines the category before `<REPORTS>` so the import can create it, and without it `<CATEGORY_ASSIGNMENTS>` inside the report silently fails. A report in an existing category needs none.
 
 ```xml
 <ROOT>
@@ -66,7 +66,6 @@ The `<CATEGORIES>` section is **required** — it defines the category before `<
  <REPORTS_ROW>
   <GUID>...</GUID>
   <SQL_TEXT>select ... from ...</SQL_TEXT>
-  <ENABLED>Y</ENABLED>
   <REPORT_TRANSLATIONS>...</REPORT_TRANSLATIONS>
   <CATEGORY_ASSIGNMENTS>
    <CATEGORY_ASSIGNMENTS_ROW>
@@ -168,15 +167,14 @@ where gl.name=:p_ledger
 
 ### Date Range Parameters
 ```sql
-where trunc(aia.invoice_date) between :p_date_from and :p_date_to
+where aia.invoice_date>=:p_date_from and aia.invoice_date<:p_date_to+1
 ```
 
 ### Multi-value LOV Parameter
 ```sql
-where 1=1
-and :p_supplier_name=:p_supplier_name  -- anchor
--- with SQL: aps.vendor_name in (select regexp_substr(:p_supplier_name,'[^,]+',1,level) from dual connect by level<=regexp_count(:p_supplier_name,',')+1)
+where 1=1 -- anchor; parameter SQL_TEXT: aps.vendor_name=:p_supplier_name
 ```
+The engine offers multiple values for a plain `column=:bind` on an `n=n` anchor and expands it to an in-list (`report-development` skill, Multiple Values Parameters).
 
 ## Using Oracle Forms Analyzer
 

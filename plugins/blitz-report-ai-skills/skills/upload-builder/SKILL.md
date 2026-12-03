@@ -442,7 +442,6 @@ end post_entity;
   <GUID>generate-unique-guid</GUID>
   <SQL_TEXT>...</SQL_TEXT>
   <VERSION_COMMENTS>Initial version</VERSION_COMMENTS>
-  <ENABLED>Y</ENABLED>
   <TYPE>U</TYPE>
   <UPLOAD_TYPE>A</UPLOAD_TYPE>
   <UPLOAD_OBJECT>xxen_module_upload.create_update_entity</UPLOAD_OBJECT>

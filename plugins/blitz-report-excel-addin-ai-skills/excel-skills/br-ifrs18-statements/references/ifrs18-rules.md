@@ -26,8 +26,8 @@ Read the account description and type. Write Category, Line, Nature and a Basis 
 |---|---|---|---|
 | Sales, revenue, service or contract income | Operating, Revenue | | Proposed, revenue account |
 | Cost of goods sold, cost of sales | Operating, Cost of sales (by function); by nature, Raw materials and consumables used | | by function Proposed, cost of sales account; by nature Accountant decides, cost of sales carries absorbed labour and overhead |
-| Salaries, wages, payroll, bonus, pension service cost, staff welfare | Operating, Employee benefits expense (by nature) or the function line | Employee benefits | Proposed, employee benefits |
-| Depreciation of property, plant and equipment or right-of-use assets | Operating, Depreciation and amortisation or the function line | Depreciation | Proposed, depreciation |
+| Salaries, wages, payroll, bonus, pension service cost, staff welfare | Operating, Employee benefits expense (by nature) or the function line | Employee benefits | Proposed, employee benefits (by function with the function taken from the description: Accountant decides, function not known from account) |
+| Depreciation of property, plant and equipment or right-of-use assets | Operating, Depreciation and amortisation or the function line | Depreciation | Proposed, depreciation (by function with the function taken from the description: Accountant decides, function not known from account) |
 | Amortisation of intangible assets | Operating, as above | Amortisation | Proposed, amortisation |
 | Impairment of property, plant, equipment, intangibles or goodwill | Operating, Impairment losses or the function line | Impairment losses and reversals | Proposed, impairment of non-financial assets |
 | Inventory write-down, obsolescence, net realisable value provision | Operating, the line holding inventory costs | Inventory write-downs and reversals | Proposed, inventory write-down |
@@ -46,6 +46,7 @@ Read the account description and type. Write Category, Line, Nature and a Basis 
 | Exchange gains and losses | Operating, Other operating income or expenses | | Accountant decides, follows the item that gave rise to it (operating for trade balances, financing for borrowings, investing for cash); operating where splitting takes undue cost or effort |
 | Derivatives, hedging, fair value of derivatives | Operating, Other operating income or expenses | | Accountant decides, category of the risk the derivative manages |
 | Other income, miscellaneous income or expense, suspense, clearing | Operating, Other operating income or expenses | | Accountant decides, content unknown |
+| Absorption, resource recovery, overhead absorption, cycle count adjustments | Operating, the line holding inventory costs | Inventory write-downs and reversals for count adjustments | Accountant decides, absorption into inventory or other assets; count adjustment may be a write-down |
 | Discontinued operation (usually a company or segment value, not an account) | Discontinued operations | | Accountant decides, IFRS 5 classification |
 
 Main business activity (Op 0) overrides the table, and every row it touches is `Accountant decides`:

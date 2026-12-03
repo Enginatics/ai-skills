@@ -44,7 +44,7 @@ When the user asks for a change to an existing report or upload (add a column, c
 
 ## Masters and deployment
 
-- Put the new `VERSION_COMMENTS` in the content XML **before** the first import that changes its `SQL_TEXT`. A version row is inserted only when the sql text differs from the latest one, and it captures whatever comment the file carried at that moment; a later import that changes only metadata creates no version, so the comment cannot be corrected afterwards without another sql change. The export reads `VERSION_COMMENTS` back from the latest history row, so the file always arrives carrying the PREVIOUS version's comment: replace it outright, never append to it, or the new row restates a change already recorded against its own row and buries yours at the end. Getting the order wrong ships the previous author's comment against your change.
+- Put the new `VERSION_COMMENTS` in the content XML **before** the first import that changes its `SQL_TEXT`. A version row is inserted only when the sql text differs from the latest one, and it captures whatever comment the file carried at that moment; a later import that changes only metadata creates no version and leaves the comment as it is; correct a version's comment in the setup form, where clicking the Version field opens the History window with an editable Comments column. The export reads `VERSION_COMMENTS` back from the latest history row, so the file always arrives carrying the PREVIOUS version's comment: replace it outright, never append to it, or the new row restates a change already recorded against its own row and buries yours at the end. Getting the order wrong ships the previous author's comment against your change.
 
 ## Never Hard-Code Credentials in Source Code
 

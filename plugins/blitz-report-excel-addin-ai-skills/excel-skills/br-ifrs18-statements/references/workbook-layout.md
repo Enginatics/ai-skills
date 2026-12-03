@@ -5,14 +5,15 @@ The formulas below assume a five-segment chart whose profile pattern is
 with Company the balancing segment and Department the function segment. Build every formula from
 YOUR ledger's pattern: the segment slots follow the chart's column order, not the display order.
 
-Every balance carries multiplier `"-1"`: income shows positive and expenses negative, so every
-subtotal is a plain sum and profit shows positive. Say so in the reply. Number format for amounts:
+On the mapping and the statement, every balance carries multiplier `"-1"`: income shows positive and
+expenses negative, so every subtotal is a plain sum and profit shows positive. Say so in the reply.
+On the nature sheet expenses show positive: no multiplier. Number format for amounts:
 `#,##0;(#,##0);"-"`.
 
 Lay out blocks so cells of one format sit next to each other, and write each block in one call
 (a single contiguous range); several blocks can go in one operation. Set Text format on literal
-period, account and segment cells before writing them, and General on cells that will hold
-formulas.
+period, account and segment cells before writing them (period text and account values with a
+leading apostrophe), and General on cells that will hold formulas.
 
 ## Sheet `IFRS 18 Mapping` (a statement sheet of the ledger)
 
@@ -25,7 +26,7 @@ Criteria block, A1:B7 (labels in A):
 | 3 | Currency | the functional currency (Text) |
 | 4 | Currency Type | `T` (Text) |
 | 5 | Balance Type | `A` (Text) |
-| 6 | Comparative Period | `=br_period_offset($B$1,-12,,"Exclude")` (General) |
+| 6 | Comparative Period | `=br_period_offset($B$1,-12,,"Exclude")` (General); read it back and change the offset until it returns the same period of the prior year (SKILL.md Op 1) |
 | 7 | Entity | the balancing segment value, or empty for the whole ledger (Text) |
 
 Control totals, D1:F5:
@@ -70,45 +71,90 @@ that slot stays `""`. Write A:D, E:F and G:M as three blocks.
 Drill sheets of Op 2: columns are found by heading text in row 3 (the account segment's name and
 `<name> desc`); data from row 4; the total row at the end has empty segment values.
 
-## Sheet `IFRS 18 Statement` (a plain sheet)
+## Sheet `IFRS 18 Statement` (a statement sheet of the ledger, with the natural accounts)
+
+Make the sheet a statement of the ledger (br-run-fsg) before writing. Its own criteria block sits
+right of the table in K4:L10 (labels in K, values in L): Period, Amount Type, Currency, Currency
+Type, Balance Type (Text), Comparative Period (`=br_period_offset($L$4,<offset>,,"Exclude")` with the
+offset the mapping uses), Entity (empty = whole ledger, Text). When the function comes from a
+segment, column J of each account row holds its function segment value (Text).
 
 | Row | Content |
 |---|---|
 | 1 | A1 `=IF(COUNTIFS('IFRS 18 Mapping'!$A$10:$A$5000,"<>",'IFRS 18 Mapping'!$M$10:$M$5000,"<>Confirmed")>0,"Statement of profit or loss - draft","Statement of profit or loss")` |
-| 2 | ledger, entity or `all entities`, amount type, currency, and `income positive, expenses in brackets` (Text) |
-| 4 | headings: A `Category`, B `Line`, C `='IFRS 18 Mapping'!$B$1`, D `='IFRS 18 Mapping'!$B$6`, E `Mixed categories` |
-| 5 on | the lines and subtotals in the order of `ifrs18-rules.md` |
+| 2 | ledger, entity or `all entities`, amount type, currency, `income positive, expenses in brackets`, and that the balances are calculated per natural account (Text) |
+| 4 | headings: A `Category`, B `Account`, C `Description`, D `=$L$4`, E `=$L$9`, F `Mixed categories`, G `Status`, H `Mapped line`, I `Misplaced` |
+| 5 on | the lines, each followed by its account rows, and the subtotals, in the order of `ifrs18-rules.md` |
 
-A line row: A the category (exactly as in the mapping), B the line, C
-`=SUMIFS('IFRS 18 Mapping'!$E$10:$E$5000,'IFRS 18 Mapping'!$H$10:$H$5000,$B5)`, D the same over
-column F, E `=COUNTIFS('IFRS 18 Mapping'!$H$10:$H$5000,$B5,'IFRS 18 Mapping'!$G$10:$G$5000,"<>"&$A5)`.
+A line row (bold, light fill): A the category (exactly as in the mapping), C the line, D
+`=SUM(` its account rows `)` (a line without accounts: `=SUMIFS('IFRS 18 Mapping'!$E$10:$E$5000,'IFRS 18 Mapping'!$H$10:$H$5000,$C<row>)`),
+E the same for the comparative, F
+`=COUNTIFS('IFRS 18 Mapping'!$H$10:$H$5000,$C<row>,'IFRS 18 Mapping'!$G$10:$G$5000,"<>"&$A<row>)`.
 
-A subtotal row: A empty (so no subtotal is summed twice), B the subtotal in bold, and, with
-`<lines>` the rows from the first line to the last line of the statement:
-- Operating profit: `=SUMIFS(C<lines>,$A<lines>,"Operating")`
-- Profit before financing and income taxes: the operating profit cell `+SUMIFS(C<lines>,$A<lines>,"Investing")`
-- Profit before income taxes: the cell above `+SUMIFS(C<lines>,$A<lines>,"Financing")`
-- Profit from continuing operations: the cell above `+SUMIFS(C<lines>,$A<lines>,"Income taxes")`
-- Profit for the year: the cell above `+SUMIFS(C<lines>,$A<lines>,"Discontinued operations")`, or
+An account row (indented description, A empty so no amount is summed twice): B the account (Text),
+C `='IFRS 18 Mapping'!C<mapping row>` (the description), D
+`=br_balance($L$4,$L$5,$L$6,$L$7,$L$8,,,,,"-1",,,$L$10,"",$B<row>,"","")`, E the same with `$L$9`,
+G the mapping Status `=INDEX('IFRS 18 Mapping'!$M$10:$M$5000,<match>)`, H the mapping Line
+`=INDEX('IFRS 18 Mapping'!$H$10:$H$5000,<match>)`, I `=IF($H<row>=$C$<line row>,0,1)`, with
+`<match>` = `MATCH($B<row>,'IFRS 18 Mapping'!$A$10:$A$5000,0)`, or, when the function comes from a
+segment, `MATCH(1,('IFRS 18 Mapping'!$A$10:$A$5000=$B<row>)*('IFRS 18 Mapping'!$B$10:$B$5000=$J<row>),0)`.
+Lookups, not values, so a Line changed on the mapping shows up as Misplaced. Account rows are
+written once per mapping row, grouped under the line the mapping gives it, sorted by account. Put
+`$J<row>` in the function segment's slot instead of `""` only when the function comes from a
+segment.
+
+A subtotal row: A empty, C the subtotal in bold with a top border, D and E, with `<lines>` the rows
+from the first line to the row above the subtotal:
+- Operating profit: `=SUMIFS(D<lines>,$A<lines>,"Operating")`
+- Profit before financing and income taxes: the operating profit cell `+SUMIFS(D<lines>,$A<lines>,"Investing")`
+- Profit before income taxes: the cell above `+SUMIFS(D<lines>,$A<lines>,"Financing")`
+- Profit from continuing operations: the cell above `+SUMIFS(D<lines>,$A<lines>,"Income taxes")`
+- Profit for the year: the cell above `+SUMIFS(D<lines>,$A<lines>,"Discontinued operations")`, or
   the profit before income taxes cell plus the income taxes when there are no discontinued
   operations.
 
-Checks, under the statement, both columns:
+Checks, under the statement (rounded to cents), both columns:
 
 | Check | Formula (current column) | Must read |
 |---|---|---|
-| Income and expenses not on the statement | profit for the year `-('IFRS 18 Mapping'!E2+'IFRS 18 Mapping'!E3)` | 0 |
+| Income and expenses not on the statement | `=ROUND(` profit for the year `-('IFRS 18 Mapping'!E2+'IFRS 18 Mapping'!E3),2)` | 0 |
 | Accounts without a line | `=COUNTIFS('IFRS 18 Mapping'!$A$10:$A$5000,"<>",'IFRS 18 Mapping'!$H$10:$H$5000,"")` | 0 |
-| Lines mixing categories | `=SUM(E<lines>)` | 0 |
+| Lines mixing categories | `=SUM(F<lines>)` | 0 |
+| Mapped accounts not listed on the statement | `=COUNTA('IFRS 18 Mapping'!$A$10:$A$5000)-COUNTA(B<first account row>:B<last account row>)` | 0 |
+| Accounts listed under a different line than mapped | `=SUM(I<first account row>:I<last account row>)` | 0 |
 | Accounts the accountant decides | `=COUNTIF('IFRS 18 Mapping'!$M$10:$M$5000,"Accountant decides")` | reported |
 
-## Sheet `IFRS 18 Nature` (only when an operating line is by function)
+Flag a check that is not 0 with a conditional format. After the checks, a note that the
+classification is a proposal for the accountant. A Line or Category changed on the mapping moves
+the line totals at once, but not the position of the account row: the Misplaced check flags it.
+Refresh the statement sheet after writing it.
 
-Row 3: A `Nature`, then one column per operating line of the statement (written as values in
-statement order), then `Total`. Rows 4 to 8: the five natures, exactly as in mapping column I. A
-cell: `=-SUMIFS('IFRS 18 Mapping'!$E$10:$E$5000,'IFRS 18 Mapping'!$I$10:$I$5000,$A4,'IFRS 18 Mapping'!$H$10:$H$5000,B$3)`,
-so expenses show positive; Total `=SUM(B4:<last>4)`. A second block from row 11 for the
-comparative period over column F, headed by the comparative period.
+## Sheet `IFRS 18 Nature` (only when an operating line is by function; a statement sheet of the ledger)
+
+Make the sheet a statement of the ledger. Criteria block K3:L9 (labels in K, values in L): Period,
+Amount Type, Currency, Currency Type, Balance Type (Text), Comparative Period (the same offset as
+the mapping), Entity (empty = whole ledger, Text).
+
+Matrix, current period rows 3 to 9 and comparative rows 11 to 17: row 3 (and 11) A the period
+(`=$L$3`, `=$L$8`), then one column per operating line of the statement (written as values in
+statement order), then `Total`. Rows 4 to 8 (12 to 16): the five natures, exactly as in mapping
+column I; Total row below. A cell: `=SUMIFS($E$<d0>:$E$200,$A$<d0>:$A$200,$A4,$B$<d0>:$B$200,B$3)`
+over the detail list below (current column `$E`, comparative column `$F`, both absolute so the
+formula fills across the line columns), so expenses show positive; Total `=SUM(B4:<last>4)`.
+
+Detail list from row 21 (heading row 21, data from `<d0>` = row 22): A Nature and B Line, each
+`=INDEX('IFRS 18 Mapping'!$I$10:$I$5000,MATCH($C22,'IFRS 18 Mapping'!$A$10:$A$5000,0))` (column I
+for the nature, H for the line), C the account (Text, one row per account tagged with a nature on
+the mapping), D the description (the same lookup on column C), E
+`=br_balance($L$3,$L$4,$L$5,$L$6,$L$7,,,,,,,,$L$9,"",$C22,"","")`, F the same with `$L$8`. When the
+function comes from a segment, G holds the account row's function segment value (Text) and `$G22`
+goes in that segment's slot, and the lookups match account and function value as on the statement.
+
+Checks below the list, both must read 0: tagged accounts missing from the list
+`=COUNTIFS('IFRS 18 Mapping'!$A$10:$A$5000,"<>",'IFRS 18 Mapping'!$I$10:$I$5000,"<>")-COUNTA(C<d0>:C<last>)`;
+and the matrix total less the sum of the listed accounts, per period
+(`=ROUND(<Total column>9-SUM(E<d0>:E<last>),2)` and `=ROUND(<Total column>17-SUM(F<d0>:F<last>),2)`). A new tagged
+account needs a new row in the list. Refresh the sheet after writing it.
 
 ## Sheet `IFRS 18 MPM` (only when the user named measures)
 
@@ -142,7 +188,8 @@ own column, which is a finding to report.
 
 ## Before you report
 
-- Mapping sheet refresh `DONE` with no cell left without an answer.
+- Mapping, statement and nature sheet refreshes `DONE` with no cell left without an answer.
 - Control total Difference (mapping E5, F5) is 0: otherwise accounts are missing from the mapping.
-- Every check under the statement reads 0 in both columns, and the bridge differences read 0.
+- Every check under the statement and under the nature list reads 0 in both columns, and the
+  bridge differences read 0.
 - Name the checks that do not, with the amount; never present the statement as complete then.
