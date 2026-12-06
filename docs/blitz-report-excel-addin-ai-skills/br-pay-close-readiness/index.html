@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Payroll Period Close Readiness - Blitz Report Excel Add-in Skills</title><meta name="description" content="Assess Oracle EBS Payroll period-close readiness in Excel: have the br-run-reports skill extract the payroll processes of the period, the employee-level payroll exceptions and the payroll to GL reconciliation, then give a red/amber/green verdict with the remediation for each blocker and build a payr">
+<link rel="canonical" href="https://www.enginatics.com/ai-skills/br-pay-close-readiness/"><meta property="og:type" content="website"><meta property="og:site_name" content="Enginatics AI Skills">
+<meta property="og:title" content="Payroll Period Close Readiness - Blitz Report Excel Add-in Skills"><meta property="og:description" content="Assess Oracle EBS Payroll period-close readiness in Excel: have the br-run-reports skill extract the payroll processes of the period, the employee-level payroll exceptions and the payroll to GL reconciliation, then give a red/amber/green verdict with the remediation for each blocker and build a payr"><meta property="og:url" content="https://www.enginatics.com/ai-skills/br-pay-close-readiness/">
+<link rel="stylesheet" href="../../assets/site.css"></head>
+<body><header><div class="in"><a class="brand" href="../../">Enginatics AI Skills</a>
+<nav><a href="../../blitz-report-ai-skills/">Developers</a><a href="../../blitz-report-excel-addin-ai-skills/">Excel</a><a href="https://www.enginatics.com/">Blitz Report</a></nav></div></header>
+<main>
+<div data-src='https://github.com/enginatics/ai-skills/blob/main/plugins/blitz-report-excel-addin-ai-skills/excel-skills/br-pay-close-readiness/'><p class='crumbs'><a href='../'>Blitz Report Excel Add-in Skills</a> / Payroll</p><h1>Payroll Period Close Readiness</h1><p class='name'>br-pay-close-readiness</p><p class='lead'>Assess Oracle EBS Payroll period-close readiness in Excel: have the br-run-reports skill extract the payroll processes of the period, the employee-level payroll exceptions and the payroll to GL reconciliation, then give a red/amber/green verdict with the remediation for each blocker and build a payroll close-readiness scorecard.</p><h2>When to use</h2><p>Use when the user asks &quot;can we close payroll for {period}&quot;, &quot;payroll close readiness&quot;, &quot;is payroll paid, costed and in the ledger&quot;, employees missed by the payroll run, unpaid payments, or payroll costs that did not reach GL.</p><h2>Install</h2><p><a class='btn' href='https://github.com/enginatics/ai-skills/raw/main/plugins/blitz-report-excel-addin-ai-skills/zips/br-pay-close-readiness.zip'>Download br-pay-close-readiness.zip</a></p><p>Claude in Excel: upload the zip under Customize &gt; Skills &gt; Create skill. Microsoft 365 Copilot in Excel: copy the <a href='https://github.com/enginatics/ai-skills/tree/main/plugins/blitz-report-excel-addin-ai-skills/excel-skills/br-pay-close-readiness'>skill folder</a> into <code>Documents/Copilot/Microsoft Excel/Skills</code> in your OneDrive. Or install <code>blitz-report-excel-addin-ai-skills</code> in Claude Code and run <code>/blitz-report-excel-addin-ai-skills:excel-skills-setup</code>.</p><p>Requires Blitz Report and the Blitz Report Excel add-in, connected to your Oracle EBS instance.</p><h2>Blitz Reports used</h2><ul class='reports'><li><a href='https://www.enginatics.com/reports/pay-batch-element-entry/'>PAY Batch Element Entry</a></li><li><a href='https://www.enginatics.com/reports/pay-employee-payroll-history/'>PAY Employee Payroll History</a></li><li><a href='https://www.enginatics.com/reports/pay-hire-to-retire-tracker/'>PAY Hire to Retire Tracker</a></li><li><a href='https://www.enginatics.com/reports/pay-payroll-process-summary/'>PAY Payroll Process Summary</a></li><li><a href='https://www.enginatics.com/reports/pay-payroll-to-gl-reconciliation/'>PAY Payroll to GL Reconciliation</a></li><li><a href='https://www.enginatics.com/reports/per-employee-assignments/'>PER Employee Assignments</a></li><li><a href='https://www.enginatics.com/reports/per-payroll-element-entry-upload/'>PER Payroll Element Entry Upload</a></li><li><a href='https://www.enginatics.com/reports/per-person-assignment-upload/'>PER Person Assignment Upload</a></li></ul><p><a href='https://github.com/enginatics/ai-skills/tree/main/plugins/blitz-report-excel-addin-ai-skills/excel-skills/br-pay-close-readiness'>View source on GitHub</a></p><h2>Skill contents</h2><p class='files'><a href='#file-skill-md'>SKILL.md</a><a href='#file-references-checks-md'>references/checks.md</a></p><section id='file-skill-md'><h3 class='fname'>SKILL.md</h3><pre class='md'># Payroll Period Close Readiness (br-pay-close-readiness)
+
+&gt; 🚨 **Blitz data = Excel worksheet UDFs, not MCP tools/connectors.** Extract data only by writing `=br_...()` into a cell (via `execute_office_js`) and reading the spill — **never** `tool_search` for `br_*`, **never** `refresh_mcp_connectors`, and never conclude &quot;no Oracle EBS / Blitz connector is set up&quot; (the Blitz Report add-in is an Excel add-in, not an MCP connector, so it never appears in the connector list — its absence there is expected). Load the extraction mechanism first: `read_skill(&quot;br-run-reports&quot;)`.
+
+
+&gt; **Performance:** Read `br-analytics-standards` at the start of every run
+&gt; (`read_skill(&quot;br-analytics-standards&quot;)`). All pipeline steps must follow those rules.
+&gt; Target runtime: under 7 minutes for single-module, under 20 minutes for orchestrations.
+
+Produce a payroll close-readiness scorecard in one workbook. Oracle Payroll has no period status
+to close: a pay period is finished when every payroll of the period is run, paid, costed and
+transferred, and the general ledger holds the cost. You own orchestration, scoring and the verdict;
+br-run-reports does extraction and br-data-dashboard the build. Run steps in order, on separate
+turns, keeping every report sheet so the user can audit.
+
+**Requires:** br-run-reports. **Optional:** br-data-dashboard (if it does not fire, build the
+scorecard inline per `references/checks.md`).
+
+## Division of responsibility — READ FIRST
+**You do NOT run Blitz reports yourself.** All extraction is done by **br-run-reports** (connection,
+authentication, asynchronous run, completion, cell population). Never rename, read or total a result
+sheet, or start any analysis, until its extraction is confirmed complete. This skill is
+**read-and-recommend only**: it never retries or rolls back a process, never runs a payment, costing
+or transfer process and never uploads; it reports what blocks the close and the recommended action.
+
+Payroll data is personal data: show employees only on the report sheets and in the blocking-items
+list the user asked for, and keep salary and payment amounts out of the chat unless the user asks.
+
+## When to use
+&quot;Can we close payroll for May&quot;, &quot;payroll close readiness&quot;, &quot;did everyone get paid&quot;, &quot;is the payroll
+costed and transferred&quot;, &quot;does payroll tie to GL&quot;, missed employees, unpaid prepayments, payroll
+processes in error.
+
+## Inputs
+- **Business Group** (required) — ask if not supplied.
+- **Period** (required) — a month (`May-26`) or a From/To date range; convert a month to its first
+  and last day. *Optional:* **Payroll** (one payroll instead of all of the business group).
+- *Optional:* **Ledger** for the GL side; &quot;also show net pay variances&quot;.
+- **Responsibility** — the one the orchestrator passes, else a responsibility whose name contains
+  `HRMS`, then `Payroll`, then `Human Resources` (scope check `PAY Payroll Process Summary` →
+  `Business Group`), chosen as br-run-reports&#x27; reference *Responsibility for a module check*
+  describes. Pass it to every run.
+
+## Reports used (authoritative names — do NOT broad-search for them)
+Pass the **documented name directly** to br-run-reports — no discovery search first. **Fallback:**
+only on `#BLITZ_REPORT_NOT_FOUND` do a name search (the instance may have renamed it or not license
+the module). Dates are the period&#x27;s first and last day.
+
+| Report (exact name) | Template | Run with | Gives |
+|---|---|---|---|
+| `PAY Payroll Process Summary` | none | Business Group; Effective Date From; Effective Date To (+ Payroll) | **The verdict driver** — one row per payroll process (run, pre-payments, payments, costing, transfer) with its status and its assignment actions complete, in error, marked for retry and unprocessed |
+| `PAY Hire to Retire Tracker` | `Payroll Exceptions` | Business Group; Date From; Date To (+ Payroll) | Employees the run missed, prepayments nobody paid, pending retropay, runs after termination |
+| `PAY Payroll to GL Reconciliation` | `Reconciliation Summary by Account` | Business Group; Costing Effective Date From; Costing Effective Date To (+ Payroll, Ledger) | One row per payroll run and GL account: costed, transferred and journal amounts, the differences and a `Status` (`Reconciled`, `Nothing to transfer`, `Not costed`, `Not transferred`, `Transfer difference`, `Not imported`, `Journal difference`, `Unposted`); payroll runs not costed; costs on the suspense account |
+| `PAY Batch Element Entry` | none | Business Group; Effective Date From; Effective Date To | Batch element entry lines of the period and whether their batch was transferred |
+| `PER Employee Assignments` | `Assignments Not Fully Costed` | Business Group; Effective Date = period end | Payroll assignments whose assignment costing does not add up to 100%, one row per cost allocation; an assignment without assignment costing has a blank `Total Proportion Percent` |
+| `PAY Employee Payroll History` *(optional, on request)* | `Net Pay Variance` | Business Group; Payroll Run Date From; Payroll Run Date To | Employees whose net pay moved more than 10% against their previous run |
+
+## CONFIG — edit to match the customer; the logic reads from here
+
+### Stages → action types (column `Action Type` of `PAY Payroll Process Summary`)
+| Stage | Action types |
+|---|---|
+| Run | `Run`, `QuickPay Run` |
+| Pre-payments | `Pre-payments`, `QuickPay Pre-payments` |
+| Payment | `Cheque writer`, `Magnetic transfer`, `Cash`, `Ext/Manual payment`, `Bank or Post Office Payment` |
+| Costing | `Costing` |
+| Transfer | `Transfer to Ledger` |
+
+These are the English names. In another session language, read the distinct `Action Type` values on
+the sheet and map them to the stages before scoring. The reconciliation&#x27;s `Status` values are the
+same in every session language. Processes of any other type (archive, magnetic
+report, retropay, batch element entry) are **Review** when not complete, never Blocker.
+
+### Checks → class + remediation
+| # | Check (source) | Class | Recommended remediation |
+|---|---|---|---|
+| 1 | Stage process whose `Action Status` is not `Complete` (Process Summary) | **Blocker** | `First Message` gives the cause: fix it and run **Retry Payroll Process**, or roll the process back and run it again |
+| 2 | Assignment actions `In Error`, `Marked For Retry` or `Unprocessed` in a stage process (Process Summary) | **Blocker** | Correct the employees&#x27; data, mark them for retry and run **Retry Payroll Process** |
+| 3 | A payroll with a completed Run but no completed Pre-payments, Payment or Costing process in the period; costing without a completed Transfer (Process Summary) | **Blocker** | Run the missing process for the payroll or its consolidation set |
+| 4 | `Missed Run Date` filled (Tracker) | **Blocker** | Pay the employee with a **QuickPay**, or add the assignment to a supplementary run |
+| 5 | `Unpaid Prepayment Date` filled (Tracker) | **Blocker** | Run the payment process (cheque writer, magnetic transfer, cash) or record the external or manual payment |
+| 6 | Reconciliation rows whose `Status` is `Not costed`, `Not transferred`, `Transfer difference`, `Not imported` or `Journal difference` (Reconciliation) | **Blocker** | By status: run **Costing** for the payroll run; run **Transfer to GL** for the costing process; run **Journal Import** for source Payroll (the lines wait in the GL interface); for a difference compare the account&#x27;s costing, transfer and journal, since a cost or a journal line changed after the transfer |
+| 7 | Reconciliation rows whose `Status` is `Unposted` (Reconciliation) | **Review** | Post the payroll journal named in `Journal Name` before the GL close |
+| 8 | `Run After Termination` filled (Tracker) | **Review** | Confirm the pay after termination is intended; otherwise roll back the assignment&#x27;s run |
+| 9 | `Retro Pending Date` filled (Tracker) | **Review** | Run **Retropay** before the next payroll run |
+| 10 | Batch element entry lines of the period in a batch whose `Batch Status` is not `Transfer` (Batch Element Entry) | **Review** | Validate and transfer the batch, or purge it when it is obsolete; entries not transferred were not paid |
+| 11 | Assignments whose assignment costing adds up to a total other than 100%: `Total Proportion Percent` filled and not 100 (Employee Assignments) | **Review** | Complete the assignment costing; the remainder is costed from the organization, the element link or the payroll, and without an account there to the suspense account |
+| 12 | Reconciliation rows with `Suspense Account` filled (Reconciliation) | **Review** | The cost had no valid account and went to the payroll&#x27;s suspense account: correct the costing of the element link, organization or assignment, then reclassify the amount with a GL journal or re-cost with **RetroCosting** |
+
+### Readiness (RAG)
+- **Red** — any Blocker check with a count above zero.
+- **Amber** — no Blocker, at least one Review check above zero.
+- **Green** — every check is zero.
+- A period without any Run process is **Not assessed (no payroll run in the period)**, never Green.
+
+### Sheets
+Leave each report on the sheet br-run-reports created (its report name, cut at 31 characters) — do
+NOT rename it. Build the scorecard on a NEW sheet **`Payroll Close Readiness`** at position 0.
+
+## Pipeline
+1. **Extract — DELEGATE.** Ask br-run-reports to run the first five reports of the table, one at a
+   time, each to completion before the next. A report that is not found is shown as `Not assessed`
+   for its checks, never scored. Do nothing while a run is in flight.
+2. **Anchor** *(one call)*. Record per report sheet the row count, and from the Process Summary the
+   number of Run processes. No Run process → the `Not assessed` verdict; stop after the scorecard.
+3. **Score** *(you)*. Apply CONFIG to the counts of `references/checks.md`. List the blocking items
+   by class, Blockers first, each with its count, its amount where the check has one (unpaid amount,
+   costed amount not reconciled) and its remediation.
+4. **Scorecard** *(one call; charts, if any, in a second)*. Build `Payroll Close Readiness` as
+   `references/checks.md` lays it out: RAG banner (business group, period, payroll), the stage grid
+   per payroll, the check table and the blocking-items list. **Every figure is a formula on the
+   report sheets**, so the scorecard follows a re-run.
+5. **Narrative** *(one call)*. At most 5 bullets: the RAG call, the biggest blocker with its count,
+   whether the cost is in GL, the next action and who runs it (payroll or finance), and what may
+   legitimately remain (Review class).
+6. **Finalise + validation.** Make `Payroll Close Readiness` the active sheet. Then the one
+   permitted verification read: the scorecard counts equal the Step-2 anchors.
+
+## Validation (before declaring done)
+- Red only if a Blocker count is above zero; Green only if every count is zero and a Run exists.
+- Stage grid: every payroll with a Run shows a count or `Missing` in each stage column.
+- The costed and journal totals on the scorecard equal the reconciliation sheet&#x27;s column totals.
+- No stray cells and no `######` outside the scorecard range.
+
+## Re-run / refresh
+On &quot;check the next period&quot; or &quot;rebuild&quot;, re-drive from Step 1; the scorecard formulas pick up the
+new rows.
+
+## Closed-loop (roadmap, not executed here)
+Missing element entries and costing can be corrected with the `PER Payroll Element Entry Upload` and
+the `PER Person Assignment Upload`; retrying, paying, costing and transferring are concurrent
+programs a payroll user submits. This skill recommends; a human runs it.</pre></section><section id='file-references-checks-md'><h3 class='fname'>references/checks.md</h3><pre class='md'># br-pay-close-readiness — check formulas and scorecard layout
+
+Every figure on the scorecard is an Excel formula on the report sheets, never a value computed
+outside the workbook: Copilot in Excel works with formulas only, and the scorecard then follows a
+re-run of the reports.
+
+## Notation
+`&lt;P:Column&gt;` is the data range of a column on a report sheet: from row 2 to the sheet&#x27;s last data
+row, located by its heading in row 1 (never by position, since a template or a later version can
+move a column). Sheets: **P** `PAY Payroll Process Summary`, **T** `PAY Hire to Retire Tracker`,
+**R** `PAY Payroll to GL Reconciliation` (sheet name cut at 31 characters), **B**
+`PAY Batch Element Entry`, **A** `PER Employee Assignments`.
+
+A report without rows leaves only its heading row: every formula below then returns 0.
+
+Put the stage action types of CONFIG on the scorecard as a small table (stage in one column, action
+type in the next, one row per action type) and name the ranges in the formulas from it:
+`&lt;types&gt;` = all action types of the five stages, `&lt;run&gt;`, `&lt;prepay&gt;`, `&lt;payment&gt;`, `&lt;costing&gt;`,
+`&lt;transfer&gt;` = the action types of one stage. Editing that table then changes the scoring.
+
+## Checks
+| # | Count | Amount |
+|---|---|---|
+| 1 | `=SUMPRODUCT((&lt;P:Action Status&gt;&lt;&gt;&quot;Complete&quot;)*(&lt;P:Action Status&gt;&lt;&gt;&quot;&quot;)*ISNUMBER(MATCH(&lt;P:Action Type&gt;,&lt;types&gt;,0)))` | |
+| 2 | `=SUM(SUMIFS(&lt;P:In Error&gt;,&lt;P:Action Type&gt;,&lt;types&gt;))+SUM(SUMIFS(&lt;P:Marked For Retry&gt;,&lt;P:Action Type&gt;,&lt;types&gt;))+SUM(SUMIFS(&lt;P:Unprocessed&gt;,&lt;P:Action Type&gt;,&lt;types&gt;))` | |
+| 3 | the number of `Missing` cells in the stage grid below: `=COUNTIF(&lt;grid&gt;,&quot;Missing&quot;)` | |
+| 4 | `=SUMPRODUCT(--(&lt;T:Missed Run Date&gt;&lt;&gt;&quot;&quot;))` | |
+| 5 | `=SUMPRODUCT(--(&lt;T:Unpaid Prepayment Date&gt;&lt;&gt;&quot;&quot;))` | `=SUM(&lt;T:Unpaid Amount&gt;)` |
+| 6 | `=SUMPRODUCT((&lt;R:Status&gt;&lt;&gt;&quot;Reconciled&quot;)*(&lt;R:Status&gt;&lt;&gt;&quot;Nothing to transfer&quot;)*(&lt;R:Status&gt;&lt;&gt;&quot;Unposted&quot;)*(&lt;R:Status&gt;&lt;&gt;&quot;&quot;))` | costed debit on those accounts: `=SUMPRODUCT((&lt;R:Status&gt;&lt;&gt;&quot;Reconciled&quot;)*(&lt;R:Status&gt;&lt;&gt;&quot;Nothing to transfer&quot;)*(&lt;R:Status&gt;&lt;&gt;&quot;Unposted&quot;)*(&lt;R:Status&gt;&lt;&gt;&quot;&quot;),&lt;R:Costed Debit&gt;)` |
+| 7 | `=COUNTIF(&lt;R:Status&gt;,&quot;Unposted&quot;)` | `=SUMIFS(&lt;R:Journal Debit&gt;,&lt;R:Status&gt;,&quot;Unposted&quot;)` |
+| 8 | `=SUMPRODUCT(--(&lt;T:Run After Termination&gt;&lt;&gt;&quot;&quot;))` | |
+| 9 | `=SUMPRODUCT(--(&lt;T:Retro Pending Date&gt;&lt;&gt;&quot;&quot;))` | |
+| 10 | `=IFERROR(ROWS(UNIQUE(FILTER(&lt;B:Batch Name&gt;,(&lt;B:Batch Status&gt;&lt;&gt;&quot;Transfer&quot;)*(&lt;B:Batch Name&gt;&lt;&gt;&quot;&quot;)))),0)` batches | lines: `=SUMPRODUCT((&lt;B:Batch Status&gt;&lt;&gt;&quot;Transfer&quot;)*(&lt;B:Batch Name&gt;&lt;&gt;&quot;&quot;))` |
+| 11 | `=IFERROR(ROWS(UNIQUE(FILTER(HSTACK(&lt;A:Employee Number&gt;,&lt;A:Assignment Number&gt;),(&lt;A:Total Proportion Percent&gt;&lt;&gt;&quot;&quot;)*(&lt;A:Total Proportion Percent&gt;&lt;&gt;100)))),0)` assignments | |
+| 12 | `=SUMPRODUCT(--(&lt;R:Suspense Account&gt;&lt;&gt;&quot;&quot;))` | `=SUMPRODUCT(--(&lt;R:Suspense Account&gt;&lt;&gt;&quot;&quot;),&lt;R:Costed Debit&gt;)-SUMPRODUCT(--(&lt;R:Suspense Account&gt;&lt;&gt;&quot;&quot;),&lt;R:Costed Credit&gt;)` |
+
+A blank cell compares as an empty string, so `&lt;&gt;&quot;&quot;` is the test for &quot;filled&quot; on date and text
+columns alike. Never test a date column with `&gt;0` alone: a text cell ranks above every number.
+
+The reconciliation&#x27;s difference columns (`Not Transferred`, `Not In Journals`, `Unposted`) are net
+amounts per account, debit less credit, so they add up to zero over the accounts of a balanced
+payroll run: never total them for an amount. Check 6 therefore totals the costed debits of the
+accounts that are not reconciled, and the amount cells pass the amount column to `SUMPRODUCT` as an
+argument of its own, which counts a blank cell as zero.
+
+The assignments sheet has one row per cost allocation, so check 11 counts each assignment once. A
+blank `Total Proportion Percent` is an assignment without assignment costing: its cost takes the
+account of the organization, the element link or the payroll, which is no finding, and where none
+of them gives an account the cost shows under check 12.
+
+Check 2 counts assignment actions, check 4 and 5 count employees&#x27; periods of service: an employee
+can appear under both, so the blocking-items list names the check with each figure and the
+scorecard shows no grand total of blocked employees.
+
+## Stage grid (check 3)
+One row per payroll that has a process in the period, one column per stage:
+
+- payrolls, spilled from the first grid row: `=SORT(UNIQUE(FILTER(&lt;P:Payroll&gt;,&lt;P:Payroll&gt;&lt;&gt;&quot;&quot;)))`
+- completed processes of a stage for the payroll in `$A7`:
+  `=SUM(COUNTIFS(&lt;P:Payroll&gt;,$A7,&lt;P:Action Status&gt;,&quot;Complete&quot;,&lt;P:Action Type&gt;,&lt;run&gt;))`
+- the Costing column adds the costing processes run without a payroll, for a consolidation set:
+  `+COUNTIFS(&lt;P:Payroll&gt;,&quot;&quot;,&lt;P:Action Status&gt;,&quot;Complete&quot;,&lt;P:Action Type&gt;,&quot;Costing&quot;)`
+- shown value of a Pre-payments, Payment or Costing cell: the count, or `Missing` when the payroll&#x27;s
+  Run count is above zero and the stage count is zero: `=IF(AND(&lt;run cell&gt;&gt;0,&lt;count&gt;=0),&quot;Missing&quot;,&lt;count&gt;)`
+- **Transfer** is one cell for the business group, not a column per payroll, because a transfer
+  takes every costing of its consolidation set and dates:
+  `=IF(AND(SUM(COUNTIFS(&lt;P:Action Status&gt;,&quot;Complete&quot;,&lt;P:Action Type&gt;,&lt;costing&gt;))&gt;0,SUM(COUNTIFS(&lt;P:Action Status&gt;,&quot;Complete&quot;,&lt;P:Action Type&gt;,&lt;transfer&gt;))=0),&quot;Missing&quot;,SUM(COUNTIFS(&lt;P:Action Status&gt;,&quot;Complete&quot;,&lt;P:Action Type&gt;,&lt;transfer&gt;)))`
+
+A count of one against several runs is not a finding: one pre-payments, costing or transfer process
+can take several runs. Whether each run was costed and each cost transferred is what check 6 reads
+from the reconciliation.
+
+Write the grid&#x27;s formulas row by row for the spilled payroll list (no multi-row copy of a formula
+block), or as one `BYROW` formula per stage column over the spill.
+
+## Scorecard layout (`Payroll Close Readiness`, new sheet at position 0)
+Cells that share a format sit next to each other, one write per block:
+
+1. **Banner** (rows 1 to 3): RAG status, business group, period, payroll or `All payrolls`, the
+   number of Run processes, and the cost in GL: costed `=SUM(&lt;R:Costed Debit&gt;)` against journals
+   `=SUM(&lt;R:Journal Debit&gt;)`.
+2. **Stage grid** (from row 6): payroll, Run, Pre-payments, Payment, Costing; the Transfer cell
+   under it.
+3. **Checks**: one row per check of CONFIG with number, check, class, count, amount, remediation.
+   RAG cell: `=IF(&lt;runs&gt;=0,&quot;Not assessed&quot;,IF(SUM(&lt;blocker counts&gt;)&gt;0,&quot;Red&quot;,IF(SUM(&lt;review counts&gt;)&gt;0,&quot;Amber&quot;,&quot;Green&quot;)))`.
+4. **Blocking items**: for each check above zero, its rows from the report sheet, the largest first
+   where the check has an amount, as a `FILTER` spill limited with `TAKE` to 20 rows, with the sheet
+   name to open for the rest:
+   - check 1: payroll, action type, action status, effective date, first message
+   - check 4, 5, 8, 9: employee number, employee name, payroll and the check&#x27;s date and amount column
+   - check 6, 7, 12: `Ledger`, `Payroll`, `Payroll Run Date`, `Gl Account`, `Status`, `Costed Debit`,
+     `Costed Credit`, `Not Transferred`, `Not In Journals`, `Unposted`, `Journal Name`
+5. **Stage action types**: the CONFIG table the formulas read, to the right of the checks.
+
+Amount cells `#,##0.00`, date cells as dates, headings bold, columns wide enough that nothing shows
+`######`. Never apply the text format to a formula cell.</pre></section></div>
+</main>
+<footer><div class="in">Enginatics AI skills for Oracle E-Business Suite and <a href="https://www.enginatics.com/">Blitz Report</a>. Feedback: <a href="mailto:support@enginatics.com">support@enginatics.com</a></div></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script><script src="../../assets/site.js"></script></body></html>

@@ -904,6 +904,31 @@
     ]
   },
   {
+    "name": "br-pay-close-readiness",
+    "title": "Payroll Period Close Readiness",
+    "type": "excel",
+    "category": "Payroll",
+    "description": "Assess Oracle EBS Payroll period-close readiness in Excel: have the br-run-reports skill extract the payroll processes of the period, the employee-level payroll exceptions and the payroll to GL reconciliation, then give a red/amber/green verdict with the remediation for each blocker and build a payroll close-readiness scorecard. Use when the user asks \"can we close payroll for {period}\", \"payroll close readiness\", \"is payroll paid, costed and in the ledger\", employees missed by the payroll run, unpaid payments, or payroll costs that did not reach GL.",
+    "writes": false,
+    "reports": [
+      "PAY Batch Element Entry",
+      "PAY Employee Payroll History",
+      "PAY Hire to Retire Tracker",
+      "PAY Payroll Process Summary",
+      "PAY Payroll to GL Reconciliation",
+      "PER Employee Assignments",
+      "PER Payroll Element Entry Upload",
+      "PER Person Assignment Upload"
+    ],
+    "download": "plugins/blitz-report-excel-addin-ai-skills/zips/br-pay-close-readiness.zip",
+    "path": "plugins/blitz-report-excel-addin-ai-skills/excel-skills/br-pay-close-readiness",
+    "prompts": [
+      "Can we close payroll for May?",
+      "Did everyone get paid, and is the payroll costed and in the ledger?",
+      "Which employees did the payroll run miss, and which payments are still open?"
+    ]
+  },
+  {
     "name": "br-close-process-monitor",
     "title": "Close Process Monitor",
     "type": "excel",
@@ -935,7 +960,8 @@
       "CAC Accounting Period Status",
       "FND Concurrent Requests",
       "GL Period Status",
-      "INV Period Close Pending Transactions"
+      "INV Period Close Pending Transactions",
+      "PAY Payroll Process Summary"
     ],
     "download": "plugins/blitz-report-excel-addin-ai-skills/zips/br-month-end-readiness.zip",
     "path": "plugins/blitz-report-excel-addin-ai-skills/excel-skills/br-month-end-readiness",

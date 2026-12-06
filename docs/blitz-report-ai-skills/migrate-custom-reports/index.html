@@ -712,6 +712,57 @@ def cell(s):
     return str(s if s is not None else &quot;&quot;).replace(&quot;|&quot;, &quot;\\|&quot;).replace(&quot;\n&quot;, &quot; &quot;)
 
 
+def select_columns(sql):
+    &quot;&quot;&quot;Upper-case column names of a query&#x27;s first select list; None when they cannot be read (select *, a lexical in the list).&quot;&quot;&quot;
+    out, i, n = [], 0, len(sql)
+    while i &lt; n:  # blank out comments and string literals, keep quoted identifiers
+        if sql.startswith(&quot;--&quot;, i):
+            j = sql.find(&quot;\n&quot;, i)
+            i = n if j &lt; 0 else j
+            out.append(&quot; &quot;)
+        elif sql.startswith(&quot;/*&quot;, i):
+            j = sql.find(&quot;*/&quot;, i + 2)
+            i = n if j &lt; 0 else j + 2
+            out.append(&quot; &quot;)
+        elif sql[i] == &quot;&#x27;&quot;:
+            j = i + 1
+            while j &lt; n and (sql[j] != &quot;&#x27;&quot; or sql[j + 1:j + 2] == &quot;&#x27;&quot;):
+                j += 2 if sql[j] == &quot;&#x27;&quot; else 1
+            i = j + 1
+            out.append(&quot;&#x27;&#x27;&quot;)
+        else:
+            out.append(sql[i])
+            i += 1
+    s = &quot;&quot;.join(out)
+    m = re.search(r&quot;\bselect\b&quot;, s, re.I)
+    if not m:
+        return None
+    word = lambda ch: ch.isalnum() or ch in &quot;_$#&quot;
+    depth, start, items = 0, m.end(), []
+    for i in range(m.end(), len(s)):
+        ch = s[i]
+        if ch == &quot;(&quot;:
+            depth += 1
+        elif ch == &quot;)&quot;:
+            depth -= 1
+        elif depth == 0 and ch == &quot;,&quot;:
+            items.append(s[start:i])
+            start = i + 1
+        elif depth == 0 and s[i:i + 4].lower() == &quot;from&quot; and not word(s[i - 1]) and not word(s[i + 4:i + 5] or &quot; &quot;):
+            items.append(s[start:i])
+            break
+    else:
+        return None
+    names = set()
+    for item in items:
+        item = re.sub(r&quot;^\s*(distinct|unique|all)\b&quot;, &quot;&quot;, item, flags=re.I).strip()
+        name = re.search(r&#x27;(?:&quot;([^&quot;]+)&quot;|([\w$#]+))$&#x27;, item)
+        if not name or &quot;&amp;&quot; in item or item.endswith(&quot;*&quot;):
+            return None
+        names.add((name.group(1) or name.group(2)).upper())
+    return names
+
+
 class Inventory:
     def __init__(self, prog):
         self.prog = prog
@@ -865,8 +916,10 @@ class Inventory:
             self.notes.append(&quot;Data template %s uses default package %s: read its triggers and functions.&quot; % (os.path.basename(path), root.get(&quot;defaultPackage&quot;)))
         for p in root.iter(&quot;parameter&quot;):
             self.sources[(p.get(&quot;name&quot;) or &quot;&quot;).upper()] = (&quot;parameter&quot;, &quot;&quot;)
+        columns = {}
         for q in root.iter(&quot;sqlStatement&quot;):
             self.queries.append((q.get(&quot;name&quot;), q.text or &quot;&quot;))
+            columns[q.get(&quot;name&quot;)] = select_columns(q.text or &quot;&quot;)
         for t in root.iter(&quot;dataTrigger&quot;):
             self.row_control.append((&quot;data trigger&quot;, t.get(&quot;name&quot;), t.get(&quot;source&quot;)))
         for g in root.iter(&quot;group&quot;):
@@ -875,7 +928,14 @@ class Inventory:
             for el in g.findall(&quot;element&quot;):
                 n = (el.get(&quot;name&quot;) or &quot;&quot;).strip().upper()
                 kind = &quot;summary&quot; if el.get(&quot;function&quot;) else &quot;query column&quot;
-                self.sources[n] = (kind, &quot;%s / %s: %s%s&quot; % (g.get(&quot;source&quot;), g.get(&quot;name&quot;), (el.get(&quot;value&quot;) or &quot;&quot;).strip(),
+                value = (el.get(&quot;value&quot;) or &quot;&quot;).strip()
+                # the data engine prints an element empty, without an error, when its value names no column of the query
+                returned = columns.get(g.get(&quot;source&quot;))
+                if returned is not None and re.fullmatch(r&quot;[\w$#]+&quot;, value) and value.upper() not in returned and value.upper() not in self.sources:
+                    value += &quot; (NOT RETURNED by %s: the element prints empty in every row)&quot; % g.get(&quot;source&quot;)
+                    self.notes.append(&quot;Element %s of group %s reads `%s`, which query %s does not return: the original prints it empty in every row. &quot;
+                                      &quot;Convert the column it was meant to read and tell the customer.&quot; % (n, g.get(&quot;name&quot;), el.get(&quot;value&quot;).strip(), g.get(&quot;source&quot;)))
+                self.sources[n] = (kind, &quot;%s / %s: %s%s&quot; % (g.get(&quot;source&quot;), g.get(&quot;name&quot;), value,
                                    &quot; %s()&quot; % el.get(&quot;function&quot;) if el.get(&quot;function&quot;) else &quot;&quot;))
                 if g.get(&quot;name&quot;) != &quot;G_PARAMETERS&quot;:
                     self.dt_elements.append(n)

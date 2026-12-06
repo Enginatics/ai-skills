@@ -315,15 +315,16 @@ class UploadLint:
                 types_seen[t] = b
         # H1: Error SQL row exists with NO SQL_TEXT.
         # Exception: interface-driven uploads read the import program's errors from the
-        # interface table (mtl_transactions_interface.error_explanation, gl_interface.status)
-        # or its error table (mtl_interface_errors), which the auto-generated Error SQL
-        # (xxen_upload_data.message_ only) cannot show.
+        # interface table (mtl_transactions_interface.error_explanation, gl_interface.status),
+        # its error table (mtl_interface_errors), or the results the post procedure staged
+        # for the run (a package getter taking xu.upload_row), which the auto-generated
+        # Error SQL (xxen_upload_data.message_ only) cannot show.
         if 'Error SQL' not in types_seen:
             self.add('H1', 'UPLOAD_SQLS row of SQL_TYPE=Error SQL not found')
         else:
             txt = self._get_inner(types_seen['Error SQL'], 'SQL_TEXT')
             if txt and txt.strip():
-                if not re.search(r'\w+_interface(_all|_errors)?\b', txt, re.IGNORECASE):
+                if not re.search(r'\w+_interface(_all|_errors)?\b|\bxxen_\w+\.\w+\(\s*xu\.upload_row\s*\)', txt, re.IGNORECASE):
                     self.add('H1', 'Error SQL row should have NO SQL_TEXT (auto-generated)')
         # H2: Order By
         if 'Order By' not in types_seen:

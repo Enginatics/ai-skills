@@ -78,6 +78,10 @@ Then run `/blitz-report-excel-addin-ai-skills:excel-skills-setup` to install the
 - [AP Payment-Run Optimizer](https://www.enginatics.com/ai-skills/br-ap-payment-optimizer/) (`br-ap-payment-optimizer`): Optimize an Oracle EBS Accounts Payable payment run in Excel: have the br-run-reports skill extract the AP cash requirement (due invoices, available early-pay discounts, due dates, payment priority), classify each invoice as capture-discount / pay-to-avoid-late / defer-to-due / priority-must-pay, select the best pay run within a cash constraint by discount ROI, quantify the discount $ captured and DPO impact, and build a payment-run dashboard.
 - [AP Period Close Readiness](https://www.enginatics.com/ai-skills/br-ap-close-readiness/) (`br-ap-close-readiness`): Assess Oracle EBS Accounts Payable period-close readiness in Excel: have the br-run-reports skill extract "AP Period Close Exceptions", summarise the blockers by exception type, give a red/amber/green readiness verdict with the remediation for each blocker, and build an AP close-readiness scorecard.
 
+## Payroll
+
+- [Payroll Period Close Readiness](https://www.enginatics.com/ai-skills/br-pay-close-readiness/) (`br-pay-close-readiness`): Assess Oracle EBS Payroll period-close readiness in Excel: have the br-run-reports skill extract the payroll processes of the period, the employee-level payroll exceptions and the payroll to GL reconciliation, then give a red/amber/green verdict with the remediation for each blocker and build a payroll close-readiness scorecard.
+
 ## Period Close
 
 - [Close Process Monitor](https://www.enginatics.com/ai-skills/br-close-process-monitor/) (`br-close-process-monitor`): Monitor the Oracle EBS concurrent programs that drive a period close in Excel: have the br-run-reports skill extract recent Create Accounting / Transfer to GL / Cost Manager / Depreciation / Journal Import / AutoInvoice request status, flag errored, stuck, and long-running close jobs, and build a close-process monitor dashboard.

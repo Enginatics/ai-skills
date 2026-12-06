@@ -59,6 +59,10 @@ Reports: AP Period Close Exceptions, AP Trial Balance, AR Unaccounted Transactio
 Skills: `br-po-close-readiness`  
 Reports: CST AP and PO Accrual Reconciliation, CST Uninvoiced Receipts, CAC Accounting Period Status
 
+**Payroll close readiness**: "Can we close payroll for May?" · "Did everyone get paid, and is the payroll costed and in the ledger?" · "Which employees did the payroll run miss, and which payments are still open?"  
+Skills: `br-pay-close-readiness`  
+Reports: PAY Payroll Process Summary, PAY Hire to Retire Tracker, PAY Payroll to GL Reconciliation, PAY Batch Element Entry, PER Employee Assignments
+
 **Subledger-to-GL reconciliation**: "Do AP, AR, inventory and assets tie to the ledger for this period?" · "Where does the AP trial balance differ from the GL liability account?" · "Why does the AR aging not match the receivable accounts, customer by customer?"  
 Skills: `br-subledger-gl-reconciliation`  
 Reports: AP Trial Balance, AR Aging to GL Reconciliation, CST Period Close Subinventory Value, CST AP and PO Accrual Reconciliation, GL Trial Balance - Detail

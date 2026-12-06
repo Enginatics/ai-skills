@@ -45,6 +45,57 @@ def cell(s):
     return str(s if s is not None else "").replace("|", "\\|").replace("\n", " ")
 
 
+def select_columns(sql):
+    """Upper-case column names of a query's first select list; None when they cannot be read (select *, a lexical in the list)."""
+    out, i, n = [], 0, len(sql)
+    while i < n:  # blank out comments and string literals, keep quoted identifiers
+        if sql.startswith("--", i):
+            j = sql.find("\n", i)
+            i = n if j < 0 else j
+            out.append(" ")
+        elif sql.startswith("/*", i):
+            j = sql.find("*/", i + 2)
+            i = n if j < 0 else j + 2
+            out.append(" ")
+        elif sql[i] == "'":
+            j = i + 1
+            while j < n and (sql[j] != "'" or sql[j + 1:j + 2] == "'"):
+                j += 2 if sql[j] == "'" else 1
+            i = j + 1
+            out.append("''")
+        else:
+            out.append(sql[i])
+            i += 1
+    s = "".join(out)
+    m = re.search(r"\bselect\b", s, re.I)
+    if not m:
+        return None
+    word = lambda ch: ch.isalnum() or ch in "_$#"
+    depth, start, items = 0, m.end(), []
+    for i in range(m.end(), len(s)):
+        ch = s[i]
+        if ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth -= 1
+        elif depth == 0 and ch == ",":
+            items.append(s[start:i])
+            start = i + 1
+        elif depth == 0 and s[i:i + 4].lower() == "from" and not word(s[i - 1]) and not word(s[i + 4:i + 5] or " "):
+            items.append(s[start:i])
+            break
+    else:
+        return None
+    names = set()
+    for item in items:
+        item = re.sub(r"^\s*(distinct|unique|all)\b", "", item, flags=re.I).strip()
+        name = re.search(r'(?:"([^"]+)"|([\w$#]+))$', item)
+        if not name or "&" in item or item.endswith("*"):
+            return None
+        names.add((name.group(1) or name.group(2)).upper())
+    return names
+
+
 class Inventory:
     def __init__(self, prog):
         self.prog = prog
@@ -198,8 +249,10 @@ class Inventory:
             self.notes.append("Data template %s uses default package %s: read its triggers and functions." % (os.path.basename(path), root.get("defaultPackage")))
         for p in root.iter("parameter"):
             self.sources[(p.get("name") or "").upper()] = ("parameter", "")
+        columns = {}
         for q in root.iter("sqlStatement"):
             self.queries.append((q.get("name"), q.text or ""))
+            columns[q.get("name")] = select_columns(q.text or "")
         for t in root.iter("dataTrigger"):
             self.row_control.append(("data trigger", t.get("name"), t.get("source")))
         for g in root.iter("group"):
@@ -208,7 +261,14 @@ class Inventory:
             for el in g.findall("element"):
                 n = (el.get("name") or "").strip().upper()
                 kind = "summary" if el.get("function") else "query column"
-                self.sources[n] = (kind, "%s / %s: %s%s" % (g.get("source"), g.get("name"), (el.get("value") or "").strip(),
+                value = (el.get("value") or "").strip()
+                # the data engine prints an element empty, without an error, when its value names no column of the query
+                returned = columns.get(g.get("source"))
+                if returned is not None and re.fullmatch(r"[\w$#]+", value) and value.upper() not in returned and value.upper() not in self.sources:
+                    value += " (NOT RETURNED by %s: the element prints empty in every row)" % g.get("source")
+                    self.notes.append("Element %s of group %s reads `%s`, which query %s does not return: the original prints it empty in every row. "
+                                      "Convert the column it was meant to read and tell the customer." % (n, g.get("name"), el.get("value").strip(), g.get("source")))
+                self.sources[n] = (kind, "%s / %s: %s%s" % (g.get("source"), g.get("name"), value,
                                    " %s()" % el.get("function") if el.get("function") else ""))
                 if g.get("name") != "G_PARAMETERS":
                     self.dt_elements.append(n)

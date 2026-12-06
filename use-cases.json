@@ -54,6 +54,27 @@
         "writes": false
       },
       {
+        "title": "Payroll close readiness",
+        "prompts": [
+          "Can we close payroll for May?",
+          "Did everyone get paid, and is the payroll costed and in the ledger?",
+          "Which employees did the payroll run miss, and which payments are still open?"
+        ],
+        "skills": [
+          "br-pay-close-readiness"
+        ],
+        "slug": "payroll-close-readiness",
+        "reports": [
+          "PAY Payroll Process Summary",
+          "PAY Hire to Retire Tracker",
+          "PAY Payroll to GL Reconciliation",
+          "PAY Batch Element Entry",
+          "PER Employee Assignments"
+        ],
+        "note": "Shows employees only on the report sheets and in the blocking list; nothing is retried, paid or transferred by the skill.",
+        "writes": false
+      },
+      {
         "title": "Subledger-to-GL reconciliation",
         "prompts": [
           "Do AP, AR, inventory and assets tie to the ledger for this period?",
