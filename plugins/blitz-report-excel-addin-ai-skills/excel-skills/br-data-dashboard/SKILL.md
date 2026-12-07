@@ -1,7 +1,9 @@
 ---
 name: br-data-dashboard
-description: Build an interactive dashboard on top of any tabular data sheet — KPI cards, charts, and slicers — without modifying the source columns. Use when the user asks for a dashboard, demo view, or interactive summary built from an existing data table or pivot.
+description: Build an interactive dashboard on top of any tabular data sheet — KPI cards, charts, and slicers — without modifying the source columns. Use when the user asks for a dashboard, demo view, or interactive summary built from an existing data table or pivot. Works on data already in the workbook; when the organisation's data is not there yet, br-run-reports runs a Blitz Report to bring it in first.
 ---
+
+**Editions:** Oracle EBS, Oracle Fusion and standalone database: the same skill serves all three Blitz Report add-ins.
 
 ## When to use
 

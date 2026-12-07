@@ -1,9 +1,11 @@
 ---
 name: br-anomaly-detection
-description: Find unusual or suspicious rows in a Blitz Report dataset — outlier transactions, duplicate invoices, abnormal amounts, data-quality errors — using robust statistics, Mahalanobis distance, Benford's Law, and duplicate detection. Use this whenever the user wants to detect anomalies, outliers, exceptions, "things that look wrong", duplicate or suspicious invoices, fraud signals, or data-quality issues in an Oracle EBS / Blitz Report sheet. Trigger it for "flag anything unusual", "find outliers", "check for duplicates", or "what looks suspicious here", even without a named method.
+description: Find unusual or suspicious rows in a Blitz Report dataset — outlier transactions, duplicate invoices, abnormal amounts, data-quality errors — using robust statistics, Mahalanobis distance, Benford's Law, and duplicate detection. Use this whenever the user wants to detect anomalies, outliers, exceptions, "things that look wrong", duplicate or suspicious invoices, fraud signals, or data-quality issues in a Blitz Report sheet. Trigger it for "flag anything unusual", "find outliers", "check for duplicates", or "what looks suspicious here", even without a named method. Works on data a Blitz Report has already brought into the workbook; when it is not there yet, br-run-reports runs the report first.
 ---
 
 # br-anomaly-detection — flag the rows that don't belong
+
+**Editions:** Oracle EBS, Oracle Fusion and standalone database: the same skill serves all three Blitz Report add-ins.
 
 > **Performance:** Read `br-analytics-standards` at the start of every run
 > (`read_skill("br-analytics-standards")`). All pipeline steps must follow those rules.
@@ -22,7 +24,7 @@ auditor must be able to see the reason, not just a black-box score.
   review**, not proof of anything.
 
 ## Shared conventions (the br_ analytics house style)
-1. **Source** = an existing Blitz Report sheet; row 1 is headers. **Never add, rename, or delete
+1. **Source** = an existing Blitz Report sheet; the header row is row 2 on a sheet the add-in wrote (row 1 holds the title banner). **Never add, rename, or delete
    source columns** — read only.
 2. **Scratch work** on a helper sheet `br_calc_` (make it visible if an earlier run left it hidden);
    clear and hide it when done, never delete a sheet.

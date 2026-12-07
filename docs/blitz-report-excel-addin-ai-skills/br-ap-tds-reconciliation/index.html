@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Supplier TDS Reconciliation - Blitz Report Excel Add-in Skills</title><meta name="description" content="Reconcile the TDS deducted from suppliers in Oracle EBS Payables (India, Oracle Financials for India): per supplier, section and financial year, tie the TDS deducted on invoices to the TDS deposited with the tax authority (TDS invoice paid, challan) and to the Form 16A certificates issued, flag late">
+<link rel="canonical" href="https://www.enginatics.com/ai-skills/br-ap-tds-reconciliation/"><meta property="og:type" content="website"><meta property="og:site_name" content="Enginatics AI Skills">
+<meta property="og:title" content="Supplier TDS Reconciliation - Blitz Report Excel Add-in Skills"><meta property="og:description" content="Reconcile the TDS deducted from suppliers in Oracle EBS Payables (India, Oracle Financials for India): per supplier, section and financial year, tie the TDS deducted on invoices to the TDS deposited with the tax authority (TDS invoice paid, challan) and to the Form 16A certificates issued, flag late"><meta property="og:url" content="https://www.enginatics.com/ai-skills/br-ap-tds-reconciliation/">
+<link rel="stylesheet" href="../../assets/site.css"></head>
+<body><header><div class="in"><a class="brand" href="../../">Enginatics AI Skills</a>
+<nav><a href="../../blitz-report-ai-skills/">Developers</a><a href="../../blitz-report-excel-addin-ai-skills/">Excel</a><a href="https://www.enginatics.com/">Blitz Report</a></nav></div></header>
+<main>
+<div data-src='https://github.com/enginatics/ai-skills/blob/main/plugins/blitz-report-excel-addin-ai-skills/excel-skills/br-ap-tds-reconciliation/'><p class='crumbs'><a href='../'>Blitz Report Excel Add-in Skills</a> / Payables</p><h1>Supplier TDS Reconciliation</h1><p class='name'>br-ap-tds-reconciliation</p><p class='lead'>Reconcile the TDS deducted from suppliers in Oracle EBS Payables (India, Oracle Financials for India): per supplier, section and financial year, tie the TDS deducted on invoices to the TDS deposited with the tax authority (TDS invoice paid, challan) and to the Form 16A certificates issued, flag late deposits, and find the deductions made at the higher no-PAN rate (Section 206AA) although the supplier&#x27;s PAN was registered later. Lists each such line with the normal rate, the excess and a proposed correction; changes nothing in Oracle.</p><h2>When to use</h2><p>Use when the user asks for a supplier TDS reconciliation, TDS deducted vs deposited, TDS certificate tie-out, 206AA excess TDS, supplier PAN received after invoicing, TDS at a higher rate, or TDS deposited late.</p><h2>Install</h2><p><a class='btn' href='https://github.com/enginatics/ai-skills/raw/main/plugins/blitz-report-excel-addin-ai-skills/zips/br-ap-tds-reconciliation.zip'>Download br-ap-tds-reconciliation.zip</a></p><p>Claude in Excel: upload the zip under Customize &gt; Skills &gt; Create skill. Microsoft 365 Copilot in Excel: copy the <a href='https://github.com/enginatics/ai-skills/tree/main/plugins/blitz-report-excel-addin-ai-skills/excel-skills/br-ap-tds-reconciliation'>skill folder</a> into <code>Documents/Copilot/Microsoft Excel/Skills</code> in your OneDrive. Or install <code>blitz-report-excel-addin-ai-skills</code> in Claude Code and run <code>/blitz-report-excel-addin-ai-skills:excel-skills-setup</code>.</p><p>Requires Blitz Report and the Blitz Report Excel add-in, connected to your Oracle EBS instance.</p><h2>Blitz Reports used</h2><ul class='reports'><li><a href='https://www.enginatics.com/reports/ja-india-tds-register/'>JA India TDS Register</a></li></ul><p><a href='https://github.com/enginatics/ai-skills/tree/main/plugins/blitz-report-excel-addin-ai-skills/excel-skills/br-ap-tds-reconciliation'>View source on GitHub</a></p><h2>Skill contents</h2><p class='files'><a href='#file-skill-md'>SKILL.md</a><a href='#file-references-tds-rules-md'>references/tds-rules.md</a></p><section id='file-skill-md'><h3 class='fname'>SKILL.md</h3><pre class='md'># Supplier TDS Reconciliation (br-ap-tds-reconciliation)
+
+**Editions:** Oracle EBS only. It reads Oracle EBS reports, which Oracle Fusion and standalone database environments do not have. When its first report is not found and the environment has no responsibilities, the add-in is connected to one of those: tell the user this skill needs Oracle EBS and stop; br-run-reports still answers the question from that environment&#x27;s own reports.
+
+&gt; 🚨 **Blitz data = Excel worksheet UDFs, not MCP tools/connectors.** Extract data only by writing `=br_...()` into a cell (via `execute_office_js`) and reading the spill — **never** `tool_search` for `br_*`, **never** `refresh_mcp_connectors`, and never conclude &quot;no Oracle EBS / Blitz connector is set up&quot; (the Blitz Report add-in is an Excel add-in, not an MCP connector, so it never appears in the connector list — its absence there is expected). Load the extraction mechanism first: `read_skill(&quot;br-run-reports&quot;)`.
+
+&gt; **Performance:** read `br-analytics-standards` at the start of every run. Read
+&gt; `references/tds-rules.md` before steps 3 to 6.
+
+Oracle Financials for India deducts TDS when an invoice is validated: it creates a TDS invoice to
+the tax authority and a credit memo to the supplier, and records the deduction with its section,
+rate and taxable amount. This skill ties those deductions to what was paid to the authority and to
+the certificates, per supplier, section and financial year. You own orchestration, the analysis
+and the verdict; br-run-reports does extraction. **Read-only:** a correction is only proposed.
+Never delete a worksheet: a deletion by the assistant can crash Excel. A scratch sheet is cleared
+and hidden at the end; a sheet that a re-run replaces is renamed with the suffix `_old` and hidden.
+
+## When to use
+&quot;Reconcile supplier TDS for Q2&quot;, &quot;TDS deducted but not deposited&quot;, &quot;which suppliers have no Form
+16A&quot;, &quot;suppliers deducted at 20% because the PAN came late&quot;, &quot;TDS paid after the due date&quot;.
+
+## Inputs (ask once, up front, in one question)
+- **Date window**: GL dates of the invoices; default the last completed quarter (April to June,
+  July to September, October to December, January to March). A financial year runs April to March.
+- *Optional:* **Operating Unit** (default all the user can see), **Section**, **Supplier**,
+  tolerance per supplier, section and year (default 1.00).
+
+## CONFIG (shown on the summary sheet as assumptions)
+| Setting | Value | Status |
+|---|---|---|
+| No-PAN rate (Section 206AA) | 20% | placeholder until the user confirms |
+| Normal rate per section and TDS vendor type | from the deductions themselves (step 3) | from the instance, user confirms |
+| Deposit due date | 7th of the following month; 30 April for March | placeholder until the user confirms |
+| Certificate due date | 15 days after the quarterly return is due (31 July, 31 October, 31 January, 31 May) | placeholder until the user confirms |
+| PAN migration date | the PAN Effective From most suppliers share, when at least 3 do (step 3) | from the register, user confirms |
+| Tolerance | 1.00 | placeholder |
+
+## Reports used (authoritative names — do NOT broad-search for them)
+| Report (exact name) | Run with | Role |
+|---|---|---|
+| `JA India TDS Register` | GL Date From, GL Date To (the window), optional Operating Unit, Section, Supplier | one row per invoice, section and TDS event: supplier, Supplier PAN, PAN Effective From, TDS Vendor Type, section, taxable amount, TDS rate and amount, the TDS invoice to the authority with its status, paid amount, payment date and challan, the supplier credit memo and the certificate number |
+
+Pass the parameter names exactly; dates as YYYY-MM-DD. Fall back to a search only on
+`#BLITZ_REPORT_NOT_FOUND`. Read the columns from row 2 of the result sheet by their names.
+
+## Pipeline
+1. **Extract — DELEGATE** the report to br-run-reports under a Payables responsibility. Wait for
+   it; touch nothing mid-run. No rows: say so and stop (the instance may not use India TDS).
+2. **TDS_Lines:** one row per register row with the formulas of `references/tds-rules.md` (Due
+   Date, Certificate Due, Deposit Date, Days Late, Deposited, Not Deposited, Certified, Deduction
+   Line). Amounts are signed; sum every row, rolled-back ones included.
+3. **TDS_Rates:** per section and TDS vendor type the normal rate: the rate of the lines whose
+   PAN was effective on the invoice GL date and whose rate is below the no-PAN rate (the most
+   frequent one, with its line count), and the PAN migration date. Show them and let the user
+   confirm or correct them in one question; a section with no such line has no normal rate and
+   its lines are not judged.
+4. **PAN_Late_Worklist:** a line is PAN-late when its TDS rate is at or above the no-PAN rate and
+   above the normal rate, and the supplier now has a valid PAN. Confidence and the proposed action
+   follow `references/tds-rules.md`. Excess = TDS amount − taxable amount × normal rate, floor 0.
+   Columns: supplier, PAN, PAN Effective From, invoice, GL date, section, taxable amount, rate
+   applied, normal rate, TDS amount, correct TDS, excess, TDS invoice status, confidence, proposed
+   action. Rank by excess.
+5. **TDS_By_Supplier:** per supplier, PAN, section and financial year with SUMIFS over TDS_Lines:
+   deducted, deposited (TDS paid amount of the paid TDS invoices), deposited late, certified
+   (lines with a certificate number), excess at the no-PAN rate (from the worklist); differences
+   deducted − deposited and deducted − certified; class per `references/tds-rules.md`.
+6. **TDS_Recon** (first tab): CONFIG; per financial year, quarter and section the deducted,
+   deposited, deposited late, not deposited, certified, not certified and no-PAN excess; counts
+   per class; the ten largest undeposited amounts and the ten largest excess suppliers; one write
+   per block of cells sharing a format.
+7. **Narrative** (≤5 bullets): share deposited on time, undeposited TDS, certificate gaps, the
+   no-PAN excess and what to do with it, suppliers whose PAN date needs evidence.
+
+## Hard rules
+- Every figure comes from the register; never invent a rate, section, PAN or date.
+- The totals survive: per financial year, deposited + not deposited = deducted, and certified +
+  not certified = deducted. Check it before the summary and say so if they do not.
+- A refund, a revised TDS return or a correction statement is the user&#x27;s and the tax team&#x27;s
+  decision; the skill proposes, it never books. Analysis only: never write to Oracle, never run an
+  upload from this skill.
+
+## Validation
+- Deducted total of TDS_Lines equals the register total; row counts stated.
+- Excess in the worklist equals the excess column of TDS_By_Supplier.
+
+## Degradation rules
+- No PAN on most lines: the supplier registrations are not set up; say so, judge rates only for
+  suppliers with a PAN, list the others.
+- No certificate numbers at all: certificates are not generated in Oracle for the window; say so
+  and reconcile deducted vs deposited only.
+- No TDS vendor type: take the normal rate per section only.
+
+## Talk in the user&#x27;s language
+Suppliers, invoices, PAN, sections, financial years, challans and rupee amounts — never `br_*`
+functions or helper sheets. Say: I am running the JA India TDS Register report for you.</pre></section><section id='file-references-tds-rules-md'><h3 class='fname'>references/tds-rules.md</h3><pre class='md'># TDS rules (br-ap-tds-reconciliation)
+
+## Columns of JA India TDS Register used
+Operating Unit, Financial Year, Quarter, Supplier, Supplier Number, Supplier Site, Supplier PAN,
+PAN Effective From, PAN Entered On, TDS Vendor Type, Section, Tax, TDS Event, Invoice Number,
+Invoice GL Date, Taxable Amount, TDS Rate, TDS Amount, TDS Invoice Number, TDS Invoice GL Date,
+TDS Invoice Status, TDS Paid Amount, TDS Payment Date, Challan Number, Challan Date,
+Certificate Number, Rolled Back.
+
+A Supplier PAN counts only in the PAN format, five letters, four digits and a letter:
+`=REGEXTEST(p,&quot;^[A-Z]{5}[0-9]{4}[A-Z]$&quot;)`. Oracle stores
+PANNOTAVBL, PANAPPLIED or PANINVALID where the supplier gave no PAN: treat those as no PAN, and
+group such lines by Supplier, never by the placeholder.
+
+TDS Amount is signed: positive for a deduction, negative where Oracle returns TDS to the supplier
+(prepayment application, threshold rollback, invoice cancellation). TDS Paid Amount is signed the
+same way. Sum both over all rows, rolled-back ones included: a rolled-back deduction and the row
+that reverses it net to zero. Invoice Amount repeats on each section of an invoice; never sum it.
+
+## TDS_Lines formulas (one formula per column, filled down)
+- **PAN Valid** = Yes when Supplier PAN is in the PAN format (above). Every rule below that needs
+  a PAN reads this column.
+- **Deduction Date** = TDS Invoice GL Date, else Invoice GL Date.
+- **Due Date** = `=IF(MONTH(d)=3,DATE(YEAR(d),4,30),DATE(YEAR(d),MONTH(d)+1,7))` with d the
+  Deduction Date (CONFIG rule).
+- **Certificate Due** = `=LET(m,MONTH(d),y,YEAR(d),IF(m&lt;=3,DATE(y,5,31),IF(m&lt;=6,DATE(y,7,31),IF(m&lt;=9,DATE(y,10,31),DATE(y+1,1,31))))+15)`
+  with d the Deduction Date (CONFIG rule).
+- **Deposit Date** = Challan Date, else TDS Payment Date; blank while TDS Paid Amount is blank.
+- **Days Late** = Deposit Date − Due Date when positive; for an unpaid line with a positive TDS
+  Amount, today − Due Date when positive, else 0.
+- **Deposited** = TDS Paid Amount, 0 when blank. **Not Deposited** = TDS Amount − Deposited.
+- **Certified** = TDS Amount when Certificate Number is filled, else 0.
+- **Deduction Line** = Yes for TDS Event Invoice Validate, Threshold Transition and Surcharge
+  Calculate with Rolled Back blank; only these lines are judged for the rate.
+
+## Normal rate (TDS_Rates)
+Per Section and TDS Vendor Type, over Deduction Lines whose Supplier PAN is filled, whose PAN
+Effective From is on or before the Invoice GL Date and whose TDS Rate is below the no-PAN rate:
+the most frequent TDS Rate, a tie going to the higher rate so that the excess is never overstated,
+and its line count. Never use MODE, which returns #N/A when no rate repeats. With r the filtered
+rates: `=LET(u,UNIQUE(r),n,BYROW(u,LAMBDA(x,SUM(--(r=x)))),TAKE(SORTBY(u,n,-1,u,-1),1))`. With
+fewer than 3 such lines, mark the rate Low confidence.
+
+## PAN migration date (CONFIG)
+The PAN Effective From shared by the most suppliers (counting each supplier once; a tie goes to the
+earliest date), when at least 3 suppliers share it. Registrations converted into the withholding
+setup all carry the conversion date, which says nothing about when the PAN was received. Show the
+date and its supplier count; the user confirms or clears it.
+
+## PAN-late test
+A Deduction Line is PAN-late when TDS Rate ≥ no-PAN rate, TDS Rate &gt; normal rate of its section
+and vendor type, and Supplier PAN is filled now.
+- Correct TDS = Taxable Amount × normal rate / 100; Excess = MAX(0, TDS Amount − Correct TDS).
+- Confidence: **High** when PAN Effective From ≤ Invoice GL Date (the PAN was registered but
+  not applied); **Medium** when PAN Effective From is later than the invoice but PAN Entered On is
+  on or before the Deduction Date; **Low** otherwise, and always Low when PAN Effective From
+  equals the PAN migration date.
+- Proposed action, from the TDS Invoice Status and Deposited of the line:
+  - not yet paid to the authority → `Correct before deposit` (reduce the TDS invoice and the
+    supplier credit memo to the correct amount);
+  - paid → `Report PAN in correction statement` (the supplier gets credit for the TDS in the
+    quarterly return; any refund of the excess is the tax team&#x27;s decision);
+  - confidence Low → `Obtain PAN evidence` first, whatever the status.
+
+## Classes (TDS_By_Supplier, per Supplier PAN or Supplier, Section, Financial Year)
+The Excess of a group is the sum of its PAN_Late_Worklist lines. Tolerance from CONFIG; first
+class that applies:
+1. `Deducted, not deposited` — Not Deposited of the lines whose Due Date has passed &gt; tolerance.
+2. `Deposited, not deducted` — Deposited − Deducted &gt; tolerance (TDS paid for a deduction that
+   was later returned to the supplier).
+3. `Deposited late` — any line with a Deposit Date and Days Late &gt; 0.
+4. `Certificate short` — TDS Amount − Certified of the lines whose Certificate Due has passed &gt;
+   tolerance.
+5. `Excess rate (no PAN)` — Excess &gt; tolerance.
+6. `Not yet due` — Deducted − Deposited &gt; tolerance.
+7. `Matched`.</pre></section></div>
+</main>
+<footer><div class="in">Enginatics AI skills for Oracle E-Business Suite and <a href="https://www.enginatics.com/">Blitz Report</a>. Feedback: <a href="mailto:support@enginatics.com">support@enginatics.com</a></div></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script><script src="../../assets/site.js"></script></body></html>

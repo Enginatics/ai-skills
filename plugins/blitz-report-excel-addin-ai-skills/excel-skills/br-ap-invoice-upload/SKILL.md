@@ -13,6 +13,8 @@ description: >
 
 # AP Invoice Upload from documents (br-ap-invoice-upload)
 
+**Editions:** Oracle EBS only. It changes data through Oracle EBS uploads, which Oracle Fusion and standalone database environments do not have. When the upload is not found and the environment has no responsibilities, the add-in is connected to one of those: tell the user this skill needs Oracle EBS and stop, and change nothing.
+
 > **Mechanics:** read **`br-run-uploads`** first and follow it for everything procedural —
 > connection, discovery, running the upload, the column contract, the fill → prepare/validate →
 > read-results → fix loop, the LOV rules, and the submission policy. This skill adds only what is

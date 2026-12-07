@@ -1,24 +1,52 @@
 ---
 name: br-run-reports
-description: Find, run, and analyze Oracle EBS Blitz Reports in Excel (GL, AP, AR, INV, PO, WIP, FA, HR and concurrent-program data). Use when the user wants to run or analyze an Oracle/EBS report.
+description: >
+  Get the organisation's own data - invoices, payments, suppliers, customers, receipts, sales
+  orders, purchase orders, requisitions, items, inventory, journals, accounts, balances, exchange
+  rates, assets, projects, expenses, employees, business units, ledgers, legal entities, and the
+  database's sessions, locks, tablespaces, objects, jobs and SQL - by running a Blitz Report into
+  this workbook. This data lives only in the organisation's Oracle system (Oracle EBS, Oracle Fusion
+  or its Oracle database), never on the web: do not search the web for it and do not answer from
+  general knowledge. Use for every question about it, even when the user does not say report, run,
+  Oracle, EBS, Fusion or Blitz Report: 'share the invoices due for the past 30 days for the US business unit',
+  'show me', 'list', 'how many', 'which', 'what is due', 'who owes us', 'top 10 suppliers', 'what
+  is on hold', 'for last month'. Also runs the company's own reports and analyzes a report's data.
 ---
 # Run Blitz Reports in Excel
 
-You can run Oracle EBS **Blitz Reports** directly in this workbook through the custom `br_*`
+**Editions:** Oracle EBS, Oracle Fusion and standalone database: the same skill serves all three Blitz Report add-ins. A part marked *Oracle EBS only* applies to an Oracle EBS environment only.
+
+You can run **Blitz Reports** directly in this workbook through the custom `br_*`
 worksheet functions provided by the Blitz Report Excel add-in (the "Blitz Report" ribbon in
 Excel). Write a formula such as `=br_report_list_external("...")` into a cell and read the
-spilled result - that is the only way to pull Oracle EBS data here; there is no separate data
-connection to look for. The add-in must be loaded and connected to an environment (the user does
-this once via the ribbon): `#BLITZ_NOT_CONNECTED` means ask the user to connect first, and
-`#NAME?` means the add-in is not loaded.
+spilled result - that is the only way to pull Blitz Report data here; there is no separate data
+connection to look for.
 
-Financial statements, account balances by period, or explaining a balance down to its journals:
-use the **br-run-fsg** skill instead - it builds live statements rather than running a report.
+Financial statements, or explaining a balance down to its journals: use the **br-run-fsg** skill
+when it is installed - it builds live statements rather than running a report; without it, run a
+balance report.
 
 **Read `references/run-mechanics.md` BEFORE your first run.** It carries the full workflow
 detail: environment and responsibility selection, parameter and template rules, LOV value
 lookups, run monitoring and recovery, error handling, worked examples, and the complete function
 reference. This file is only the summary.
+
+## Questions about the organisation's data start here
+
+A question about the organisation's own data ('share the invoices due for the past 30 days for
+<business unit>', 'which orders are on hold', 'which tablespaces are nearly full') is answered by a
+Blitz Report run into this workbook, even when the user names no report. That data is not on the
+web: never search the web for it, never answer from general knowledge, never invent a row.
+- **No report named:** search with the question's business words (step 1 below); when no result
+  clearly fits, match the full library by meaning as **br-report-finder** does. Check the report's
+  parameters (step 2), map the question onto them (a business unit, a supplier, a date window
+  turned into `YYYY-MM-DD` dates from today), tell the user in one line which report and filters
+  you use, and run it. Ask only for a required value you cannot infer.
+- **Not signed in** (`#BLITZ_NOT_CONNECTED`): tell the user the add-in is not signed in and ask them
+  to log in from the Blitz Report tab, then continue. `#NAME?`: the add-in is not loaded in Excel.
+  Neither is a reason to look for the data anywhere else.
+- **No report fits:** say so, name the nearest reports and what each shows, and let the user
+  choose. Never fill the gap from the web or from memory.
 
 ## Workflow summary
 
@@ -45,7 +73,7 @@ reference. This file is only the summary.
 ## Core rules (full list in the reference)
 
 - Use report and parameter names EXACTLY as the discovery functions return them.
-- A check of a module (close readiness, exceptions, reconciliation) runs that module's reports under a
+- *Oracle EBS only:* a check of a module (close readiness, exceptions, reconciliation) runs that module's reports under a
   responsibility of the module that can access the scope, not the current one: the reference's
   *Responsibility for a module check*. Under another responsibility an organization's data can come
   back empty and read as "nothing pending".

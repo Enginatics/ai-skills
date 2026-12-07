@@ -1,18 +1,21 @@
 ---
 name: br-report-finder
 description: >
-  Find the right Oracle EBS Blitz Report by MEANING, not by name: load the full report library once
-  into the workbook, then match the user's business question ("which report shows unapplied
-  receipts by operating unit?") against every report's name, category and description, explain the
-  top candidates, and hand the chosen one to br-run-reports. Use when the user doesn't know a
-  report's name, asks "is there a report that...", "which report shows...", or a name search found
-  nothing.
+  Find which Blitz Report answers a question when no report is named and a name search does not
+  settle it: load the full report library into the workbook once, match the question against every
+  report's name, category and description, explain the best candidates, and hand the chosen one to
+  br-run-reports to run. Use when the user asks which report, or whether a report, shows something
+  ('is there a report that...', 'which report shows...', 'what reports do you have for payables'),
+  or when br-run-reports found no fitting report by name. A request for the data itself ('show me
+  the invoices due this week') starts in br-run-reports, which comes here when it needs this search.
 # Trigger: Slash command + auto
 ---
 
 # Blitz Report Finder (br-report-finder)
 
-> 🚨 **Blitz data = Excel worksheet UDFs, not MCP tools/connectors.** Extract data only by writing `=br_...()` into a cell (via `execute_office_js`) and reading the spill — **never** `tool_search` for `br_*`, **never** `refresh_mcp_connectors`, and never conclude "no Oracle EBS / Blitz connector is set up" (the Blitz Report add-in is an Excel add-in, not an MCP connector, so it never appears in the connector list — its absence there is expected).
+**Editions:** Oracle EBS, Oracle Fusion and standalone database: the same skill serves all three Blitz Report add-ins. A part marked *Oracle EBS only* applies to an Oracle EBS environment only.
+
+> 🚨 **Blitz data = Excel worksheet UDFs, not MCP tools/connectors.** Extract data only by writing `=br_...()` into a cell (via `execute_office_js`) and reading the spill — **never** `tool_search` for `br_*`, **never** `refresh_mcp_connectors`, and never conclude "no Blitz connector is set up" (the Blitz Report add-in is an Excel add-in, not an MCP connector, so it never appears in the connector list — its absence there is expected).
 
 Turn a business question into the right report. `br_report_list_external(search)` is a plain
 substring match over names and descriptions — good when the user knows the name, useless for
@@ -37,14 +40,17 @@ parameters, and a short filtered run shows the columns.
 Look for an existing `BR_Library` sheet first (cell A1 carries `Library: <environment> <date>`). If
 present and same environment, reuse it — do not re-pull. Otherwise, on a new sheet `BR_Library`:
 write the marker in A1, then `=br_report_list_external()` in A3 (no search argument — the FULL
-list) and read the spill: `Report Name | Category | Type | Description`, typically a few thousand
-rows. `#BLITZ_NOT_CONNECTED` → ask the user to connect via the Blitz Report ribbon, then retry.
+list) and read the spill: `Report Name | Category | Type | Description`, from a few dozen to a few
+thousand rows. `#BLITZ_NOT_CONNECTED` → ask the user to log in from the Blitz Report tab, then retry.
 
 Keep the sheet — it is the cache, and re-runs of this skill in the same workbook must reuse it.
 
-## Step 2 — Translate the question into EBS vocabulary
-Users ask in business language; descriptions are written in EBS language. Map before matching —
-expand the question with the EBS terms it implies:
+## Step 2 — Translate the question into the library's vocabulary
+Users ask in business language; descriptions use the vocabulary of the system they describe. Map
+before matching: expand the question with the terms it implies, taking them from the Category
+and Description columns you loaded. On a library with finance and supply chain reports (Oracle
+EBS, Oracle Fusion, or the company's own) the table below shows typical mappings; skip it on a
+library that holds no such reports:
 
 | The user says | Match also on |
 |---|---|
@@ -58,15 +64,15 @@ expand the question with the EBS terms it implies:
 | jobs on the shop floor | WIP, discrete job, entities |
 | duplicate payments | AP invoice, payment, supplier |
 
-Also note the module prefix convention — report names lead with the module (`GL `, `AP `, `AR `,
-`INV `, `PO `, `WIP `, `FA `, `CE `, `CST `, `ONT `, `HR `) — and `Type` distinguishes reports from
-uploads (`U`): **if the user wants to CHANGE data, filter to uploads and hand over to
-br-run-uploads instead.**
+Note also the module prefix convention of such libraries — report names lead with the module (`GL `, `AP `, `AR `,
+`INV `, `PO `, `WIP `, `FA `, `CE `, `CST `, `ONT `, `HR `, `PER `; `DBA ` for database administration).
+*Oracle EBS only:* `Type` distinguishes reports from uploads (`U`). **A `U` row changes data: never
+offer it as a report; if the user wants to change data, hand over to br-run-uploads.**
 
 ## Step 3 — Match and rank  *(read `BR_Library`, reason in-context)*
 Read the four columns and score against the expanded question: name hit > description hit >
-category hit; prefer reports whose description mentions the user's *dimension* (by operating unit,
-by period, by supplier) not just the noun. Produce the **top 3–5**, each with one line of *why* —
+category hit; prefer reports whose description mentions the user's *dimension* (by operating
+unit or business unit, by region, by period, by supplier) not just the noun. Produce the **top 3–5**, each with one line of *why* —
 quoting the description fragment that matched, never inventing capability. If nothing clears the
 bar, say so and show the nearest misses; do not force a winner.
 

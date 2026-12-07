@@ -1,9 +1,11 @@
 ---
 name: br-rfm-analysis
-description: Score customers (or vendors) on Recency, Frequency, and Monetary value from a transactional Blitz Report and map them to named segments like Champions, Loyal, At Risk, and Hibernating. Use this whenever the user wants RFM analysis, customer-value segmentation, to find their best / lapsing / at-risk customers, prioritise accounts, or target win-back and retention from an Oracle EBS / Blitz Report of invoices, orders, or sales. Trigger for "who are our best customers", "which customers are slipping away", "segment customers by value", or any RFM request.
+description: Score customers (or vendors) on Recency, Frequency, and Monetary value from a transactional Blitz Report and map them to named segments like Champions, Loyal, At Risk, and Hibernating. Use this whenever the user wants RFM analysis, customer-value segmentation, to find their best / lapsing / at-risk customers, prioritise accounts, or target win-back and retention from a Blitz Report of invoices, orders, or sales. Trigger for "who are our best customers", "which customers are slipping away", "segment customers by value", or any RFM request. Works on data a Blitz Report has already brought into the workbook; when it is not there yet, br-run-reports runs the report first.
 ---
 
 # br-rfm-analysis — score and name customers by behaviour
+
+**Editions:** Oracle EBS, Oracle Fusion and standalone database: the same skill serves all three Blitz Report add-ins.
 
 > **Performance:** Read `br-analytics-standards` at the start of every run
 > (`read_skill("br-analytics-standards")`). All pipeline steps must follow those rules.
@@ -21,7 +23,7 @@ stays transparent and refreshable. No ML black box: every score is explainable.
   a per-entity transaction history (no dates/amounts to score).
 
 ## Shared conventions (the br_ analytics house style)
-1. **Source** = an existing Blitz Report sheet; row 1 is headers. **Never modify source columns.**
+1. **Source** = an existing Blitz Report sheet; the header row is row 2 on a sheet the add-in wrote (row 1 holds the title banner). **Never modify source columns.**
 2. **Scratch work** on `br_calc_` (make it visible if an earlier run left it hidden); clear and hide
    it when done, never delete a sheet.
 3. **Outputs (all four):** a results sheet `br_rfm_results` (`Customer | Recency | Frequency |

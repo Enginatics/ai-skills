@@ -1,7 +1,7 @@
 ---
 name: br-ap-intelligence
 description: >
-  Build a live AP intelligence dashboard in Excel from Oracle EBS: run the "AP Cash Requirement" Blitz
+  Build a live AP intelligence dashboard in Excel from Oracle EBS or Oracle Fusion: run the "AP Cash Requirement" Blitz
   Report and lay out the five payables KPIs (invoices on hold, total AP outstanding, overdue 30+ days,
   approved due within 7 days, unapproved due within 15 days), a ranked AI action summary, an AI
   commentary per KPI, drill-down lists, due-bucket and supplier tables, and answer follow-up questions
@@ -12,6 +12,8 @@ description: >
 ---
 
 # AP Intelligence Dashboard (br-ap-intelligence)
+
+**Editions:** Oracle EBS and Oracle Fusion. Not a standalone database, which has none of its reports: when its first report is not found, tell the user this skill needs Oracle EBS or Oracle Fusion and stop. Where Oracle Fusion runs other reports, parameters or columns, the section *On Oracle Fusion* says so; a part marked *Oracle EBS only* applies to Oracle EBS only.
 
 > 🚨 **Blitz data comes from `br_*` WORKSHEET FUNCTIONS of the Blitz Report Excel add-in** — write
 > `=br_...()` into a cell and read the result. They are not a connector, plugin, agent action or MCP
@@ -26,7 +28,7 @@ values yourself and never write computed arrays. The only text you author is the
 ## Budget — 6 workbook operations, then one reply
 | # | Operation |
 |---|---|
-| 1 | create helper sheet `blitz_`, write the run formula, read the cell back |
+| 1 | create helper sheet `blitz_`, read the report's parameter list, write the run formula, read the cell back |
 | 2 | replace that cell with plain text, read the status |
 | 3 | status poll — repeat only while it still says `RUNNING` |
 | 4 | rename to `AP_Raw`, add 3 formula columns, autofilter |
@@ -39,13 +41,24 @@ formulas are the verification); no sheets beyond the three named; no deep dives 
 scoring, cash projection) unless asked afterwards — then route per **Actions and follow-ups**.
 
 ## Inputs
-**Operating Unit** (required — ask only if not given; several allowed as `A,B`). Nothing else:
+**Operating Unit** (on Oracle Fusion **Business Unit**; required — ask only if not given; several allowed as `A,B`). Nothing else:
 leave `Include Unvalidated Invoices` and `Include Unapproved Invoices` **blank** (blank = include them;
 ANY value, Yes or No, applies the exclusion), no `Pay Through Date`, no `Template`, so the run returns
 every unpaid invoice.
 
+## On Oracle Fusion
+Op 1 tells the edition from the report's parameter list: a `Business Unit` parameter means Oracle
+Fusion. The same report runs there with the same columns and the same meaning; only this differs:
+- The scope is `Business Unit=<BU>` in place of `Operating Unit=<OU>`, in the run and in a refresh.
+- `A2` says `Live from Oracle Fusion` in place of `Live from Oracle EBS`.
+- The offers and actions marked *Oracle EBS only* are left out: a hold is released and a payment run
+  is made in Oracle Fusion Payables itself, outside this workbook.
+
 ## Op 1–3 — Extract
 1. Get-or-create `blitz_` (never activate it; make it visible if an earlier run left it hidden). In
+   `blitz_!A5` write `=br_report_params_external("AP Cash Requirement")` and read its first column: a
+   `Business Unit` row means Oracle Fusion (pass `Business Unit=<BU>` below), otherwise Oracle EBS;
+   `#BLITZ_REPORT_NOT_FOUND` with no search hit means neither, so stop as the Editions line says. In
    `blitz_!A1` write
    `=br_run_report_external("AP Cash Requirement","Operating Unit=<OU>")` and read it back — expect
    `BLITZ_RUNNING: ...`. Only on `#BLITZ_REPORT_NOT_FOUND` search with
@@ -114,7 +127,8 @@ Fixed layout so the commentary and the reply can reference the cells. `fmt(x)` b
 `IF(ABS(x)>=1000000,TEXT(x/1000000,"#,##0.0")&"M",IF(ABS(x)>=1000,TEXT(x/1000,"#,##0.0")&"K",TEXT(x,"#,##0")))&" "&$H$1`
 — expand it inline wherever it appears.
 - `A1` `AP Intelligence - <OU>` (bold, large); `H1` `=AP_Raw!{fc}3` (ledger currency, feeds `fmt`);
-  `A2` `="Live from Oracle EBS via the AP Cash Requirement report | unpaid, uncancelled invoices | amounts in "&$H$1`.
+  `A2` `="Live from Oracle EBS via the AP Cash Requirement report | unpaid, uncancelled invoices | amounts in "&$H$1`
+  (on Oracle Fusion `Live from Oracle Fusion`).
 - **KPI table** — `A10:E10` `KPI | Amount | Invoices | Definition | AI commentary`, then rows 11–15
   (A = label, B = amount, C = count, D = definition, E left empty for Op 6):
 
@@ -159,10 +173,10 @@ amounts as they appear (already in the ledger currency); never invent a number y
 Four to six lines in the user's language — report and sheet names are fine, function names, `blitz_`
 and status names are never mentioned: the three ranked actions with their amounts, the total
 outstanding, the no-rate note if not empty, then the offers, chosen by what is non-zero:
-- `C11 > 0`: "Want me to prepare the release of the invoice holds for your review? I'll pre-fill the
+- *Oracle EBS only:* `C11 > 0`: "Want me to prepare the release of the invoice holds for your review? I'll pre-fill the
   release upload — nothing goes to Oracle without your confirmation." (→ **br-ap-hold-release**), and
   "or first a hold-by-hold view with reasons, aging and anomalies" (→ **br-ap-holds-analysis**).
-- `C14 > 0` or `C13 > 0`: "I can plan the payment run for the approved invoices" (→ **br-ap-payment-optimizer**).
+- *Oracle EBS only:* `C14 > 0` or `C13 > 0`: "I can plan the payment run for the approved invoices" (→ **br-ap-payment-optimizer**).
 - Always: "Ask me any payables question and I'll add it as a KPI card on the dashboard."
 On yes, continue with that skill (Claude: `read_skill("<name>")`; Copilot routes to it); each reuses the
 workbook and re-extracts only what it needs.
@@ -179,13 +193,13 @@ shape. Available criteria columns: `Days To Due` / `Due Date` (timing), `Approve
 - "how much do we owe <supplier>" → `sp,"<supplier>"` (use the exact `Trading Partner` text from `AP_Raw`).
 
 A question the data cannot answer is routed, never guessed: hold names, reasons and who placed them
-→ **br-ap-holds-analysis**; the PO and receipt matched to an invoice → **br-run-reports** with
+→ **br-ap-holds-analysis** (on Oracle Fusion **br-run-reports** with `AP Invoice on Hold`); the PO and receipt matched to an invoice → **br-run-reports** with
 `AP Invoices and Lines` and `Invoice Number=<n>; Display Level=Lines and Distributions` (columns
 `Po Number`, `Receipt Number`); payments already made → `AP Invoice Payments` with `Invoice Number=<n>`;
 supplier master data → `AP Suppliers`. Say which report you are running and why.
 
 ## Actions and follow-ups
-- **Release a hold** → br-ap-hold-release. Its download lists only user-releasable holds: a system
+- *Oracle EBS only:* **Release a hold** → br-ap-hold-release. Its download lists only user-releasable holds: a system
   variance hold (`Line Variance`, `Dist Variance`) never appears, because Oracle re-applies it on the next
   validation until the invoice is corrected. If the user asks to release one, say so and point to the
   fix — correct the lines or distributions in the Invoice Workbench and revalidate — instead of
@@ -193,7 +207,7 @@ supplier master data → `AP Suppliers`. Say which report you are running and wh
 - **Refresh / update the numbers** → read `A16:E20` (the follow-up cards) first, rename `AP_Raw`,
   `AP_Detail` and `AP_Intelligence` with the suffix `_old` (plus a number when that name is taken) and
   hide them, run Ops 1–6 again and re-create the follow-up cards from the questions you read.
-- **A different Operating Unit** → the same, with the new value; never merge two runs into one sheet.
+- **A different Operating Unit** (Business Unit) → the same, with the new value; never merge two runs into one sheet.
 
 ## Rules
 - Formulas only; never type computed numbers or bucket labels into cells; the bucket list is a formula

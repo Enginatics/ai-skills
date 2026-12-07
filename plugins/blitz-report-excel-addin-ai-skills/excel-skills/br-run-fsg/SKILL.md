@@ -5,6 +5,8 @@ description: Build, refresh, read and drill Oracle EBS financial statements in E
 
 # Financial statements in Excel (br-run-fsg)
 
+**Editions:** Oracle EBS and Oracle Fusion. Not a standalone database, which has no general ledger: there, say so and stop. Responsibilities exist on Oracle EBS only; on Oracle Fusion pass none.
+
 A Blitz FSG statement is an ordinary worksheet whose cells hold balance formulas the Blitz
 Report add-in calculates from Oracle General Ledger. You write the statement (labels, account
 rows, balance formulas, totals); the add-in's `br_fsg_*` worksheet functions give you the ledger's

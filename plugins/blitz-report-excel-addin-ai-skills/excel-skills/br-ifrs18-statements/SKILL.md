@@ -5,6 +5,8 @@ description: Build an IFRS 18 statement of profit or loss from Oracle EBS Genera
 
 # IFRS 18 statement of profit or loss (br-ifrs18-statements)
 
+**Editions:** Oracle EBS and Oracle Fusion. Not a standalone database, which has no general ledger: there, say so and stop. Responsibilities exist on Oracle EBS only; on Oracle Fusion pass none.
+
 Every balance, refresh and drill runs through the **br-run-fsg** skill: read its
 `references/fsg-mechanics.md` before writing any balance formula. The IFRS 18 rules behind each
 proposal: `references/ifrs18-rules.md`. Sheets, formulas and checks: `references/workbook-layout.md`.

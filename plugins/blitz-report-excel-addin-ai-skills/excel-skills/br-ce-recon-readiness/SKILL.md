@@ -1,7 +1,7 @@
 ---
 name: br-ce-recon-readiness
 description: >
-  Assess Oracle EBS Cash Management bank reconciliation / period-close readiness in Excel: have
+  Assess Oracle EBS or Oracle Fusion Cash Management bank reconciliation / period-close readiness in Excel: have
   the br-run-reports skill extract unreconciled bank statement lines and the GL cash
   reconciliation, then give a red/amber/green verdict with remediation and build a CE
   reconciliation-readiness scorecard. Use when the user asks about bank reconciliation status,
@@ -10,6 +10,8 @@ description: >
 ---
 
 # Cash Management Reconciliation Readiness (br-ce-recon-readiness)
+
+**Editions:** Oracle EBS and Oracle Fusion. Not a standalone database, which has none of its reports: when its first report is not found, tell the user this skill needs Oracle EBS or Oracle Fusion and stop. Where Oracle Fusion runs other reports, parameters or columns, the section *On Oracle Fusion* says so; a part marked *Oracle EBS only* applies to Oracle EBS only.
 
 > 🚨 **Blitz data = Excel worksheet UDFs, not MCP tools/connectors.** Extract data only by writing `=br_...()` into a cell (via `execute_office_js`) and reading the spill — **never** `tool_search` for `br_*`, **never** `refresh_mcp_connectors`, and never conclude "no Oracle EBS / Blitz connector is set up" (the Blitz Report add-in is an Excel add-in, not an MCP connector, so it never appears in the connector list — its absence there is expected). Load the extraction mechanism first: `read_skill("br-run-reports")`.
 
@@ -36,7 +38,7 @@ management period close.
 
 ## Inputs
 - **Bank Account** (one or several) — required; **Period** / statement date range.
-- **Responsibility** — a `Cash Management` responsibility that can access every bank account (scope
+- *Oracle EBS only:* **Responsibility** — a `Cash Management` responsibility that can access every bank account (scope
   check `CE Transactions Available for Reconciliation` → `Bank Account Name`), chosen as br-run-reports'
   reference *Responsibility for a module check* describes. Pass it to every run.
 
@@ -52,13 +54,30 @@ parameters only if you need an exact LOV spelling. **Fallback:** only if a run r
 | `CE General Ledger Reconciliation` | Bank Account + Period | GL cash account variance |
 | `CE Bank Statement and Reconciliation` *(optional)* | Bank Account + Period | Statement import / missing-statement check (Review) |
 
+## On Oracle Fusion
+Before the first run have br-run-reports read the parameter list of `CE Transactions Available for
+Reconciliation` once: an `As of Date` parameter means Oracle Fusion. The three reports keep their
+names there; they run with these parameters and the checks read these columns:
+
+| Report | Run with | Read |
+|---|---|---|
+| `CE Transactions Available for Reconciliation` | `Bank Account`; `As of Date` = the period's last day | One row per payment, receipt, payroll payment, external transaction, transfer or journal line not reconciled by that date: count the rows, sum `Amount` (payments negative), age by `Days Outstanding` |
+| `CE General Ledger Reconciliation` | `Bank Account`, `Period`; `Level` stays `Bank Account` | `Difference` is the bank-to-GL variance, beside `Gl Cash Balance`, `Adjusted Bank Balance`, `Unreconciled Statement Lines` and `Unreconciled Statement Amount` |
+| `CE Bank Statement and Reconciliation` | `Bank Account`; `Statement Date From` and `Statement Date To` = the period's first and last day; `Reconciliation Status` = the unreconciled value of its list (`Unreconciled` in English), passed, never left to its default | `Statement Import Warnings`, `Balance Difference`, `Reconciliation Exception`; a missing statement shows only as a gap between the `Statement Date` values |
+
+- Amounts are in the bank account's currency (`Bank Account Currency`): name the currency, never `$`.
+- The first report's rows are unreconciled cash transactions; the unreconciled statement lines are
+  the count in `CE General Ledger Reconciliation`. Name each as such on the scorecard.
+- No responsibility is passed: Oracle Fusion has none, and the user's roles decide the bank
+  accounts the reports read.
+
 ## CONFIG
 ### Checks → class + remediation
 | Check (source report) | Class | Remediation |
 |---|---|---|
 | Unreconciled statement lines (`CE Transactions Available for Reconciliation`) | **Blocker** | Reconcile or clear the open lines |
 | GL cash account variance (`CE General Ledger Reconciliation`) | **Blocker** | Investigate the bank↔GL difference |
-| Statement import errors / missing statements (`CE Bank Statement and Reconciliation`) | **Review** | Import / correct the statement (closed-loop: bank statement import upload) |
+| Statement import errors / missing statements (`CE Bank Statement and Reconciliation`) | **Review** | Import / correct the statement (*Oracle EBS only:* closed-loop: bank statement import upload) |
 
 ### Readiness (RAG)
 - **Red** — unreconciled lines or a bank↔GL variance over materiality.
@@ -81,4 +100,4 @@ parameters only if you need an exact LOV spelling. **Fallback:** only if a run r
 Scorecard ties to raw sheets; Red only if a Blocker exists.
 
 ## Closed-loop (roadmap, not executed here)
-Bank statement import is deliverable via a Blitz Upload. This skill recommends; a human runs it.
+*Oracle EBS only:* bank statement import is deliverable via a Blitz Upload. This skill recommends; a human runs it.

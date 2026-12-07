@@ -13,6 +13,8 @@ description: >
 
 # Finish a Spreadsheet Server / GL Wand / GL Connect conversion (br-fsg-conversion-review)
 
+**Editions:** Oracle EBS and Oracle Fusion. Not a standalone database, which has no general ledger: there, say so and stop. Responsibilities exist on Oracle EBS only; on Oracle Fusion pass none.
+
 The Blitz Report add-in has already converted this workbook: every balance, period and segment
 description formula now uses the add-in's own functions, and what the converter could not finish is
 listed on the **`Conversion Log`** sheet (row 1 headers `Level | Cell | Message`, one line per issue,

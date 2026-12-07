@@ -1,9 +1,11 @@
 ---
 name: br-clustering
-description: Segment a Blitz Report dataset into natural groups using K-Means or DBSCAN, then profile and name each segment in plain business language. Use this whenever the user wants to cluster, segment, or group rows of an Oracle EBS / Blitz Report sheet — e.g. "segment our customers", "group these vendors by spend behaviour", "find natural clusters in this data", "which items behave alike", or any request to discover groupings the data isn't already labelled with. Trigger it even when the user says "segment" or "group" without naming an algorithm.
+description: Segment a Blitz Report dataset into natural groups using K-Means or DBSCAN, then profile and name each segment in plain business language. Use this whenever the user wants to cluster, segment, or group rows of a Blitz Report sheet — e.g. "segment our customers", "group these vendors by spend behaviour", "find natural clusters in this data", "which items behave alike", or any request to discover groupings the data isn't already labelled with. Trigger it even when the user says "segment" or "group" without naming an algorithm. Works on data a Blitz Report has already brought into the workbook; when it is not there yet, br-run-reports runs the report first.
 ---
 
 # br_clustering — segment a Blitz Report dataset
+
+**Editions:** Oracle EBS, Oracle Fusion and standalone database: the same skill serves all three Blitz Report add-ins.
 
 > **Performance:** Read `br-analytics-standards` at the start of every run
 > (`read_skill("br-analytics-standards")`). All pipeline steps must follow those rules.
@@ -18,12 +20,12 @@ the Office.js script handles the maths inside the workbook so no data leaves the
 - **Use** for: "segment", "cluster", "group", "find natural groupings", "which of these behave
   alike", customer/vendor/item/account segmentation, persona discovery.
 - **Don't use** for: a simple pivot/group-by the user already knows the categories for (that's a
-  pivot, not clustering), single-column ranking (use `br_abc_pareto`), or labelled prediction
+  pivot, not clustering), single-column ranking, or labelled prediction
   (that's classification, not clustering).
 
 ## Shared conventions (the br_ analytics house style)
 These apply to every `br_` analytics skill:
-1. **Source** = an existing Blitz Report data sheet. Row 1 is headers. **Never add, rename, or
+1. **Source** = an existing Blitz Report data sheet. The header row is row 2 on a sheet the add-in wrote (row 1 holds the title banner). **Never add, rename, or
    delete the source columns** — read only.
 2. **Scratch work** goes on a helper sheet named `br_calc_` (make it visible if an earlier run left
    it hidden); clear it and hide it when finished so the workbook stays clean. Never delete a sheet:

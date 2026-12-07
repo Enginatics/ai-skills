@@ -1,7 +1,7 @@
 ---
 name: br-ar-collections-worklist
 description: >
-  Build a prioritized Oracle EBS Accounts Receivable collections worklist in Excel: have the
+  Build a prioritized Oracle EBS or Oracle Fusion Accounts Receivable collections worklist in Excel: have the
   br-run-reports skill extract open AR aging, past-due detail and disputes, score each customer by
   collectible-$-at-risk (aging severity), exclude disputed balances, assign a dunning tier, draft the
   reminder text per tier, and build a collections dashboard. Payment-behaviour (receipt-history RFM)
@@ -12,6 +12,8 @@ description: >
 ---
 
 # AR Collections Worklist (br-ar-collections-worklist)
+
+**Editions:** Oracle EBS and Oracle Fusion. Not a standalone database, which has none of its reports: when its first report is not found, tell the user this skill needs Oracle EBS or Oracle Fusion and stop. Where Oracle Fusion runs other reports, parameters or columns, the section *On Oracle Fusion* says so; a part marked *Oracle EBS only* applies to Oracle EBS only.
 
 > 🚨 **Blitz data = Excel worksheet UDFs, not MCP tools/connectors.** Extract data only by writing `=br_...()` into a cell (via `execute_office_js`) and reading the spill — **never** `tool_search` for `br_*`, **never** `refresh_mcp_connectors`, and never conclude "no Oracle EBS / Blitz connector is set up" (the Blitz Report add-in is an Excel add-in, not an MCP connector, so it never appears in the connector list — its absence there is expected). Load the extraction mechanism first: `read_skill("br-run-reports")`.
 
@@ -56,7 +58,7 @@ account; contacting the customer and any system change are separate, human-appro
 accounts". For a plain aging report with no scoring, use br-run-reports directly.
 
 ## Inputs (collect up front)
-- **Operating Unit** (required) — AR Aging takes **Reporting Level + Reporting Context**. Reporting
+- **Operating Unit** (on Oracle Fusion **Business Unit**; required) — on Oracle EBS AR Aging takes **Reporting Level + Reporting Context**. Reporting
   Level **defaults to Ledger**, so for an OU-scoped run set Reporting Level = `Operating Unit` and
   Reporting Context = `<OU>` (the same MOAC pattern as the other AR skills); ask if not supplied.
 - **As-of Date** (default: today) — the aging snapshot date.
@@ -84,6 +86,32 @@ br-run-reports inspect params (`br_report_params_external`) and adapt, then retr
 > aging-bucket columns (named per the selected bucket set, e.g. `Current`, `Week 5`, `Week 6` …).
 > **Use `PAST_DUE_AMOUNT` directly** for the past-due figure and **`Days Past Due Date`** for severity —
 > do NOT key on the bucket-column names (they change with the bucket set).
+
+## On Oracle Fusion
+Before Step 1 have br-run-reports read the parameter list of `AR Aging` once: a `Business Unit`
+parameter means Oracle Fusion. Every step then reads the Fusion names below in place of the EBS
+ones; the CONFIG, the scoring and the tiers stay as they are.
+
+| Report | Run with on Oracle Fusion |
+|---|---|
+| `AR Aging` | `Business Unit=<BU>`, `As of Date`, `Level=Detail` (one row per open item) and `Include Receipts=Yes` (unapplied, on-account and unidentified receipts as negative rows, netted as the exclusions say). Pass both values, never leave them to their defaults |
+| `AR Disputed Invoice` | Not run: `AR Aging` carries the disputed amount of each item itself |
+| `AR Applied Receipts` *(add-on)* | `Business Unit=<BU>`, `Application GL Date From` / `Application GL Date To` for the 12 months |
+| `AR Customer Credit Snapshot` | Not run: `AR Aging` carries `Credit Limit` |
+
+| EBS column | Oracle Fusion column |
+|---|---|
+| `CUSTOMER`, `CUSTOMER_NUMBER`, `COLLECTOR` | `Customer`, `Account Number`, `Collector` |
+| `Billing/Invoice Number`, `Invoice Date`, `Due Date` | `Transaction Number`, `Transaction Date`, `Due Date` |
+| `Days Past Due Date` | `Days Past Due` |
+| `OUTSTANDING_AMOUNT`, `AMOUNTS_CURRENCY` | `Open Amount Ledger`, in `Ledger Currency` (`Open Amount` and `Currency` are the item's own currency) |
+| `PAST_DUE_AMOUNT` | None: an item's past-due amount is its `Open Amount Ledger` when `Days Past Due` is above 0, else 0. Write it as a formula column `Past Due Amount` on `AR_Aging` and use it wherever the steps name `PAST_DUE_AMOUNT` |
+| `CREDIT_LIMITS` | `Credit Limit`: the limit in the item's currency, so compare it with `past_due_$` only for a customer whose items are all in the ledger currency |
+| Bucket columns | `Current Due`, `Days 1 30`, `Days 31 60`, `Days 61 90`, `Days 91 180`, `Days 181 365`, `Over 365 Days` (still weight by `Days Past Due`) |
+| `AR Disputed Invoice` rows | `Amount In Dispute` on the item (its own currency): an item with an amount in dispute is flagged and not dunned, and its share `Amount In Dispute` / `Open Amount` of the past-due amount leaves `past_due_$` |
+| Receipts: `CUSTOMER_NUMBER`, `RECEIPT_DATE`, `RECEIPT_AMOUNT` / `AMOUNT_APPLIED_TO_TRX` | `Account Number`, `Receipt Date`, `Amount Applied Ledger`. One row per application: count receipts as distinct `Receipt Number`, and leave out rows whose `Reversed` says Yes |
+
+Amounts are in the ledger currency: the drafted messages say that currency, never `$`.
 
 ## CONFIG  — edit to match the customer; logic below reads from here
 
@@ -287,6 +315,6 @@ Two different requests — do not confuse them, and never re-extract when you do
   add-on).
 
 ## Closed-loop (roadmap, not executed here)
-Applying an unidentified/unapplied receipt is deliverable via a Blitz Upload; setting a customer
-credit hold is a customer-profile update (upload); sending the dunning message is an external step.
+*Oracle EBS only:* applying an unidentified/unapplied receipt is deliverable via a Blitz Upload; setting a customer
+credit hold is a customer-profile update (upload). Sending the dunning message is an external step.
 This skill prioritizes and drafts; a human acts.

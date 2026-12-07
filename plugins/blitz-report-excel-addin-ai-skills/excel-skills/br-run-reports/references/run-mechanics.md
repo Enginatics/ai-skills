@@ -4,17 +4,17 @@
 
 ## 🚨 Blitz data comes from WORKSHEET UDFs — never from tools or connectors (read this first)
 
-The `br_*` functions are **Excel worksheet functions (UDFs)** provided by the Blitz Report **Excel add-in** (the "Blitz Report" ribbon in Excel). Use them by **writing `=br_...()` into a cell** (via `execute_office_js` / `set_cell_range`) and reading the spilled result. They are the **only** way to pull Oracle EBS data here.
+The `br_*` functions are **Excel worksheet functions (UDFs)** provided by the Blitz Report **Excel add-in** (the "Blitz Report" ribbon in Excel). Use them by **writing `=br_...()` into a cell** (via `execute_office_js` / `set_cell_range`) and reading the spilled result. They are the **only** way to pull Blitz Report data here.
 
 They are **NOT** MCP tools and **NOT** an MCP connector. So whenever you need Blitz data you must **never**:
 - `tool_search` / look in the tool list for `br_*` — they are worksheet functions and will never appear as tools;
-- call `refresh_mcp_connectors`, or look for / ask the user to add an "Oracle EBS" or "Blitz" connector — the add-in is an Excel add-in, not a connector, so it will **never** appear in the connector list, and its absence there is **expected**;
+- call `refresh_mcp_connectors`, or look for / ask the user to add a "Blitz" connector — the add-in is an Excel add-in, not a connector, so it will **never** appear in the connector list, and its absence there is **expected**;
 - conclude "the data source isn't connected" or "no connector is set up".
 
 **Your first extraction action is always to write a `br_` UDF into a cell** (e.g. `=br_report_list_external("...")`, `=br_run_report_external(...)`). The only genuine "unavailable" signals are a `br_` UDF **returning** `#BLITZ_NOT_CONNECTED` (add-in loaded — the user picks an environment on the Blitz Report ribbon) or `#NAME?` (add-in not installed). A missing MCP connector is **never** a blocker.
 
 
-You can run Oracle EBS **Blitz Reports** directly in this workbook through the custom add-in
+You can run **Blitz Reports** directly in this workbook through the custom add-in
 functions below. You handle the language, discovery, and analysis; the Blitz Report add-in handles
 authentication, execution, and deterministic full-fidelity cell population.
 
@@ -22,12 +22,15 @@ The Blitz Report add-in must be loaded and **connected to an environment** (the 
 via the Blitz Report ribbon). If a function returns `#BLITZ_NOT_CONNECTED`, ask the user to open the
 Blitz Report ribbon and connect first.
 
-## Choosing the environment and responsibility (optional)
-The add-in can be connected to **several environments**, each with **several responsibilities**.
+## Choosing the environment (and, on Oracle EBS, the responsibility) (optional)
+The add-in can be connected to **several environments**. Responsibilities exist on Oracle EBS
+environments only: on a standalone database or Fusion environment there are none, so **never pass
+a responsibility argument there** (it answers `#BLITZ_RESP_NOT_FOUND`).
 Every discovery/run function below takes an optional trailing **`environment`** and
 **`responsibility`** argument; omit them to use whatever the add-in is currently on.
 - See what's available: `=br_environments_external()` → `Environment | Connected | Current | URL`,
-  and `=br_responsibilities_external("<Environment>")` → `Responsibility | Current`.
+  and `=br_responsibilities_external("<Environment>")` → `Responsibility | Current` (an environment without
+  responsibilities answers `(no responsibilities ...)`).
 - Only environments showing **`Connected = Yes`** can be targeted — a UDF cannot log in. If the user
   names one that isn't connected (you get `#BLITZ_ENV_NOT_CONNECTED`), ask them to select it under
   Environments on the Blitz Report ribbon, which logs them in to it. `#BLITZ_RESP_NOT_FOUND` means that responsibility isn't available in
@@ -38,7 +41,7 @@ Every discovery/run function below takes an optional trailing **`environment`** 
   AND the run, so the parameters/LOVs you see match where the report will actually run.
 
 ## Responsibility for a module check
-A report returns only the data its responsibility can access: an inventory report run under a General
+*Oracle EBS only.* A report returns only the data its responsibility can access: an inventory report run under a General
 Ledger responsibility returns no rows for an organization outside that responsibility's access, which
 reads as "nothing pending". A skill that judges a module (close readiness, exceptions, reconciliation)
 therefore runs each module's reports under a responsibility of that module with access to the scope
@@ -97,16 +100,16 @@ matching name, then re-run. Step 1 below is for when you do NOT already have the
 2. **Inspect its parameters.** On `blitz_`, in an empty cell write:
    `=br_report_params_external("<Report Name>")`
    It spills: `Parameter | Type | Required | Must Set? | Multiple | Default | Has LOV | Depends On | Description`.
-   - The **`Must Set?`** column is the authority on what you must provide (`Yes` = required with no
-     server default at all). **Set every `Must Set? = Yes` parameter; treat everything else as
+   - The **`Must Set?`** column is the authority on what you must provide (`Yes` = required and no
+     default will fill it). **Set every `Must Set? = Yes` parameter; treat everything else as
      optional** — the run fills defaults automatically, including ones the `Default` column shows as
      **blank**. A blank `Default` does NOT mean "no default": many defaults are computed at run from
-     other values (e.g. `Ledger Currency` is derived from the ledger → `USD`; a ledger id is derived
-     from the ledger name). If `Must Set? = ""`, omit it and let the server compute it — do not try
+     other values (e.g. a currency parameter is derived from another value the user
+     already chose). If `Must Set? = ""`, omit it and let the server compute it — do not try
      to guess or enumerate it. So a `Must Set?=Yes` whose LOV returns no rows is the *only* case you
      should ask the user about; a `Must Set?=""` empty LOV just means "leave it to the server".
-   - **A non-empty `Default` is applied when you omit the parameter.** E.g. if `Ledger` shows a
-     default of `Vision Operations (USA)`, omitting it runs for *that* ledger — not "all ledgers".
+   - **A non-empty `Default` is applied when you omit the parameter.** E.g. if a parameter shows
+     a default of `Sales`, omitting it runs for *that* value — not "all values".
      To scope differently (a specific value, or to broaden), set the parameter explicitly. To drop
      a default and run for all values, pass `<null>` (`Requested By=<null>`): an empty value is not
      sent, so the run applies the default again.
@@ -114,7 +117,7 @@ matching name, then re-run. Step 1 below is for when you do NOT already have the
    - `Multiple = Y` means the parameter accepts a list (comma-separated values).
    - **Dependencies (`Depends On`):** a dependent parameter's valid values depend on its parent(s).
      Both the run and `br_param_values_external` **auto-apply the parent's default**, so by default a
-     dependent LOV resolves under the default parent (e.g. `Period` under the default `Ledger`) — you
+     dependent LOV resolves under the default parent (e.g. a period list under the default parent) — you
      do NOT have to pass the parent. To scope to a *different* parent, set that parent explicitly in
      the run, and pass it to the values lookup so the list is filtered to it:
      `=br_param_values_external("<Report Name>","<Parameter>","<Parent=Value; …>")`
@@ -124,8 +127,8 @@ matching name, then re-run. Step 1 below is for when you do NOT already have the
      the value (e.g. they said "Jan-08"), just use it — do not look it up.** Use
      `br_param_values_external` only when you need the exact spelling of an LOV value you don't know.
    - **An empty or erroring `br_param_values_external` is NOT a blocker — never abort the run over
-     it.** Some `Must Set?=Yes` LOVs (e.g. `Period` on GL ledger reports) are computed at **run time**
-     from values not yet resolved during a standalone lookup (a hidden ledger id), so the lookup
+     it.** Some `Must Set?=Yes` LOVs (e.g. a period on a ledger-based report) are computed at **run time**
+     from values not yet resolved during a standalone lookup (a hidden id), so the lookup
      returns nothing even though the report runs fine. When a lookup is empty/errors: use the value
      you already have (or the obvious format), run the report, and let the server validate it. Only
      ask the user when it's a `Must Set?=Yes` value you genuinely cannot infer **and** the lookup
@@ -134,7 +137,7 @@ matching name, then re-run. Step 1 below is for when you do NOT already have the
 
 3. **Run it.** On `blitz_`, in an empty cell write:
    `=br_run_report_external("<Report Name>","<params>")`
-   - To run against a specific environment/responsibility, add them as trailing args:
+   - To run against a specific environment (and, on Oracle EBS, responsibility), add them as trailing args:
      `=br_run_report_external("<Report Name>","<params>","<template or blank>","<Environment>","<Responsibility>")`
    - `params` format: `"Name=Value; Name2=A,B,C"` — `;` separates parameters, `,` separates
      multiple values for one parameter. Dates as `YYYY-MM-DD`.
@@ -194,7 +197,7 @@ matching name, then re-run. Step 1 below is for when you do NOT already have the
 - `#BLITZ_NOT_CONNECTED` → tell the user to open the Blitz Report ribbon and connect to an environment first.
 - `#BLITZ_REPORT_NOT_FOUND` → the name didn't match; re-check with `br_report_list_external` (this is the fast-path fallback — search for the closest matching name, then re-run).
 - `#BLITZ_ENV_NOT_CONNECTED` / `#BLITZ_ENV_NOT_FOUND` → the named environment isn't connected/known; the add-in can't log in from a formula, so ask the user to select it under Environments on the Blitz Report ribbon (check `br_environments_external()`).
-- `#BLITZ_RESP_NOT_FOUND` → that responsibility isn't available in the chosen environment; pick one from `br_responsibilities_external("<Environment>")`.
+- `#BLITZ_RESP_NOT_FOUND` → that responsibility isn't available in the chosen environment; pick one from `br_responsibilities_external("<Environment>")`. On a standalone database or Fusion environment there are no responsibilities: drop the argument.
 - `_blitz_run_status` = `ERROR: ...` → report the message to the user; do not invent data. In
   particular `ERROR: Please set required parameter(s): X` means a mandatory parameter with no default
   was omitted — set it (use `br_param_values_external` for its valid values) and run again.
@@ -206,16 +209,16 @@ matching name, then re-run. Step 1 below is for when you do NOT already have the
 - A report can return many rows; read what you need for the analysis rather than echoing the whole sheet.
 
 ## Worked example
-User: "Show me the slowest concurrent programs from the last day."
-1. `=br_report_list_external("concurrent requests")` → choose `FND Concurrent Requests`.
-2. `=br_report_params_external("FND Concurrent Requests")` → note `Started within Days` (Number).
-3. `=br_run_report_external("FND Concurrent Requests","Started within Days=1")` → a new sheet appears.
-4. `=_blitz_run_status` → `DONE: <n> rows on sheet 'FND Concurrent Requests'`.
-5. Open that sheet, sort by the run-duration column, and report the slowest programs.
+User: "Who can use Blitz Report here?"
+1. `=br_report_list_external("users")` → choose `Blitz Report Users`.
+2. `=br_report_params_external("Blitz Report Users")` → no `Must Set? = Yes` parameter; `User Name` is an optional filter.
+3. `=br_run_report_external("Blitz Report Users","")` → a new sheet appears.
+4. `=_blitz_run_status` → `DONE: <n> rows on sheet 'Blitz Report Users'`.
+5. Open that sheet and report the users with their access level.
 
 ## Multi-value / date example
-`=br_run_report_external("AR Aging","Operating Unit=Vision Operations; As of Date=2012-12-31; Phase=Completed,Running")`
-- `Operating Unit` = single value; `As of Date` = ISO date; `Phase` = two values (multi-value).
+`=br_run_report_external("<Report Name>","<Text Parameter>=North; <Date Parameter>=2026-12-31; <Multi Parameter>=Open,Closed")`
+- `<Text Parameter>` = single value; `<Date Parameter>` = ISO date; `<Multi Parameter>` = two values (multi-value).
 
 ## The functions (reference)
 | Function | Purpose | Returns |

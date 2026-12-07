@@ -138,6 +138,10 @@ Reports: AP Invoice Hold Upload
 Skills: `br-ar-tds-reconciliation`, `br-ar-tds-adjustments`  
 Reports: GL Account Analysis, AR Customers and Sites, AR Transaction Upload, GL Journal Upload
 
+**Supplier TDS deducted, deposited and certified**: "Reconcile the TDS we deducted from suppliers last quarter with the challans and Form 16A certificates." · "Which suppliers had TDS deducted at 20% although they gave us their PAN?" · "Which TDS did we deposit after the due date?"  
+Skills: `br-ap-tds-reconciliation`  
+Reports: JA India TDS Register
+
 **Customer master audit and corrections** (writes to EBS): "Audit our customer master: duplicates, missing payment terms, invalid GST numbers." · "Which customers have a credit limit on advance payment terms?" · "Apply the approved payment term and credit limit corrections."  
 Skills: `br-ar-customer-master-audit`, `br-ar-customer-master-fix`  
 Reports: AR Customers and Sites, AR Customer Upload

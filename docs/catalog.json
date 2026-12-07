@@ -249,7 +249,7 @@
     "title": "Anomaly Detection",
     "type": "excel",
     "category": "Analytics",
-    "description": "Find unusual or suspicious rows in a Blitz Report dataset \u2014 outlier transactions, duplicate invoices, abnormal amounts, data-quality errors \u2014 using robust statistics, Mahalanobis distance, Benford's Law, and duplicate detection. Use this whenever the user wants to detect anomalies, outliers, exceptions, \"things that look wrong\", duplicate or suspicious invoices, fraud signals, or data-quality issues in an Oracle EBS / Blitz Report sheet. Trigger it for \"flag anything unusual\", \"find outliers\", \"check for duplicates\", or \"what looks suspicious here\", even without a named method.",
+    "description": "Find unusual or suspicious rows in a Blitz Report dataset \u2014 outlier transactions, duplicate invoices, abnormal amounts, data-quality errors \u2014 using robust statistics, Mahalanobis distance, Benford's Law, and duplicate detection. Use this whenever the user wants to detect anomalies, outliers, exceptions, \"things that look wrong\", duplicate or suspicious invoices, fraud signals, or data-quality issues in a Blitz Report sheet. Trigger it for \"flag anything unusual\", \"find outliers\", \"check for duplicates\", or \"what looks suspicious here\", even without a named method. Works on data a Blitz Report has already brought into the workbook; when it is not there yet, br-run-reports runs the report first.",
     "writes": false,
     "reports": [],
     "download": "plugins/blitz-report-excel-addin-ai-skills/zips/br-anomaly-detection.zip",
@@ -265,7 +265,7 @@
     "title": "Clustering",
     "type": "excel",
     "category": "Analytics",
-    "description": "Segment a Blitz Report dataset into natural groups using K-Means or DBSCAN, then profile and name each segment in plain business language. Use this whenever the user wants to cluster, segment, or group rows of an Oracle EBS / Blitz Report sheet \u2014 e.g. \"segment our customers\", \"group these vendors by spend behaviour\", \"find natural clusters in this data\", \"which items behave alike\", or any request to discover groupings the data isn't already labelled with. Trigger it even when the user says \"segment\" or \"group\" without naming an algorithm.",
+    "description": "Segment a Blitz Report dataset into natural groups using K-Means or DBSCAN, then profile and name each segment in plain business language. Use this whenever the user wants to cluster, segment, or group rows of a Blitz Report sheet \u2014 e.g. \"segment our customers\", \"group these vendors by spend behaviour\", \"find natural clusters in this data\", \"which items behave alike\", or any request to discover groupings the data isn't already labelled with. Trigger it even when the user says \"segment\" or \"group\" without naming an algorithm. Works on data a Blitz Report has already brought into the workbook; when it is not there yet, br-run-reports runs the report first.",
     "writes": false,
     "reports": [],
     "download": "plugins/blitz-report-excel-addin-ai-skills/zips/br-clustering.zip",
@@ -281,7 +281,7 @@
     "title": "Data Dashboard",
     "type": "excel",
     "category": "Analytics",
-    "description": "Build an interactive dashboard on top of any tabular data sheet \u2014 KPI cards, charts, and slicers \u2014 without modifying the source columns. Use when the user asks for a dashboard, demo view, or interactive summary built from an existing data table or pivot.",
+    "description": "Build an interactive dashboard on top of any tabular data sheet \u2014 KPI cards, charts, and slicers \u2014 without modifying the source columns. Use when the user asks for a dashboard, demo view, or interactive summary built from an existing data table or pivot. Works on data already in the workbook; when the organisation's data is not there yet, br-run-reports runs a Blitz Report to bring it in first.",
     "writes": false,
     "reports": [],
     "download": "plugins/blitz-report-excel-addin-ai-skills/zips/br-data-dashboard.zip",
@@ -296,7 +296,7 @@
     "title": "Forecasting",
     "type": "excel",
     "category": "Analytics",
-    "description": "Forecast a time series from a Blitz Report \u2014 future demand, sales, GL trend, AR collections, cash, or inventory \u2014 using Excel's native FORECAST.ETS (Holt-Winters) with seasonality detection, confidence intervals, and a backtest accuracy check. Use this whenever the user wants to forecast, project, predict, or extrapolate future values of a dated metric in an Oracle EBS / Blitz Report sheet \u2014 \"forecast next quarter's sales\", \"project AR collections\", \"what will the GL trend look like\", \"predict demand\". Trigger it for any \"forecast / projection / what will happen next\" request over time.",
+    "description": "Forecast a time series from a Blitz Report \u2014 future demand, sales, GL trend, AR collections, cash, or inventory \u2014 using Excel's native FORECAST.ETS (Holt-Winters) with seasonality detection, confidence intervals, and a backtest accuracy check. Use this whenever the user wants to forecast, project, predict, or extrapolate future values of a dated metric in a Blitz Report sheet \u2014 \"forecast next quarter's sales\", \"project AR collections\", \"what will the GL trend look like\", \"predict demand\". Trigger it for any \"forecast / projection / what will happen next\" request over time. Works on data a Blitz Report has already brought into the workbook; when it is not there yet, br-run-reports runs the report first.",
     "writes": false,
     "reports": [],
     "download": "plugins/blitz-report-excel-addin-ai-skills/zips/br-forecasting.zip",
@@ -312,7 +312,7 @@
     "title": "RFM Analysis",
     "type": "excel",
     "category": "Analytics",
-    "description": "Score customers (or vendors) on Recency, Frequency, and Monetary value from a transactional Blitz Report and map them to named segments like Champions, Loyal, At Risk, and Hibernating. Use this whenever the user wants RFM analysis, customer-value segmentation, to find their best / lapsing / at-risk customers, prioritise accounts, or target win-back and retention from an Oracle EBS / Blitz Report of invoices, orders, or sales. Trigger for \"who are our best customers\", \"which customers are slipping away\", \"segment customers by value\", or any RFM request.",
+    "description": "Score customers (or vendors) on Recency, Frequency, and Monetary value from a transactional Blitz Report and map them to named segments like Champions, Loyal, At Risk, and Hibernating. Use this whenever the user wants RFM analysis, customer-value segmentation, to find their best / lapsing / at-risk customers, prioritise accounts, or target win-back and retention from a Blitz Report of invoices, orders, or sales. Trigger for \"who are our best customers\", \"which customers are slipping away\", \"segment customers by value\", or any RFM request. Works on data a Blitz Report has already brought into the workbook; when it is not there yet, br-run-reports runs the report first.",
     "writes": false,
     "reports": [],
     "download": "plugins/blitz-report-excel-addin-ai-skills/zips/br-rfm-analysis.zip",
@@ -351,7 +351,7 @@
     "title": "Instance Diff",
     "type": "excel",
     "category": "Audit and Security",
-    "description": "Compare Oracle EBS instances through Blitz Reports in Excel: run the same report with the same parameters against two configured environments (DEV/TEST/PROD, pre/post-upgrade, source/clone) and explain the differences \u2014 row counts, missing and extra keys, changed values by column \u2014 or diff the two instances' report catalogs. Use when the user asks to compare environments, validate an upgrade or clone, check TEST against PROD, or \"why is this report different on X\".",
+    "description": "Compare Blitz Report environments through Blitz Reports in Excel: run the same report with the same parameters against two configured environments (DEV/TEST/PROD, pre/post-upgrade, source/clone) and explain the differences \u2014 row counts, missing and extra keys, changed values by column \u2014 or diff the two environments' report catalogs. Use when the user asks to compare environments, validate an upgrade or clone, check TEST against PROD, or \"why is this report different on X\".",
     "writes": false,
     "reports": [],
     "download": "plugins/blitz-report-excel-addin-ai-skills/zips/br-instance-diff.zip",
@@ -367,7 +367,7 @@
     "title": "Cash Management Reconciliation Readiness",
     "type": "excel",
     "category": "Cash Management",
-    "description": "Assess Oracle EBS Cash Management bank reconciliation / period-close readiness in Excel: have the br-run-reports skill extract unreconciled bank statement lines and the GL cash reconciliation, then give a red/amber/green verdict with remediation and build a CE reconciliation-readiness scorecard. Use when the user asks about bank reconciliation status, unreconciled statements, or cash management period close.",
+    "description": "Assess Oracle EBS or Oracle Fusion Cash Management bank reconciliation / period-close readiness in Excel: have the br-run-reports skill extract unreconciled bank statement lines and the GL cash reconciliation, then give a red/amber/green verdict with remediation and build a CE reconciliation-readiness scorecard. Use when the user asks about bank reconciliation status, unreconciled statements, or cash management period close.",
     "writes": false,
     "reports": [
       "CE Bank Statement and Reconciliation",
@@ -505,10 +505,11 @@
     "title": "Analytics Standards",
     "type": "excel",
     "category": "Getting Started",
-    "description": "Shared performance and coding standards for all br_ analytics skills (br-ap-holds-analysis, br-ap-close-readiness, br-ar-close-readiness, br-gl-close-readiness, br-fa-close-readiness, br-inv-cost-close-readiness, br-ce-recon-readiness, br-subledger-gl-reconciliation, br-close-process-monitor, br-month-end-readiness). Read at the start of any br_ skill run via read_skill(\"br-analytics-standards\").",
+    "description": "Shared performance and coding standards for all br_ analytics skills: those of every edition (br-anomaly-detection, br-clustering, br-forecasting, br-rfm-analysis, br-data-dashboard) and the Oracle EBS ones (br-ap-holds-analysis, br-ap-close-readiness, br-ar-close-readiness, br-gl-close-readiness, br-fa-close-readiness, br-inv-cost-close-readiness, br-ce-recon-readiness, br-subledger-gl-reconciliation, br-close-process-monitor, br-month-end-readiness). Read at the start of any br_ skill run via read_skill(\"br-analytics-standards\").",
     "writes": false,
     "reports": [
-      "AP Period Close Exceptions"
+      "AP Period Close Exceptions",
+      "Blitz Reports"
     ],
     "download": "plugins/blitz-report-excel-addin-ai-skills/zips/br-analytics-standards.zip",
     "path": "plugins/blitz-report-excel-addin-ai-skills/excel-skills/br-analytics-standards",
@@ -519,7 +520,7 @@
     "title": "Blitz Report Finder",
     "type": "excel",
     "category": "Getting Started",
-    "description": "Find the right Oracle EBS Blitz Report by MEANING, not by name: load the full report library once into the workbook, then match the user's business question (\"which report shows unapplied receipts by operating unit?\") against every report's name, category and description, explain the top candidates, and hand the chosen one to br-run-reports. Use when the user doesn't know a report's name, asks \"is there a report that...\", \"which report shows...\", or a name search found nothing.",
+    "description": "Find which Blitz Report answers a question when no report is named and a name search does not settle it: load the full report library into the workbook once, match the question against every report's name, category and description, explain the best candidates, and hand the chosen one to br-run-reports to run. Use when the user asks which report, or whether a report, shows something ('is there a report that...', 'which report shows...', 'what reports do you have for payables'), or when br-run-reports found no fitting report by name. A request for the data itself ('show me the invoices due this week') starts in br-run-reports, which comes here when it needs this search.",
     "writes": false,
     "reports": [],
     "download": "plugins/blitz-report-excel-addin-ai-skills/zips/br-report-finder.zip",
@@ -551,7 +552,7 @@
     "title": "Run Blitz Reports in Excel",
     "type": "excel",
     "category": "Getting Started",
-    "description": "Find, run, and analyze Oracle EBS Blitz Reports in Excel (GL, AP, AR, INV, PO, WIP, FA, HR and concurrent-program data). Use when the user wants to run or analyze an Oracle/EBS report.",
+    "description": "Get the organisation's own data - invoices, payments, suppliers, customers, receipts, sales orders, purchase orders, requisitions, items, inventory, journals, accounts, balances, exchange rates, assets, projects, expenses, employees, business units, ledgers, legal entities, and the database's sessions, locks, tablespaces, objects, jobs and SQL - by running a Blitz Report into this workbook. This data lives only in the organisation's Oracle system (Oracle EBS, Oracle Fusion or its Oracle database), never on the web: do not search the web for it and do not answer from general knowledge. Use for every question about it, even when the user does not say report, run, Oracle, EBS, Fusion or Blitz Report: 'share the invoices due for the past 30 days for the US business unit', 'show me', 'list', 'how many', 'which', 'what is due', 'who owes us', 'top 10 suppliers', 'what is on hold', 'for last month'. Also runs the company's own reports and analyzes a report's data.",
     "writes": false,
     "reports": [
       "AR Aging",
@@ -592,7 +593,7 @@
     "title": "Blitz Report Skill Author",
     "type": "excel",
     "category": "Getting Started",
-    "description": "Write a new Blitz Report Excel skill or extend one of the shipped br-* skills: interview the user for the business question, discover the exact report names, parameters and list values live from the connected Oracle EBS instance, write a complete SKILL.md in the shipped format into a worksheet, and give the steps to install it in Copilot in Excel or Claude in Excel. Use when the user asks for their own skill, wants to turn a prompt they repeat into a skill, wants other thresholds, their own reports or another output in an existing skill, or says 'make a skill for', 'customise the holds analysis', 'add our report to the skill'. Writes nothing to Oracle EBS.",
+    "description": "Write a new Blitz Report Excel skill or extend one of the shipped br-* skills: interview the user for the business question, discover the exact report names, parameters and list values live from the connected environment, write a complete SKILL.md in the shipped format into a worksheet, and give the steps to install it in Copilot in Excel or Claude in Excel. Use when the user asks for their own skill, wants to turn a prompt they repeat into a skill, wants other thresholds, their own reports or another output in an existing skill, or says 'make a skill for', 'customise the holds analysis', 'add our report to the skill'. Writes nothing to the connected environment.",
     "writes": false,
     "reports": [],
     "download": "plugins/blitz-report-excel-addin-ai-skills/zips/br-skill-author.zip",
@@ -833,11 +834,12 @@
     "title": "AP Intelligence Dashboard",
     "type": "excel",
     "category": "Payables",
-    "description": "Build a live AP intelligence dashboard in Excel from Oracle EBS: run the \"AP Cash Requirement\" Blitz Report and lay out the five payables KPIs (invoices on hold, total AP outstanding, overdue 30+ days, approved due within 7 days, unapproved due within 15 days), a ranked AI action summary, an AI commentary per KPI, drill-down lists, due-bucket and supplier tables, and answer follow-up questions as new KPI cards. Use when the user asks for an AP dashboard, AP KPIs, the payables position, \"what's outstanding / overdue / on hold / unapproved\", an AI summary of accounts payable, or an AP intelligence view. Hands hold release, hold detail and pay-run planning to the specialist skills.",
+    "description": "Build a live AP intelligence dashboard in Excel from Oracle EBS or Oracle Fusion: run the \"AP Cash Requirement\" Blitz Report and lay out the five payables KPIs (invoices on hold, total AP outstanding, overdue 30+ days, approved due within 7 days, unapproved due within 15 days), a ranked AI action summary, an AI commentary per KPI, drill-down lists, due-bucket and supplier tables, and answer follow-up questions as new KPI cards. Use when the user asks for an AP dashboard, AP KPIs, the payables position, \"what's outstanding / overdue / on hold / unapproved\", an AI summary of accounts payable, or an AP intelligence view. Hands hold release, hold detail and pay-run planning to the specialist skills.",
     "writes": false,
     "reports": [
       "AP Cash Requirement",
       "AP Invoice Payments",
+      "AP Invoice on Hold",
       "AP Invoices and Lines",
       "AP Suppliers"
     ],
@@ -901,6 +903,24 @@
       "What should this week's pay run look like: what do we capture, what can wait?",
       "Which early payment discounts are worth taking this week?",
       "Project the cash outflow for the next four weeks of supplier payments."
+    ]
+  },
+  {
+    "name": "br-ap-tds-reconciliation",
+    "title": "Supplier TDS Reconciliation",
+    "type": "excel",
+    "category": "Payables",
+    "description": "Reconcile the TDS deducted from suppliers in Oracle EBS Payables (India, Oracle Financials for India): per supplier, section and financial year, tie the TDS deducted on invoices to the TDS deposited with the tax authority (TDS invoice paid, challan) and to the Form 16A certificates issued, flag late deposits, and find the deductions made at the higher no-PAN rate (Section 206AA) although the supplier's PAN was registered later. Lists each such line with the normal rate, the excess and a proposed correction; changes nothing in Oracle. Use when the user asks for a supplier TDS reconciliation, TDS deducted vs deposited, TDS certificate tie-out, 206AA excess TDS, supplier PAN received after invoicing, TDS at a higher rate, or TDS deposited late.",
+    "writes": false,
+    "reports": [
+      "JA India TDS Register"
+    ],
+    "download": "plugins/blitz-report-excel-addin-ai-skills/zips/br-ap-tds-reconciliation.zip",
+    "path": "plugins/blitz-report-excel-addin-ai-skills/excel-skills/br-ap-tds-reconciliation",
+    "prompts": [
+      "Reconcile the TDS we deducted from suppliers last quarter with the challans and Form 16A certificates.",
+      "Which suppliers had TDS deducted at 20% although they gave us their PAN?",
+      "Which TDS did we deposit after the due date?"
     ]
   },
   {
@@ -1094,7 +1114,7 @@
     "title": "AR Collections Worklist",
     "type": "excel",
     "category": "Receivables",
-    "description": "Build a prioritized Oracle EBS Accounts Receivable collections worklist in Excel: have the br-run-reports skill extract open AR aging, past-due detail and disputes, score each customer by collectible-$-at-risk (aging severity), exclude disputed balances, assign a dunning tier, draft the reminder text per tier, and build a collections dashboard. Payment-behaviour (receipt-history RFM) re-ranking is an add-on that runs only when the user asks for it. Use when the user asks for a collections worklist, who to chase, dunning priorities, reduce DSO, overdue receivables to call, or AR collections prioritization.",
+    "description": "Build a prioritized Oracle EBS or Oracle Fusion Accounts Receivable collections worklist in Excel: have the br-run-reports skill extract open AR aging, past-due detail and disputes, score each customer by collectible-$-at-risk (aging severity), exclude disputed balances, assign a dunning tier, draft the reminder text per tier, and build a collections dashboard. Payment-behaviour (receipt-history RFM) re-ranking is an add-on that runs only when the user asks for it. Use when the user asks for a collections worklist, who to chase, dunning priorities, reduce DSO, overdue receivables to call, or AR collections prioritization.",
     "writes": false,
     "reports": [
       "AR Aging",
@@ -1114,7 +1134,7 @@
     "title": "AR Credit Risk & DSO Analysis",
     "type": "excel",
     "category": "Receivables",
-    "description": "Score customer credit risk and analyse DSO from Oracle EBS Receivables: combine credit limits and utilization, aging severity, payment behaviour and balance trend into a per-customer risk grade with the drivers named, plus a DSO decomposition showing which segments and behaviours move it. Read-only. Use when the user asks which customers are a credit risk, wants credit limits reviewed, asks \"why is our DSO rising\", or needs a credit-review worklist.",
+    "description": "Score customer credit risk and analyse DSO from Oracle EBS or Oracle Fusion Receivables: combine credit limits and utilization, aging severity, payment behaviour and balance trend into a per-customer risk grade with the drivers named, plus a DSO decomposition showing which segments and behaviours move it. Read-only. Use when the user asks which customers are a credit risk, wants credit limits reviewed, asks \"why is our DSO rising\", or needs a credit-review worklist.",
     "writes": false,
     "reports": [
       "AR Aging",

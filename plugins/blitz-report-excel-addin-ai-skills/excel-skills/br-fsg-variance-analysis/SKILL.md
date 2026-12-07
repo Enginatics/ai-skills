@@ -5,6 +5,8 @@ description: Explain why Oracle EBS GL balances moved - compare a financial stat
 
 # GL variance analysis (br-fsg-variance-analysis)
 
+**Editions:** Oracle EBS and Oracle Fusion. Not a standalone database, which has no general ledger: there, say so and stop. Responsibilities exist on Oracle EBS only; on Oracle Fusion pass none.
+
 Read `br-analytics-standards` first. Every statement, refresh and drill step runs through the
 **br-run-fsg** skill - read its `references/fsg-mechanics.md` before writing any balance formula.
 Numbers come only from cells the add-in calculated; commentary says only what the lines show.

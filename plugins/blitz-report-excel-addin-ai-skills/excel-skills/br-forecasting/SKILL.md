@@ -1,9 +1,11 @@
 ---
 name: br-forecasting
-description: Forecast a time series from a Blitz Report — future demand, sales, GL trend, AR collections, cash, or inventory — using Excel's native FORECAST.ETS (Holt-Winters) with seasonality detection, confidence intervals, and a backtest accuracy check. Use this whenever the user wants to forecast, project, predict, or extrapolate future values of a dated metric in an Oracle EBS / Blitz Report sheet — "forecast next quarter's sales", "project AR collections", "what will the GL trend look like", "predict demand". Trigger it for any "forecast / projection / what will happen next" request over time.
+description: Forecast a time series from a Blitz Report — future demand, sales, GL trend, AR collections, cash, or inventory — using Excel's native FORECAST.ETS (Holt-Winters) with seasonality detection, confidence intervals, and a backtest accuracy check. Use this whenever the user wants to forecast, project, predict, or extrapolate future values of a dated metric in a Blitz Report sheet — "forecast next quarter's sales", "project AR collections", "what will the GL trend look like", "predict demand". Trigger it for any "forecast / projection / what will happen next" request over time. Works on data a Blitz Report has already brought into the workbook; when it is not there yet, br-run-reports runs the report first.
 ---
 
 # br-forecasting — project a Blitz Report metric forward
+
+**Editions:** Oracle EBS, Oracle Fusion and standalone database: the same skill serves all three Blitz Report add-ins.
 
 > **Performance:** Read `br-analytics-standards` at the start of every run
 > (`read_skill("br-analytics-standards")`). All pipeline steps must follow those rules.
@@ -23,7 +25,7 @@ and stays live if the source refreshes. No external compute needed.
   seasonality and say the bands are wide.
 
 ## Shared conventions (the br_ analytics house style)
-1. **Source** = an existing Blitz Report sheet; row 1 is headers. **Never modify source columns.**
+1. **Source** = an existing Blitz Report sheet; the header row is row 2 on a sheet the add-in wrote (row 1 holds the title banner). **Never modify source columns.**
 2. **Scratch work** on `br_calc_` (make it visible if an earlier run left it hidden); clear and hide
    it when done, never delete a sheet.
 3. **Outputs (all four):** a results sheet `br_forecast_results` (`Period | Actual | Forecast |

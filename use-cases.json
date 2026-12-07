@@ -393,6 +393,23 @@
         "writes": true
       },
       {
+        "title": "Supplier TDS deducted, deposited and certified",
+        "prompts": [
+          "Reconcile the TDS we deducted from suppliers last quarter with the challans and Form 16A certificates.",
+          "Which suppliers had TDS deducted at 20% although they gave us their PAN?",
+          "Which TDS did we deposit after the due date?"
+        ],
+        "skills": [
+          "br-ap-tds-reconciliation"
+        ],
+        "slug": "supplier-tds-deducted-deposited-and-certified",
+        "reports": [
+          "JA India TDS Register"
+        ],
+        "note": "Proposes the correction of each no-PAN deduction; changes nothing in Oracle.",
+        "writes": false
+      },
+      {
         "title": "Customer master audit and corrections",
         "prompts": [
           "Audit our customer master: duplicates, missing payment terms, invalid GST numbers.",

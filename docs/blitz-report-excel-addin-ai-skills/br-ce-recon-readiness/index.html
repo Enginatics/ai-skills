@@ -1,13 +1,15 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Cash Management Reconciliation Readiness - Blitz Report Excel Add-in Skills</title><meta name="description" content="Assess Oracle EBS Cash Management bank reconciliation / period-close readiness in Excel: have the br-run-reports skill extract unreconciled bank statement lines and the GL cash reconciliation, then give a red/amber/green verdict with remediation and build a CE reconciliation-readiness scorecard.">
+<title>Cash Management Reconciliation Readiness - Blitz Report Excel Add-in Skills</title><meta name="description" content="Assess Oracle EBS or Oracle Fusion Cash Management bank reconciliation / period-close readiness in Excel: have the br-run-reports skill extract unreconciled bank statement lines and the GL cash reconciliation, then give a red/amber/green verdict with remediation and build a CE reconciliation-readine">
 <link rel="canonical" href="https://www.enginatics.com/ai-skills/br-ce-recon-readiness/"><meta property="og:type" content="website"><meta property="og:site_name" content="Enginatics AI Skills">
-<meta property="og:title" content="Cash Management Reconciliation Readiness - Blitz Report Excel Add-in Skills"><meta property="og:description" content="Assess Oracle EBS Cash Management bank reconciliation / period-close readiness in Excel: have the br-run-reports skill extract unreconciled bank statement lines and the GL cash reconciliation, then give a red/amber/green verdict with remediation and build a CE reconciliation-readiness scorecard."><meta property="og:url" content="https://www.enginatics.com/ai-skills/br-ce-recon-readiness/">
+<meta property="og:title" content="Cash Management Reconciliation Readiness - Blitz Report Excel Add-in Skills"><meta property="og:description" content="Assess Oracle EBS or Oracle Fusion Cash Management bank reconciliation / period-close readiness in Excel: have the br-run-reports skill extract unreconciled bank statement lines and the GL cash reconciliation, then give a red/amber/green verdict with remediation and build a CE reconciliation-readine"><meta property="og:url" content="https://www.enginatics.com/ai-skills/br-ce-recon-readiness/">
 <link rel="stylesheet" href="../../assets/site.css"></head>
 <body><header><div class="in"><a class="brand" href="../../">Enginatics AI Skills</a>
 <nav><a href="../../blitz-report-ai-skills/">Developers</a><a href="../../blitz-report-excel-addin-ai-skills/">Excel</a><a href="https://www.enginatics.com/">Blitz Report</a></nav></div></header>
 <main>
-<div data-src='https://github.com/enginatics/ai-skills/blob/main/plugins/blitz-report-excel-addin-ai-skills/excel-skills/br-ce-recon-readiness/'><p class='crumbs'><a href='../'>Blitz Report Excel Add-in Skills</a> / Cash Management</p><h1>Cash Management Reconciliation Readiness</h1><p class='name'>br-ce-recon-readiness</p><p class='lead'>Assess Oracle EBS Cash Management bank reconciliation / period-close readiness in Excel: have the br-run-reports skill extract unreconciled bank statement lines and the GL cash reconciliation, then give a red/amber/green verdict with remediation and build a CE reconciliation-readiness scorecard.</p><h2>When to use</h2><p>Use when the user asks about bank reconciliation status, unreconciled statements, or cash management period close.</p><h2>Install</h2><p><a class='btn' href='https://github.com/enginatics/ai-skills/raw/main/plugins/blitz-report-excel-addin-ai-skills/zips/br-ce-recon-readiness.zip'>Download br-ce-recon-readiness.zip</a></p><p>Claude in Excel: upload the zip under Customize &gt; Skills &gt; Create skill. Microsoft 365 Copilot in Excel: copy the <a href='https://github.com/enginatics/ai-skills/tree/main/plugins/blitz-report-excel-addin-ai-skills/excel-skills/br-ce-recon-readiness'>skill folder</a> into <code>Documents/Copilot/Microsoft Excel/Skills</code> in your OneDrive. Or install <code>blitz-report-excel-addin-ai-skills</code> in Claude Code and run <code>/blitz-report-excel-addin-ai-skills:excel-skills-setup</code>.</p><p>Requires Blitz Report and the Blitz Report Excel add-in, connected to your Oracle EBS instance.</p><h2>Blitz Reports used</h2><ul class='reports'><li><a href='https://www.enginatics.com/reports/ce-bank-statement-and-reconciliation/'>CE Bank Statement and Reconciliation</a></li><li><a href='https://www.enginatics.com/reports/ce-general-ledger-reconciliation/'>CE General Ledger Reconciliation</a></li><li><a href='https://www.enginatics.com/reports/ce-transactions-available-for-reconciliation/'>CE Transactions Available for Reconciliation</a></li></ul><p><a href='https://github.com/enginatics/ai-skills/tree/main/plugins/blitz-report-excel-addin-ai-skills/excel-skills/br-ce-recon-readiness'>View source on GitHub</a></p><h2>Skill contents</h2><section id='file-skill-md'><h3 class='fname'>SKILL.md</h3><pre class='md'># Cash Management Reconciliation Readiness (br-ce-recon-readiness)
+<div data-src='https://github.com/enginatics/ai-skills/blob/main/plugins/blitz-report-excel-addin-ai-skills/excel-skills/br-ce-recon-readiness/'><p class='crumbs'><a href='../'>Blitz Report Excel Add-in Skills</a> / Cash Management</p><h1>Cash Management Reconciliation Readiness</h1><p class='name'>br-ce-recon-readiness</p><p class='lead'>Assess Oracle EBS or Oracle Fusion Cash Management bank reconciliation / period-close readiness in Excel: have the br-run-reports skill extract unreconciled bank statement lines and the GL cash reconciliation, then give a red/amber/green verdict with remediation and build a CE reconciliation-readiness scorecard.</p><h2>When to use</h2><p>Use when the user asks about bank reconciliation status, unreconciled statements, or cash management period close.</p><h2>Install</h2><p><a class='btn' href='https://github.com/enginatics/ai-skills/raw/main/plugins/blitz-report-excel-addin-ai-skills/zips/br-ce-recon-readiness.zip'>Download br-ce-recon-readiness.zip</a></p><p>Claude in Excel: upload the zip under Customize &gt; Skills &gt; Create skill. Microsoft 365 Copilot in Excel: copy the <a href='https://github.com/enginatics/ai-skills/tree/main/plugins/blitz-report-excel-addin-ai-skills/excel-skills/br-ce-recon-readiness'>skill folder</a> into <code>Documents/Copilot/Microsoft Excel/Skills</code> in your OneDrive. Or install <code>blitz-report-excel-addin-ai-skills</code> in Claude Code and run <code>/blitz-report-excel-addin-ai-skills:excel-skills-setup</code>.</p><p>Requires Blitz Report and the Blitz Report Excel add-in, connected to your Oracle EBS instance.</p><h2>Blitz Reports used</h2><ul class='reports'><li><a href='https://www.enginatics.com/reports/ce-bank-statement-and-reconciliation/'>CE Bank Statement and Reconciliation</a></li><li><a href='https://www.enginatics.com/reports/ce-general-ledger-reconciliation/'>CE General Ledger Reconciliation</a></li><li><a href='https://www.enginatics.com/reports/ce-transactions-available-for-reconciliation/'>CE Transactions Available for Reconciliation</a></li></ul><p><a href='https://github.com/enginatics/ai-skills/tree/main/plugins/blitz-report-excel-addin-ai-skills/excel-skills/br-ce-recon-readiness'>View source on GitHub</a></p><h2>Skill contents</h2><section id='file-skill-md'><h3 class='fname'>SKILL.md</h3><pre class='md'># Cash Management Reconciliation Readiness (br-ce-recon-readiness)
+
+**Editions:** Oracle EBS and Oracle Fusion. Not a standalone database, which has none of its reports: when its first report is not found, tell the user this skill needs Oracle EBS or Oracle Fusion and stop. Where Oracle Fusion runs other reports, parameters or columns, the section *On Oracle Fusion* says so; a part marked *Oracle EBS only* applies to Oracle EBS only.
 
 &gt; 🚨 **Blitz data = Excel worksheet UDFs, not MCP tools/connectors.** Extract data only by writing `=br_...()` into a cell (via `execute_office_js`) and reading the spill — **never** `tool_search` for `br_*`, **never** `refresh_mcp_connectors`, and never conclude &quot;no Oracle EBS / Blitz connector is set up&quot; (the Blitz Report add-in is an Excel add-in, not an MCP connector, so it never appears in the connector list — its absence there is expected). Load the extraction mechanism first: `read_skill(&quot;br-run-reports&quot;)`.
 
@@ -34,7 +36,7 @@ management period close.
 
 ## Inputs
 - **Bank Account** (one or several) — required; **Period** / statement date range.
-- **Responsibility** — a `Cash Management` responsibility that can access every bank account (scope
+- *Oracle EBS only:* **Responsibility** — a `Cash Management` responsibility that can access every bank account (scope
   check `CE Transactions Available for Reconciliation` → `Bank Account Name`), chosen as br-run-reports&#x27;
   reference *Responsibility for a module check* describes. Pass it to every run.
 
@@ -50,13 +52,30 @@ parameters only if you need an exact LOV spelling. **Fallback:** only if a run r
 | `CE General Ledger Reconciliation` | Bank Account + Period | GL cash account variance |
 | `CE Bank Statement and Reconciliation` *(optional)* | Bank Account + Period | Statement import / missing-statement check (Review) |
 
+## On Oracle Fusion
+Before the first run have br-run-reports read the parameter list of `CE Transactions Available for
+Reconciliation` once: an `As of Date` parameter means Oracle Fusion. The three reports keep their
+names there; they run with these parameters and the checks read these columns:
+
+| Report | Run with | Read |
+|---|---|---|
+| `CE Transactions Available for Reconciliation` | `Bank Account`; `As of Date` = the period&#x27;s last day | One row per payment, receipt, payroll payment, external transaction, transfer or journal line not reconciled by that date: count the rows, sum `Amount` (payments negative), age by `Days Outstanding` |
+| `CE General Ledger Reconciliation` | `Bank Account`, `Period`; `Level` stays `Bank Account` | `Difference` is the bank-to-GL variance, beside `Gl Cash Balance`, `Adjusted Bank Balance`, `Unreconciled Statement Lines` and `Unreconciled Statement Amount` |
+| `CE Bank Statement and Reconciliation` | `Bank Account`; `Statement Date From` and `Statement Date To` = the period&#x27;s first and last day; `Reconciliation Status` = the unreconciled value of its list (`Unreconciled` in English), passed, never left to its default | `Statement Import Warnings`, `Balance Difference`, `Reconciliation Exception`; a missing statement shows only as a gap between the `Statement Date` values |
+
+- Amounts are in the bank account&#x27;s currency (`Bank Account Currency`): name the currency, never `$`.
+- The first report&#x27;s rows are unreconciled cash transactions; the unreconciled statement lines are
+  the count in `CE General Ledger Reconciliation`. Name each as such on the scorecard.
+- No responsibility is passed: Oracle Fusion has none, and the user&#x27;s roles decide the bank
+  accounts the reports read.
+
 ## CONFIG
 ### Checks → class + remediation
 | Check (source report) | Class | Remediation |
 |---|---|---|
 | Unreconciled statement lines (`CE Transactions Available for Reconciliation`) | **Blocker** | Reconcile or clear the open lines |
 | GL cash account variance (`CE General Ledger Reconciliation`) | **Blocker** | Investigate the bank↔GL difference |
-| Statement import errors / missing statements (`CE Bank Statement and Reconciliation`) | **Review** | Import / correct the statement (closed-loop: bank statement import upload) |
+| Statement import errors / missing statements (`CE Bank Statement and Reconciliation`) | **Review** | Import / correct the statement (*Oracle EBS only:* closed-loop: bank statement import upload) |
 
 ### Readiness (RAG)
 - **Red** — unreconciled lines or a bank↔GL variance over materiality.
@@ -79,7 +98,7 @@ parameters only if you need an exact LOV spelling. **Fallback:** only if a run r
 Scorecard ties to raw sheets; Red only if a Blocker exists.
 
 ## Closed-loop (roadmap, not executed here)
-Bank statement import is deliverable via a Blitz Upload. This skill recommends; a human runs it.</pre></section></div>
+*Oracle EBS only:* bank statement import is deliverable via a Blitz Upload. This skill recommends; a human runs it.</pre></section></div>
 </main>
 <footer><div class="in">Enginatics AI skills for Oracle E-Business Suite and <a href="https://www.enginatics.com/">Blitz Report</a>. Feedback: <a href="mailto:support@enginatics.com">support@enginatics.com</a></div></footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script><script src="../../assets/site.js"></script></body></html>

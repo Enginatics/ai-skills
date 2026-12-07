@@ -5,6 +5,8 @@ description: Create, load or update Oracle EBS records from Excel with Blitz Upl
 
 # Run Blitz Uploads in Excel
 
+**Editions:** Oracle EBS only. It changes data through Oracle EBS uploads, which Oracle Fusion and standalone database environments do not have. When the upload is not found and the environment has no responsibilities, the add-in is connected to one of those: tell the user this skill needs Oracle EBS and stop, and change nothing.
+
 A **Blitz Upload** loads data INTO Oracle EBS — it creates or updates real records (purchase
 documents, invoices, items, journals, etc.). This is the opposite of a Blitz *Report*, which only
 reads. **Uploads change EBS data, so treat every upload as consequential:** confirm intent, review

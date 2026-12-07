@@ -1,15 +1,17 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Blitz Report Skill Author - Blitz Report Excel Add-in Skills</title><meta name="description" content="Write a new Blitz Report Excel skill or extend one of the shipped br-* skills: interview the user for the business question, discover the exact report names, parameters and list values live from the connected Oracle EBS instance, write a complete SKILL.md in the shipped format into a worksheet, and ">
+<title>Blitz Report Skill Author - Blitz Report Excel Add-in Skills</title><meta name="description" content="Write a new Blitz Report Excel skill or extend one of the shipped br-* skills: interview the user for the business question, discover the exact report names, parameters and list values live from the connected environment, write a complete SKILL.md in the shipped format into a worksheet, and give the">
 <link rel="canonical" href="https://www.enginatics.com/ai-skills/br-skill-author/"><meta property="og:type" content="website"><meta property="og:site_name" content="Enginatics AI Skills">
-<meta property="og:title" content="Blitz Report Skill Author - Blitz Report Excel Add-in Skills"><meta property="og:description" content="Write a new Blitz Report Excel skill or extend one of the shipped br-* skills: interview the user for the business question, discover the exact report names, parameters and list values live from the connected Oracle EBS instance, write a complete SKILL.md in the shipped format into a worksheet, and "><meta property="og:url" content="https://www.enginatics.com/ai-skills/br-skill-author/">
+<meta property="og:title" content="Blitz Report Skill Author - Blitz Report Excel Add-in Skills"><meta property="og:description" content="Write a new Blitz Report Excel skill or extend one of the shipped br-* skills: interview the user for the business question, discover the exact report names, parameters and list values live from the connected environment, write a complete SKILL.md in the shipped format into a worksheet, and give the"><meta property="og:url" content="https://www.enginatics.com/ai-skills/br-skill-author/">
 <link rel="stylesheet" href="../../assets/site.css"></head>
 <body><header><div class="in"><a class="brand" href="../../">Enginatics AI Skills</a>
 <nav><a href="../../blitz-report-ai-skills/">Developers</a><a href="../../blitz-report-excel-addin-ai-skills/">Excel</a><a href="https://www.enginatics.com/">Blitz Report</a></nav></div></header>
 <main>
-<div data-src='https://github.com/enginatics/ai-skills/blob/main/plugins/blitz-report-excel-addin-ai-skills/excel-skills/br-skill-author/'><p class='crumbs'><a href='../'>Blitz Report Excel Add-in Skills</a> / Getting Started</p><h1>Blitz Report Skill Author</h1><p class='name'>br-skill-author</p><p class='lead'>Write a new Blitz Report Excel skill or extend one of the shipped br-* skills: interview the user for the business question, discover the exact report names, parameters and list values live from the connected Oracle EBS instance, write a complete SKILL.md in the shipped format into a worksheet, and give the steps to install it in Copilot in Excel or Claude in Excel.</p><h2>When to use</h2><p>Use when the user asks for their own skill, wants to turn a prompt they repeat into a skill, wants other thresholds, their own reports or another output in an existing skill, or says &#x27;make a skill for&#x27;, &#x27;customise the holds analysis&#x27;, &#x27;add our report to the skill&#x27;. Writes nothing to Oracle EBS.</p><h2>Install</h2><p><a class='btn' href='https://github.com/enginatics/ai-skills/raw/main/plugins/blitz-report-excel-addin-ai-skills/zips/br-skill-author.zip'>Download br-skill-author.zip</a></p><p>Claude in Excel: upload the zip under Customize &gt; Skills &gt; Create skill. Microsoft 365 Copilot in Excel: copy the <a href='https://github.com/enginatics/ai-skills/tree/main/plugins/blitz-report-excel-addin-ai-skills/excel-skills/br-skill-author'>skill folder</a> into <code>Documents/Copilot/Microsoft Excel/Skills</code> in your OneDrive. Or install <code>blitz-report-excel-addin-ai-skills</code> in Claude Code and run <code>/blitz-report-excel-addin-ai-skills:excel-skills-setup</code>.</p><p>Requires Blitz Report and the Blitz Report Excel add-in, connected to your Oracle EBS instance.</p><p><a href='https://github.com/enginatics/ai-skills/tree/main/plugins/blitz-report-excel-addin-ai-skills/excel-skills/br-skill-author'>View source on GitHub</a></p><h2>Skill contents</h2><p class='files'><a href='#file-skill-md'>SKILL.md</a><a href='#file-references-install-and-extend-md'>references/install-and-extend.md</a><a href='#file-references-skill-template-md'>references/skill-template.md</a></p><section id='file-skill-md'><h3 class='fname'>SKILL.md</h3><pre class='md'># Blitz Report Skill Author (br-skill-author)
+<div data-src='https://github.com/enginatics/ai-skills/blob/main/plugins/blitz-report-excel-addin-ai-skills/excel-skills/br-skill-author/'><p class='crumbs'><a href='../'>Blitz Report Excel Add-in Skills</a> / Getting Started</p><h1>Blitz Report Skill Author</h1><p class='name'>br-skill-author</p><p class='lead'>Write a new Blitz Report Excel skill or extend one of the shipped br-* skills: interview the user for the business question, discover the exact report names, parameters and list values live from the connected environment, write a complete SKILL.md in the shipped format into a worksheet, and give the steps to install it in Copilot in Excel or Claude in Excel.</p><h2>When to use</h2><p>Use when the user asks for their own skill, wants to turn a prompt they repeat into a skill, wants other thresholds, their own reports or another output in an existing skill, or says &#x27;make a skill for&#x27;, &#x27;customise the holds analysis&#x27;, &#x27;add our report to the skill&#x27;. Writes nothing to the connected environment.</p><h2>Install</h2><p><a class='btn' href='https://github.com/enginatics/ai-skills/raw/main/plugins/blitz-report-excel-addin-ai-skills/zips/br-skill-author.zip'>Download br-skill-author.zip</a></p><p>Claude in Excel: upload the zip under Customize &gt; Skills &gt; Create skill. Microsoft 365 Copilot in Excel: copy the <a href='https://github.com/enginatics/ai-skills/tree/main/plugins/blitz-report-excel-addin-ai-skills/excel-skills/br-skill-author'>skill folder</a> into <code>Documents/Copilot/Microsoft Excel/Skills</code> in your OneDrive. Or install <code>blitz-report-excel-addin-ai-skills</code> in Claude Code and run <code>/blitz-report-excel-addin-ai-skills:excel-skills-setup</code>.</p><p>Requires Blitz Report and the Blitz Report Excel add-in, connected to your Oracle EBS instance.</p><p><a href='https://github.com/enginatics/ai-skills/tree/main/plugins/blitz-report-excel-addin-ai-skills/excel-skills/br-skill-author'>View source on GitHub</a></p><h2>Skill contents</h2><p class='files'><a href='#file-skill-md'>SKILL.md</a><a href='#file-references-install-and-extend-md'>references/install-and-extend.md</a><a href='#file-references-skill-template-md'>references/skill-template.md</a></p><section id='file-skill-md'><h3 class='fname'>SKILL.md</h3><pre class='md'># Blitz Report Skill Author (br-skill-author)
 
-&gt; 🚨 **Blitz data = Excel worksheet UDFs, not MCP tools/connectors.** Extract data only by writing `=br_...()` into a cell (via `execute_office_js`) and reading the spill — **never** `tool_search` for `br_*`, **never** `refresh_mcp_connectors`, and never conclude &quot;no Oracle EBS / Blitz connector is set up&quot; (the Blitz Report add-in is an Excel add-in, not an MCP connector, so it never appears in the connector list — its absence there is expected). Load the extraction mechanism first: `read_skill(&quot;br-run-reports&quot;)`.
+**Editions:** Oracle EBS, Oracle Fusion and standalone database: the same skill serves all three Blitz Report add-ins. A part marked *Oracle EBS only* applies to an Oracle EBS environment only.
+
+&gt; 🚨 **Blitz data = Excel worksheet UDFs, not MCP tools/connectors.** Extract data only by writing `=br_...()` into a cell (via `execute_office_js`) and reading the spill — **never** `tool_search` for `br_*`, **never** `refresh_mcp_connectors`, and never conclude &quot;no Blitz connector is set up&quot; (the Blitz Report add-in is an Excel add-in, not an MCP connector, so it never appears in the connector list — its absence there is expected). Load the extraction mechanism first: `read_skill(&quot;br-run-reports&quot;)`.
 
 A skill is a folder named exactly as the `name` in its SKILL.md frontmatter; the frontmatter holds
 the `name` and a `description`, the body holds the instructions. Copilot in Excel reads the folder
@@ -28,19 +30,23 @@ writing and `references/install-and-extend.md` before the hand-over.
 ## Step 1 — Interview (one message, only what is missing)
 1. The question the skill answers, in the user&#x27;s words, with two or three example prompts (they go
    into the description).
-2. Module and responsibility; the inputs every run needs (organization, operating unit, ledger,
-   period, date window) and which may default.
+2. The area or category the reports belong to (on Oracle EBS also the module and responsibility);
+   the inputs every run needs (the report&#x27;s own parameters, such as an organization, a ledger, a
+   period, a date window or a category) and which may default.
 3. What comes back: a ranked list, a red/amber/green scorecard, a dashboard, a count; and the
    decision the user takes with it.
 4. Thresholds and rules (days overdue, amount floors, categories to exclude). A value the user does
    not know becomes a labelled placeholder in CONFIG, never a silent guess.
-5. Whether the skill should also change Oracle EBS data (release, update, create). If yes it is an
-   action skill: it delegates every write to br-run-uploads and asks for confirmation twice.
+5. *Oracle EBS only:* whether the skill should also change data (release, update, create). If yes
+   it is an action skill: it delegates every write to br-run-uploads and asks for confirmation
+   twice. On Oracle Fusion and a standalone database a skill only reads and analyzes; a request to
+   change data there is outside what this skill writes: say so.
 Do not write anything before the answers are in.
 
 ## Step 2 — New skill, or extension of a shipped one
-- A shipped br-* skill already covers the question (holds, close readiness, collections, stock
-  levels, BOM, WIP, payments, duplicates) and the user wants other thresholds, their own reports,
+- A shipped br-* skill already covers the question (outliers, clusters, forecasts, RFM scoring,
+  dashboards, finding a report, comparing environments; on Oracle EBS also holds, close readiness,
+  collections, stock levels, BOM, WIP, payments, duplicates) and the user wants other thresholds, their own reports,
   another output or a narrower scope: extend it. Ask the user to paste that skill&#x27;s SKILL.md into a
   sheet named `skill_source` (column A, one line per row; Copilot users open it from the OneDrive
   skills folder, Claude users from the downloaded zip), or to describe the change. Keep the shipped
@@ -53,8 +59,8 @@ Do not write anything before the answers are in.
 ## Step 3 — Discover the reports live (helper sheet `blitz_`; never activate it; clear and hide it at the end)
 Every report name, parameter name and fixed list value in the skill comes from the instance, never
 from memory. The user&#x27;s own reports sit in the same library and are found the same way.
-- `=br_report_list_external(&quot;&lt;words&gt;&quot;)` lists candidates (`Type = U` rows are uploads, used only by
-  the action section). Nothing found: match the full library as br-report-finder does.
+- `=br_report_list_external(&quot;&lt;words&gt;&quot;)` lists candidates (`Type = U` rows are uploads, Oracle EBS
+  only, used only by the action section). Nothing found: match the full library as br-report-finder does.
 - `=br_report_params_external(&quot;&lt;Report Name&gt;&quot;)` gives the exact parameter spellings, `Must Set?`,
   `Multiple` and `Has LOV`; the skill passes parameters with these spellings only.
 - `=br_param_values_external(&quot;&lt;Report Name&gt;&quot;,&quot;&lt;Parameter&gt;&quot;)` gives the exact spelling of any value
@@ -68,10 +74,12 @@ for it, with the narrowest parameters that still return rows.
 ## Step 4 — Write the SKILL.md
 Fill `references/skill-template.md`. The generated text keeps these rules:
 - Frontmatter `name` = folder name; `description` = what it does, the user&#x27;s own trigger phrases,
-  and `WRITES to Oracle EBS` only for an action skill.
-- The data banner and the delegation sentences (extraction by br-run-reports, writes by
-  br-run-uploads) verbatim from the template. The generated skill never calls the worksheet
-  functions itself except through those two skills.
+  and `WRITES to Oracle EBS` only for an action skill (Oracle EBS only).
+- The data banner and the delegation sentences (extraction by br-run-reports; for an action skill,
+  writes by br-run-uploads) verbatim from the template. The generated skill never calls the
+  worksheet functions itself except through those skills.
+- The template&#x27;s Editions line, filled in: the editions whose reports the skill uses (a skill on
+  reports that only Oracle EBS has, or an action skill, is Oracle EBS only).
 - A `Reports used` table with exact names and the parameters passed; the fallback search only on
   `#BLITZ_REPORT_NOT_FOUND`.
 - CONFIG with every threshold and its status (confirmed by the user, or placeholder until confirmed);
@@ -83,8 +91,8 @@ Fill `references/skill-template.md`. The generated text keeps these rules:
   assistant can crash Excel. A scratch sheet is cleared and hidden at the end, and a sheet that a
   re-run replaces is renamed with the suffix `_old` and hidden. The template&#x27;s sentence on this stays
   verbatim.
-- An analysis skill never writes to Oracle EBS. An action skill: proposal, confirmation 1, fill and
-  validate, confirmation 2, submit; never a write without both.
+- An analysis skill never writes to the environment. An action skill (Oracle EBS only): proposal,
+  confirmation 1, fill and validate, confirmation 2, submit; never a write without both.
 - No double quote character anywhere in the text (Excel wraps such a cell in quotes when it is
   copied, and the quotes land in the file): single quotes or backticks instead. No tab characters.
 - SKILL.md under about 10 KB; longer detail goes to `references/&lt;topic&gt;.md`, named in the SKILL.md.
@@ -145,16 +153,17 @@ not in the Excel pane.
 4. In the Claude pane in Excel, type / to see the skill, or ask the first example prompt.
 
 ## First run and what to fix
-Open a new workbook, connect the Blitz Report add-in to the environment with the responsibility the
-skill needs, and ask the first example prompt from the description.
+Open a new workbook, connect the Blitz Report add-in to the environment (on Oracle EBS, with the
+responsibility) the skill needs, and ask the first example prompt from the description.
 - The skill did not fire: name it (`@&lt;skill-name&gt; ...` in Copilot, `/` in the Claude pane), then
   sharpen the description with the words the user actually used.
 - A report was not found: the name in the `Reports used` table differs from the library; copy the
   exact name from the add-in&#x27;s report list.
 - A parameter was rejected: its spelling differs from the run screen; copy it from the parameter
   list of the report.
-- Zero rows: the responsibility has no access to the organization, operating unit or ledger, or a
-  date parameter defaulted to today; set the input explicitly or switch responsibility.
+- Zero rows: the filters match nothing, or a date parameter defaulted to today; set the input
+  explicitly. On an Oracle EBS environment the responsibility may also lack access to the
+  organization, operating unit or ledger: switch it.
 - The summary does not tie: a column header in a formula is not the header on the raw sheet.
 Every fix is an edit of SKILL.md followed by Refresh (Copilot), or for Claude by deleting the skill
 under Customize &gt; Skills (the ... menu next to its switch) and uploading the new zip.
@@ -167,7 +176,7 @@ under Customize &gt; Skills (the ... menu next to its switch) and uploading the 
    pipeline where they differ), every value under `CONFIG`, output sheet names and order, the
    narrative, the scope (a date window, an organization, a category).
 3. Keep as they are: the data banner, the division of responsibility, the delegation to
-   br-run-reports, and for action skills the two confirmations and the single column the skill
+   br-run-reports, the Editions line, and for action skills (Oracle EBS only) the two confirmations and the single column the skill
    writes.
 4. The user&#x27;s own report must carry the parameters the pipeline passes and the columns it reads;
    check both with the report&#x27;s parameter list and a short run before changing the table.
@@ -181,7 +190,7 @@ folder as the master and send the whole folder, never a SKILL.md alone, when it 
 folder.</pre></section><section id='file-references-skill-template-md'><h3 class='fname'>references/skill-template.md</h3><pre class='md'># Template for a generated skill
 
 Copy this file text, replace every `&lt;...&gt;`, delete the lines that do not apply (marked *optional*
-or *action skills only*). Keep the fixed sentences unchanged: they are what makes the skill run the
+or *action skills only*; action skills are Oracle EBS only). Keep the fixed sentences unchanged: they are what makes the skill run the
 same way on Claude in Excel and Copilot in Excel. Use single quotes or backticks, never a double
 quote character, in the generated text.
 
@@ -189,14 +198,16 @@ quote character, in the generated text.
 ---
 name: &lt;skill-name&gt;
 description: &gt;
-  &lt;What it does, in Oracle EBS terms, one sentence&gt;. Use when the user asks &#x27;&lt;prompt 1&gt;&#x27;,
-  &#x27;&lt;prompt 2&gt;&#x27;, or &lt;trigger phrases in their words&gt;. &lt;Writes nothing to Oracle EBS. |
+  &lt;What it does, in the user&#x27;s business terms, one sentence&gt;. Use when the user asks &#x27;&lt;prompt 1&gt;&#x27;,
+  &#x27;&lt;prompt 2&gt;&#x27;, or &lt;trigger phrases in their words&gt;. &lt;Writes nothing to the connected environment. |
   WRITES to Oracle EBS after two confirmations.&gt;
 ---
 
 # &lt;Title&gt; (&lt;skill-name&gt;)
 
-&gt; 🚨 **Blitz data = Excel worksheet UDFs, not MCP tools/connectors.** Extract data only by writing `=br_...()` into a cell (via `execute_office_js`) and reading the spill — **never** `tool_search` for `br_*`, **never** `refresh_mcp_connectors`, and never conclude &#x27;no Oracle EBS / Blitz connector is set up&#x27; (the Blitz Report add-in is an Excel add-in, not an MCP connector, so it never appears in the connector list — its absence there is expected). Load the extraction mechanism first: `read_skill(&#x27;br-run-reports&#x27;)`.
+**Editions:** &lt;Oracle EBS, Oracle Fusion and standalone database: the same skill serves all three Blitz Report add-ins. | Oracle EBS only. It reads Oracle EBS reports, which Oracle Fusion and standalone database environments do not have. When its first report is not found and the environment has no responsibilities, the add-in is connected to one of those: tell the user this skill needs Oracle EBS and stop; br-run-reports still answers the question from that environment&#x27;s own reports.&gt;
+
+&gt; 🚨 **Blitz data = Excel worksheet UDFs, not MCP tools/connectors.** Extract data only by writing `=br_...()` into a cell (via `execute_office_js`) and reading the spill — **never** `tool_search` for `br_*`, **never** `refresh_mcp_connectors`, and never conclude &#x27;no Blitz connector is set up&#x27; (the Blitz Report add-in is an Excel add-in, not an MCP connector, so it never appears in the connector list — its absence there is expected). Load the extraction mechanism first: `read_skill(&#x27;br-run-reports&#x27;)`.
 
 &gt; **Performance:** read `br-analytics-standards` at the start of every run. Every pipeline step
 &gt; follows those rules: one workbook operation per step, no mid-pipeline verification reads.
@@ -208,12 +219,12 @@ scoring and the verdict; br-run-reports does extraction&lt;; br-data-dashboard t
 
 ## Division of responsibility — READ FIRST
 **You do NOT run Blitz reports yourself.** All extraction is done by **br-run-reports** (it owns
-connection, responsibility, the run and the completion check). Never call `br_*` functions, and
+connection, the responsibility on Oracle EBS, the run and the completion check). Never call `br_*` functions, and
 never read or rename the result sheet until the extraction is confirmed complete.
 **Never delete a worksheet**: a deletion by the assistant can crash Excel. Clear and hide a scratch
 sheet when you are done with it; on a re-run, rename the sheets it replaces with the suffix `_old`
 and hide them.
-&lt;This skill is read-and-recommend only: it never changes Oracle EBS data. | This skill changes
+&lt;This skill is read-and-recommend only: it never changes data in the environment. | This skill changes
 Oracle EBS data only through **br-run-uploads**, only on the confirmed rows, and only after the
 two confirmations below.&gt;
 
@@ -268,14 +279,14 @@ The summary sheet shows these values under &#x27;Assumptions&#x27;.
 
 ## Degradation rules
 - `&lt;Report Name&gt;` returns no rows → &lt;say so and stop | fall back to `&lt;Report Name&gt;` and say so&gt;.
-- A required input is missing → ask; never guess an organization, ledger or period.
+- A required input is missing → ask; never guess an organization, a ledger, a period or a date range.
 - The user declines an optional stage → the sheets so far are the deliverable; never nag.
 
 ## Talk in the user&#x27;s language
 Say &#x27;&lt;the business action&gt;&#x27; and name reports by their names; never name worksheet functions, the
 helper sheet or trigger cells.
 
-## Action step (action skills only)
+## Action step (action skills only; Oracle EBS only)
 7. **Propose → confirmation 1.** List the rows to change with count, amounts and &lt;key field&gt;;
    ask &#x27;Fill the &lt;Upload Name&gt; grid for these &lt;n&gt; rows (&lt;amount&gt;)?&#x27;. Nothing is written yet.
 8. **Fill and validate.** br-run-uploads downloads `&lt;Upload Name&gt;` for &lt;scope&gt;, writes only

@@ -1,17 +1,23 @@
 ---
 name: br-analytics-standards
 description: >
-  Shared performance and coding standards for all br_ analytics skills (br-ap-holds-analysis,
-  br-ap-close-readiness, br-ar-close-readiness, br-gl-close-readiness,
-  br-fa-close-readiness, br-inv-cost-close-readiness, br-ce-recon-readiness,
+  Shared performance and coding standards for all br_ analytics skills: those of every edition
+  (br-anomaly-detection, br-clustering, br-forecasting, br-rfm-analysis, br-data-dashboard) and the
+  Oracle EBS ones (br-ap-holds-analysis, br-ap-close-readiness, br-ar-close-readiness,
+  br-gl-close-readiness, br-fa-close-readiness, br-inv-cost-close-readiness, br-ce-recon-readiness,
   br-subledger-gl-reconciliation, br-close-process-monitor, br-month-end-readiness).
   Read at the start of any br_ skill run via read_skill("br-analytics-standards").
 ---
 
 # br_ Analytics Skills — Shared Performance Standards
 
-> 🚨 **Blitz data = Excel worksheet UDFs, not MCP tools/connectors.** Extract data only by writing `=br_...()` into a cell (via `execute_office_js`) and reading the spill — **never** `tool_search` for `br_*`, **never** `refresh_mcp_connectors`, and never conclude "no Oracle EBS / Blitz connector is set up" (the Blitz Report add-in is an Excel add-in, not an MCP connector, so it never appears in the connector list — its absence there is expected). Load the extraction mechanism first: `read_skill("br-run-reports")`.
+**Editions:** Oracle EBS, Oracle Fusion and standalone database: the same skill serves all three Blitz Report add-ins. A part marked *Oracle EBS only* applies to an Oracle EBS environment only.
 
+> 🚨 **Blitz data = Excel worksheet UDFs, not MCP tools/connectors.** Extract data only by writing `=br_...()` into a cell (via `execute_office_js`) and reading the spill — **never** `tool_search` for `br_*`, **never** `refresh_mcp_connectors`, and never conclude "no Oracle / Blitz connector is set up" (the Blitz Report add-in is an Excel add-in, not an MCP connector, so it never appears in the connector list — its absence there is expected). Load the extraction mechanism first: `read_skill("br-run-reports")`.
+
+The organisation's data (its invoices, customers, orders, balances, database statistics) comes only
+from Blitz Reports run into this workbook, never from the web or from general knowledge: when an
+analysis needs data that is not on a sheet yet, br-run-reports runs the report first.
 
 Read this at the start of any br_ skill run. These rules override any conflicting
 guidance in individual skill files.
@@ -71,7 +77,8 @@ total equals the anchor. This is the one permitted verification read outside of 
 **Count and sum each document once.** A report with one row per detail line repeats its document's
 amount on every line (an invoice's amount on each distribution, a payment's on each history row), so
 COUNTIF counts lines and SUMIFS multiplies each amount by its number of lines. For these reports a
-count is the number of documents and an amount takes each document's amount once:
+count is the number of documents and an amount takes each document's amount once (the reports
+listed are *Oracle EBS only*):
 
 | Report | Amount column | Document columns |
 |---|---|---|
@@ -86,8 +93,8 @@ With `<doc ranges>` = the document columns' data ranges on the report sheet, com
   counts once in the total, and the per-type figures may add up to more than the total.
 
 ## Rule 8 — Chained orchestrations: each sub-skill follows these rules independently
-When a master skill (e.g. `br-month-end-readiness`) delegates to sub-skills
-(e.g. `br-ap-close-readiness`), each sub-skill must follow these rules within its own
+When a master skill delegates to sub-skills (*Oracle EBS only:* `br-month-end-readiness` delegates
+to `br-ap-close-readiness` and the other close checks), each sub-skill must follow these rules within its own
 pipeline. The orchestrator must not insert extra read calls between sub-skill invocations
 to inspect their output — read the return values from the sub-skill's final JS call instead.
 

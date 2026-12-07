@@ -1,17 +1,19 @@
 ---
 name: br-instance-diff
 description: >
-  Compare Oracle EBS instances through Blitz Reports in Excel: run the same report with the same
+  Compare Blitz Report environments through Blitz Reports in Excel: run the same report with the same
   parameters against two configured environments (DEV/TEST/PROD, pre/post-upgrade, source/clone)
   and explain the differences — row counts, missing and extra keys, changed values by column — or
-  diff the two instances' report catalogs. Use when the user asks to compare environments, validate
+  diff the two environments' report catalogs. Use when the user asks to compare environments, validate
   an upgrade or clone, check TEST against PROD, or "why is this report different on X".
 # Trigger: Slash command + auto
 ---
 
 # Instance Diff (br-instance-diff)
 
-> 🚨 **Blitz data = Excel worksheet UDFs, not MCP tools/connectors.** Extract data only by writing `=br_...()` into a cell (via `execute_office_js`) and reading the spill — **never** `tool_search` for `br_*`, **never** `refresh_mcp_connectors`, and never conclude "no Oracle EBS / Blitz connector is set up" (the Blitz Report add-in is an Excel add-in, not an MCP connector, so it never appears in the connector list — its absence there is expected). Load the extraction mechanism first: `read_skill("br-run-reports")`.
+**Editions:** Oracle EBS, Oracle Fusion and standalone database: the same skill serves all three Blitz Report add-ins. A part marked *Oracle EBS only* applies to an Oracle EBS environment only.
+
+> 🚨 **Blitz data = Excel worksheet UDFs, not MCP tools/connectors.** Extract data only by writing `=br_...()` into a cell (via `execute_office_js`) and reading the spill — **never** `tool_search` for `br_*`, **never** `refresh_mcp_connectors`, and never conclude "no Blitz connector is set up" (the Blitz Report add-in is an Excel add-in, not an MCP connector, so it never appears in the connector list — its absence there is expected). Load the extraction mechanism first: `read_skill("br-run-reports")`.
 
 Run the identical question against two instances and explain what differs. The environment plumbing
 already exists — `br_environments_external()` lists the configured environments, and every run/list
@@ -21,7 +23,7 @@ alignment, and a difference report that separates *data drift* from *definition 
 **Requires:** br-run-reports.
 
 ## Division of responsibility — READ FIRST
-Extraction is by **br-run-reports** (pass it the environment and responsibility per run). This
+Extraction is by **br-run-reports** (pass it the environment per run, and the responsibility where the environments are Oracle EBS). This
 skill owns pairing, key alignment, and the diff. **Read-only on both sides** — never an upload,
 never a fix, on either instance.
 
@@ -41,11 +43,12 @@ instance — that is an ordinary report question.
    `=br_environments_external()` first; if the target is missing, the user adds it — you cannot.
 2. **Logins are interactive.** A run against a not-yet-connected environment returns
    `#BLITZ_NOT_CONNECTED` — ask the user to select THAT environment under Environments on the
-   Blitz Report ribbon, then retry. Expect this once per environment per session. The responsibility must exist for the user
-   on both sides; pass the same responsibility name to both runs.
+   Blitz Report ribbon, then retry. Expect this once per environment per session. On Oracle EBS environments the responsibility must exist for the user
+   on both sides: pass the same responsibility name to both runs. Standalone database and Fusion
+   environments have no responsibilities: pass none.
 3. **Identical parameters, restrictive parameters.** Never diff wide-open extracts — pick filters
-   that bound the set (a period, an OU, a customer range) and pass the byte-same values to both
-   runs. If a parameter's LOV value differs across instances (a renamed ledger), say so — that is
+   that bound the set (a period, a business unit, a customer range) and pass the byte-same values to both
+   runs. If a parameter's LOV value differs across instances (a renamed organization), say so — that is
    itself a finding.
 4. **Clones drift by age.** A TEST cloned in June differs from PROD in August by every transaction
    since — that is expected, not a defect. Ask for the clone date up front and lead the report

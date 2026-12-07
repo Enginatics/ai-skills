@@ -1,7 +1,7 @@
 # Template for a generated skill
 
 Copy this file text, replace every `<...>`, delete the lines that do not apply (marked *optional*
-or *action skills only*). Keep the fixed sentences unchanged: they are what makes the skill run the
+or *action skills only*; action skills are Oracle EBS only). Keep the fixed sentences unchanged: they are what makes the skill run the
 same way on Claude in Excel and Copilot in Excel. Use single quotes or backticks, never a double
 quote character, in the generated text.
 
@@ -9,14 +9,16 @@ quote character, in the generated text.
 ---
 name: <skill-name>
 description: >
-  <What it does, in Oracle EBS terms, one sentence>. Use when the user asks '<prompt 1>',
-  '<prompt 2>', or <trigger phrases in their words>. <Writes nothing to Oracle EBS. |
+  <What it does, in the user's business terms, one sentence>. Use when the user asks '<prompt 1>',
+  '<prompt 2>', or <trigger phrases in their words>. <Writes nothing to the connected environment. |
   WRITES to Oracle EBS after two confirmations.>
 ---
 
 # <Title> (<skill-name>)
 
-> 🚨 **Blitz data = Excel worksheet UDFs, not MCP tools/connectors.** Extract data only by writing `=br_...()` into a cell (via `execute_office_js`) and reading the spill — **never** `tool_search` for `br_*`, **never** `refresh_mcp_connectors`, and never conclude 'no Oracle EBS / Blitz connector is set up' (the Blitz Report add-in is an Excel add-in, not an MCP connector, so it never appears in the connector list — its absence there is expected). Load the extraction mechanism first: `read_skill('br-run-reports')`.
+**Editions:** <Oracle EBS, Oracle Fusion and standalone database: the same skill serves all three Blitz Report add-ins. | Oracle EBS only. It reads Oracle EBS reports, which Oracle Fusion and standalone database environments do not have. When its first report is not found and the environment has no responsibilities, the add-in is connected to one of those: tell the user this skill needs Oracle EBS and stop; br-run-reports still answers the question from that environment's own reports.>
+
+> 🚨 **Blitz data = Excel worksheet UDFs, not MCP tools/connectors.** Extract data only by writing `=br_...()` into a cell (via `execute_office_js`) and reading the spill — **never** `tool_search` for `br_*`, **never** `refresh_mcp_connectors`, and never conclude 'no Blitz connector is set up' (the Blitz Report add-in is an Excel add-in, not an MCP connector, so it never appears in the connector list — its absence there is expected). Load the extraction mechanism first: `read_skill('br-run-reports')`.
 
 > **Performance:** read `br-analytics-standards` at the start of every run. Every pipeline step
 > follows those rules: one workbook operation per step, no mid-pipeline verification reads.
@@ -28,12 +30,12 @@ scoring and the verdict; br-run-reports does extraction<; br-data-dashboard the 
 
 ## Division of responsibility — READ FIRST
 **You do NOT run Blitz reports yourself.** All extraction is done by **br-run-reports** (it owns
-connection, responsibility, the run and the completion check). Never call `br_*` functions, and
+connection, the responsibility on Oracle EBS, the run and the completion check). Never call `br_*` functions, and
 never read or rename the result sheet until the extraction is confirmed complete.
 **Never delete a worksheet**: a deletion by the assistant can crash Excel. Clear and hide a scratch
 sheet when you are done with it; on a re-run, rename the sheets it replaces with the suffix `_old`
 and hide them.
-<This skill is read-and-recommend only: it never changes Oracle EBS data. | This skill changes
+<This skill is read-and-recommend only: it never changes data in the environment. | This skill changes
 Oracle EBS data only through **br-run-uploads**, only on the confirmed rows, and only after the
 two confirmations below.>
 
@@ -88,14 +90,14 @@ The summary sheet shows these values under 'Assumptions'.
 
 ## Degradation rules
 - `<Report Name>` returns no rows → <say so and stop | fall back to `<Report Name>` and say so>.
-- A required input is missing → ask; never guess an organization, ledger or period.
+- A required input is missing → ask; never guess an organization, a ledger, a period or a date range.
 - The user declines an optional stage → the sheets so far are the deliverable; never nag.
 
 ## Talk in the user's language
 Say '<the business action>' and name reports by their names; never name worksheet functions, the
 helper sheet or trigger cells.
 
-## Action step (action skills only)
+## Action step (action skills only; Oracle EBS only)
 7. **Propose → confirmation 1.** List the rows to change with count, amounts and <key field>;
    ask 'Fill the <Upload Name> grid for these <n> rows (<amount>)?'. Nothing is written yet.
 8. **Fill and validate.** br-run-uploads downloads `<Upload Name>` for <scope>, writes only

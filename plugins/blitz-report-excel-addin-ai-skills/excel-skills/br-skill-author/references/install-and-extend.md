@@ -35,16 +35,17 @@ not in the Excel pane.
 4. In the Claude pane in Excel, type / to see the skill, or ask the first example prompt.
 
 ## First run and what to fix
-Open a new workbook, connect the Blitz Report add-in to the environment with the responsibility the
-skill needs, and ask the first example prompt from the description.
+Open a new workbook, connect the Blitz Report add-in to the environment (on Oracle EBS, with the
+responsibility) the skill needs, and ask the first example prompt from the description.
 - The skill did not fire: name it (`@<skill-name> ...` in Copilot, `/` in the Claude pane), then
   sharpen the description with the words the user actually used.
 - A report was not found: the name in the `Reports used` table differs from the library; copy the
   exact name from the add-in's report list.
 - A parameter was rejected: its spelling differs from the run screen; copy it from the parameter
   list of the report.
-- Zero rows: the responsibility has no access to the organization, operating unit or ledger, or a
-  date parameter defaulted to today; set the input explicitly or switch responsibility.
+- Zero rows: the filters match nothing, or a date parameter defaulted to today; set the input
+  explicitly. On an Oracle EBS environment the responsibility may also lack access to the
+  organization, operating unit or ledger: switch it.
 - The summary does not tie: a column header in a formula is not the header on the raw sheet.
 Every fix is an edit of SKILL.md followed by Refresh (Copilot), or for Claude by deleting the skill
 under Customize > Skills (the ... menu next to its switch) and uploading the new zip.
@@ -57,7 +58,7 @@ under Customize > Skills (the ... menu next to its switch) and uploading the new
    pipeline where they differ), every value under `CONFIG`, output sheet names and order, the
    narrative, the scope (a date window, an organization, a category).
 3. Keep as they are: the data banner, the division of responsibility, the delegation to
-   br-run-reports, and for action skills the two confirmations and the single column the skill
+   br-run-reports, the Editions line, and for action skills (Oracle EBS only) the two confirmations and the single column the skill
    writes.
 4. The user's own report must carry the parameters the pipeline passes and the columns it reads;
    check both with the report's parameter list and a short run before changing the table.
