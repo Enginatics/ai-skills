@@ -132,8 +132,9 @@ matching name, then re-run. Step 1 below is for when you do NOT already have the
      returns nothing even though the report runs fine. When a lookup is empty/errors: use the value
      you already have (or the obvious format), run the report, and let the server validate it. Only
      ask the user when it's a `Must Set?=Yes` value you genuinely cannot infer **and** the lookup
-     gave you nothing. Put each lookup in its **own clear cell with empty space below/right** so the
-     spilled list doesn't collide (`#SPILL!`) with other helper formulas.
+     gave you nothing. Give each spilling helper formula its own block, side by side in one row
+     20 columns apart (`A1`, `U1`, `AO1`, …): a parameter list spills nine columns wide and lists run
+     long, and two spills that meet both show `#SPILL!`.
 
 3. **Run it.** On `blitz_`, in an empty cell write:
    `=br_run_report_external("<Report Name>","<params>")`
@@ -148,6 +149,9 @@ matching name, then re-run. Step 1 below is for when you do NOT already have the
      ribbon — pass a template explicitly if you need a different column set.
    - The cell returns `BLITZ_RUNNING: ...`. The add-in authenticates, runs the report, and creates a
      **new sheet** named after the report, populated with the data.
+   - **One run at a time.** While a run is in flight, a new run formula returns `BLITZ_RUNNING: a run
+     is already in progress ...` and starts nothing. Start the next report only after the status
+     shows `DONE` or `ERROR`.
    - **Write the run formula and read its `BLITZ_RUNNING` return in the SAME operation batch, then
      immediately replace that formula cell's content with a plain text note (or clear it) in your
      next operation.** A separate read of the still-present formula can itself force a second
@@ -180,6 +184,10 @@ matching name, then re-run. Step 1 below is for when you do NOT already have the
      that the add-in's background write and this automation can interfere (a known add-in
      limitation) rather than polling forever.
    Wait until it says `DONE` before reading results.
+   - `DONE: 0 rows` can still leave a new sheet with headers only, which the status does not name:
+     it is the workbook's last sheet, named after the report. Hide it (never delete it) before the
+     next run, and do not run the same parameters again: change one only for a reason you can
+     name.
 
 5. **Analyze.** Open the new sheet and read the data. **The sheet layout is fixed and
    deterministic — do not probe for it:**

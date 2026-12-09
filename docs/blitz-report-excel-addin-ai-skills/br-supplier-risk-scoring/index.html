@@ -1,118 +1,290 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Supplier Risk Scoring - Blitz Report Excel Add-in Skills</title><meta name="description" content="Score Oracle EBS suppliers on risk in Excel: have the br-run-reports skill extract spend, holds, price variance and delivery history, then combine dependency, reliability, price stability and anomaly signals into a ranked supplier risk register with a named driver per supplier.">
+<title>Supplier Risk Scoring - Blitz Report Excel Add-in Skills</title><meta name="description" content="Score suppliers on risk in Excel from Oracle EBS, Oracle Fusion or the organisation&#x27;s own database reports: open invoice holds, price variances against purchase orders, supplier bank account changes, credit and debit memos and, optionally, delivery performance become one 0-100 score per supplier wit">
 <link rel="canonical" href="https://www.enginatics.com/ai-skills/br-supplier-risk-scoring/"><meta property="og:type" content="website"><meta property="og:site_name" content="Enginatics AI Skills">
-<meta property="og:title" content="Supplier Risk Scoring - Blitz Report Excel Add-in Skills"><meta property="og:description" content="Score Oracle EBS suppliers on risk in Excel: have the br-run-reports skill extract spend, holds, price variance and delivery history, then combine dependency, reliability, price stability and anomaly signals into a ranked supplier risk register with a named driver per supplier."><meta property="og:url" content="https://www.enginatics.com/ai-skills/br-supplier-risk-scoring/">
+<meta property="og:title" content="Supplier Risk Scoring - Blitz Report Excel Add-in Skills"><meta property="og:description" content="Score suppliers on risk in Excel from Oracle EBS, Oracle Fusion or the organisation&#x27;s own database reports: open invoice holds, price variances against purchase orders, supplier bank account changes, credit and debit memos and, optionally, delivery performance become one 0-100 score per supplier wit"><meta property="og:url" content="https://www.enginatics.com/ai-skills/br-supplier-risk-scoring/">
 <link rel="stylesheet" href="../../assets/site.css"></head>
 <body><header><div class="in"><a class="brand" href="../../">Enginatics AI Skills</a>
 <nav><a href="../../blitz-report-ai-skills/">Developers</a><a href="../../blitz-report-excel-addin-ai-skills/">Excel</a><a href="https://www.enginatics.com/">Blitz Report</a></nav></div></header>
 <main>
-<div data-src='https://github.com/enginatics/ai-skills/blob/main/plugins/blitz-report-excel-addin-ai-skills/excel-skills/br-supplier-risk-scoring/'><p class='crumbs'><a href='../'>Blitz Report Excel Add-in Skills</a> / Purchasing</p><h1>Supplier Risk Scoring</h1><p class='name'>br-supplier-risk-scoring</p><p class='lead'>Score Oracle EBS suppliers on risk in Excel: have the br-run-reports skill extract spend, holds, price variance and delivery history, then combine dependency, reliability, price stability and anomaly signals into a ranked supplier risk register with a named driver per supplier.</p><h2>When to use</h2><p>Use when the user asks which suppliers are risky, supplier risk review, vendor scorecard, supplier dependency/concentration, or who to review before contract renewal.</p><h2>Install</h2><p><a class='btn' href='https://github.com/enginatics/ai-skills/raw/main/plugins/blitz-report-excel-addin-ai-skills/zips/br-supplier-risk-scoring.zip'>Download br-supplier-risk-scoring.zip</a></p><p>Claude in Excel: upload the zip under Customize &gt; Skills &gt; Create skill. Microsoft 365 Copilot in Excel: copy the <a href='https://github.com/enginatics/ai-skills/tree/main/plugins/blitz-report-excel-addin-ai-skills/excel-skills/br-supplier-risk-scoring'>skill folder</a> into <code>Documents/Copilot/Microsoft Excel/Skills</code> in your OneDrive. Or install <code>blitz-report-excel-addin-ai-skills</code> in Claude Code and run <code>/blitz-report-excel-addin-ai-skills:excel-skills-setup</code>.</p><p>Requires Blitz Report and the Blitz Report Excel add-in, connected to your Oracle EBS instance.</p><h2>Blitz Reports used</h2><ul class='reports'><li><a href='https://www.enginatics.com/reports/ap-invoice-on-hold/'>AP Invoice on Hold</a></li><li><a href='https://www.enginatics.com/reports/ap-invoices-and-lines/'>AP Invoices and Lines</a></li><li><a href='https://www.enginatics.com/reports/ap-supplier-upload/'>AP Supplier Upload</a></li><li><a href='https://www.enginatics.com/reports/ap-suppliers/'>AP Suppliers</a></li><li><a href='https://www.enginatics.com/reports/po-invoice-price-variance/'>PO Invoice Price Variance</a></li></ul><p><a href='https://github.com/enginatics/ai-skills/tree/main/plugins/blitz-report-excel-addin-ai-skills/excel-skills/br-supplier-risk-scoring'>View source on GitHub</a></p><h2>Skill contents</h2><section id='file-skill-md'><h3 class='fname'>SKILL.md</h3><pre class='md'># Supplier Risk Scoring (br-supplier-risk-scoring)
+<div data-src='https://github.com/enginatics/ai-skills/blob/main/plugins/blitz-report-excel-addin-ai-skills/excel-skills/br-supplier-risk-scoring/'><p class='crumbs'><a href='../'>Blitz Report Excel Add-in Skills</a> / Purchasing</p><h1>Supplier Risk Scoring</h1><p class='name'>br-supplier-risk-scoring</p><p class='lead'>Score suppliers on risk in Excel from Oracle EBS, Oracle Fusion or the organisation&#x27;s own database reports: open invoice holds, price variances against purchase orders, supplier bank account changes, credit and debit memos and, optionally, delivery performance become one 0-100 score per supplier with the reasons behind it, ranked as a review list. Read-only.</p><h2>When to use</h2><p>Use when the user asks which suppliers are risky, for a supplier risk review or vendor scorecard, which suppliers to check before a payment run or contract renewal, or to combine holds, variances, deliveries and bank changes per supplier. - party-name-normalisation</p><h2>Install</h2><p><a class='btn' href='https://github.com/enginatics/ai-skills/raw/main/plugins/blitz-report-excel-addin-ai-skills/zips/br-supplier-risk-scoring.zip'>Download br-supplier-risk-scoring.zip</a></p><p>Claude in Excel: upload the zip under Customize &gt; Skills &gt; Create skill. Microsoft 365 Copilot in Excel: copy the <a href='https://github.com/enginatics/ai-skills/tree/main/plugins/blitz-report-excel-addin-ai-skills/excel-skills/br-supplier-risk-scoring'>skill folder</a> into <code>Documents/Copilot/Microsoft Excel/Skills</code> in your OneDrive. Or install <code>blitz-report-excel-addin-ai-skills</code> in Claude Code and run <code>/blitz-report-excel-addin-ai-skills:excel-skills-setup</code>.</p><p>Requires Blitz Report and the Blitz Report Excel add-in, connected to your Oracle EBS instance.</p><h2>Blitz Reports used</h2><ul class='reports'><li><a href='https://www.enginatics.com/reports/ap-invoice-on-hold/'>AP Invoice on Hold</a></li></ul><p><a href='https://github.com/enginatics/ai-skills/tree/main/plugins/blitz-report-excel-addin-ai-skills/excel-skills/br-supplier-risk-scoring'>View source on GitHub</a></p><h2>Skill contents</h2><p class='files'><a href='#file-skill-md'>SKILL.md</a><a href='#file-references-party-name-normalisation-md'>references/party-name-normalisation.md</a><a href='#file-references-scoring-md'>references/scoring.md</a><a href='#file-references-sources-md'>references/sources.md</a></p><section id='file-skill-md'><h3 class='fname'>SKILL.md</h3><pre class='md'># Supplier Risk Scoring (br-supplier-risk-scoring)
 
-**Editions:** Oracle EBS only. It reads Oracle EBS reports, which Oracle Fusion and standalone database environments do not have. When its first report is not found and the environment has no responsibilities, the add-in is connected to one of those: tell the user this skill needs Oracle EBS and stop; br-run-reports still answers the question from that environment&#x27;s own reports.
+**Editions:** Oracle EBS, Oracle Fusion and standalone database: the same skill serves all three Blitz Report add-ins. Oracle EBS and Oracle Fusion run the reports of `references/sources.md`; on a standalone database the section *On a standalone database* finds the organisation&#x27;s own reports.
 
-&gt; 🚨 **Blitz data = Excel worksheet UDFs, not MCP tools/connectors.** Extract data only by writing `=br_...()` into a cell (via `execute_office_js`) and reading the spill — **never** `tool_search` for `br_*`, **never** `refresh_mcp_connectors`, and never conclude &quot;no Oracle EBS / Blitz connector is set up&quot; (the Blitz Report add-in is an Excel add-in, not an MCP connector, so it never appears in the connector list — its absence there is expected). Load the extraction mechanism first: `read_skill(&quot;br-run-reports&quot;)`.
+&gt; 🚨 **Blitz data = Excel worksheet UDFs, not MCP tools/connectors.** Extract data only by writing `=br_...()` into a cell (via `execute_office_js`) and reading the spill — **never** `tool_search` for `br_*`, **never** `refresh_mcp_connectors`, and never conclude &quot;no Blitz connector is set up&quot; (the Blitz Report add-in is an Excel add-in, not an MCP connector, so it never appears in the connector list — its absence there is expected). Load the extraction mechanism first: `read_skill(&quot;br-run-reports&quot;)`.
 
+&gt; **Performance:** read `br-analytics-standards` at the start of every run. Target: under 15
+&gt; minutes, most of it waiting for the four or five report runs.
 
-&gt; **Performance:** Read `br-analytics-standards` at the start of every run
-&gt; (`read_skill(&quot;br-analytics-standards&quot;)`). All pipeline steps must follow those rules.
-&gt; Target runtime: under 10 minutes (multiple extracts).
+Produce a ranked supplier risk list in one workbook. br-run-reports runs the reports; this skill
+owns the run order, the scoring model and the output sheets. **Read-and-recommend only**: it never
+holds a supplier, changes a site or blocks a payment.
 
-Produce a ranked supplier risk register in one workbook. You own the scoring model and the
-register; br-run-reports does extraction, **br-rfm-analysis** the spend-pattern segmentation,
-**br-anomaly-detection** the invoice-anomaly scan, br-data-dashboard the build. Run steps in order,
-keeping intermediate sheets.
-
-**Requires:** br-run-reports, br-rfm-analysis, br-anomaly-detection, br-data-dashboard.
-
-## Division of responsibility — READ FIRST
-**You do NOT run Blitz reports yourself.** Extraction is by **br-run-reports**; never call `br_*`
-functions or touch a result sheet mid-run. **Read-and-recommend only** — this skill never holds a
-supplier, changes sites, or blocks POs; it scores and routes to review.
-
-## 🚨 A score is a review queue, not a verdict
-This model sees only EBS transaction history — no financials, sanctions, ESG or news. A high score
-means *look at this supplier*, never *this supplier is failing*. Say so on the dashboard, and never
-auto-derive an action from the score.
+## A score is a review queue, not a verdict
+The model sees only transaction history in the organisation&#x27;s own system: no financials, sanctions,
+news or ESG data. A high score means *look at this supplier*, never *this supplier is failing*. Say
+so on the dashboard, and never derive an action from the score.
 
 ## When to use
-&quot;Which suppliers are risky&quot;, &quot;supplier risk assessment&quot;, &quot;vendor scorecard&quot;, &quot;how dependent are we
-on X&quot;, &quot;who should procurement review this quarter&quot;. For duplicate payments specifically, use
-**br-ap-duplicate-payments**; for holds, **br-ap-holds-analysis**.
+&quot;Which suppliers are risky&quot;, &quot;supplier risk review&quot;, &quot;vendor scorecard&quot;, &quot;which suppliers should we
+check before the payment run&quot;. Holds alone: **br-ap-holds-analysis**; duplicate payments:
+**br-ap-duplicate-payments**.
 
 ## Inputs
-- **Operating Unit** — required. **Lookback window** — default 12 months (spend/history);
-  the window drives extract size, so confirm it before a big pull.
+- **Scope**: operating units (Oracle Fusion: business units). Optional: when the user names none,
+  the holds run sets it (Step 2).
+- **Window**: the 12 months up to today for invoices, price variances, bank account changes and
+  deliveries; holds are the ones open today. Use another window only when the user names one.
 
-## Step 0 — Analysis depth  *(one `ask_user_question`, before any extraction)*
-Delivery performance costs an extra extract and is empty at sites not using supplier scheduling —
-ask once, nothing pre-selected:
-- **Standard** — spend, holds, price variance (3 extracts).
-- **+ Delivery performance** — adds the on-time-delivery extract.
-Skip the question when the request implies it (&quot;delivery risk&quot; → include; &quot;quick look&quot; → Standard).
+## Step 0 — Delivery performance  *(one question, only when needed)*
+Delivery is an extra run and is empty where receipts are not entered. Ask once, nothing
+preselected: **Standard** (holds, invoices, price variances, bank account changes) or
+**+ Delivery performance**. Skip the question when the request settles it (&quot;delivery risk&quot; →
+include, &quot;quick look&quot; → Standard).
 
-## Reports used (authoritative names — do NOT broad-search for them)
-Pass the **documented name directly**; search only on `#BLITZ_REPORT_NOT_FOUND`.
+## Step 1 — Edition and earlier runs
+1. Sheets `Src_*` from an earlier run of this skill: when the user asks for a refresh, rename every
+   sheet of that run (`Src_*`, `Supplier Risk`, `Supplier Metrics`, `Scoring Model`) with the suffix
+   `_old` and hide it; the new `Scoring Model` takes over the inputs of `Scoring Model_old`.
+   Otherwise reuse the sheets and go to Step 3.
+2. `=br_report_params_external(&quot;AP Invoice on Hold&quot;)`: a `Business Unit` parameter means Oracle
+   Fusion, `Operating Unit` Oracle EBS, `#BLITZ_REPORT_NOT_FOUND` a standalone database (section
+   below). Read `references/sources.md` for that edition&#x27;s reports, parameters and columns.
 
-| Report (exact name) | Run with | Feeds |
+## Step 2 — Run the reports, one at a time
+The add-in runs one report at a time: a run started while another is in flight is refused and
+starts nothing. Run in this order, each only after the previous one reported `DONE` or `ERROR`:
+holds, invoices, price variances, bank account changes, delivery (if chosen).
+- Use the exact names and parameters of `references/sources.md`; search only on
+  `#BLITZ_REPORT_NOT_FOUND`, and then only for that one source.
+- **Holds first, for the scope.** Without a scope from the user, run the holds report across the
+  whole access (`references/sources.md`); the operating units or business units in its output are
+  the scope of every later run. Tell the user in one line which ones you use. No holds and no scope
+  named: ask for the scope.
+- After `DONE: &lt;n&gt; rows on sheet &#x27;&lt;name&gt;&#x27;`, rename that sheet to its `Src_` name at once, so the
+  next run cannot collide with it.
+- `DONE: 0 rows` can still leave a new sheet with headers only, which the status does not name: it
+  is the workbook&#x27;s last sheet, named after the report. Rename it `&lt;Src name&gt;_empty`, hide it, and
+  record the source as *no rows*. Never run the same parameters again.
+- `ERROR: &lt;message&gt;`: run once more only when the message names a parameter you can correct;
+  otherwise record the source as *not scored (report error)* and go on.
+
+## Step 3 — Build the scorecard with formulas
+Build three sheets whose formulas read the `Src_` sheets and the inputs on `Scoring Model`, so an
+edited weight re-scores at once (formula patterns: `references/scoring.md`). Write each sheet in one
+call; charts in a second.
+1. **`Scoring Model`**: the CONFIG below as an input table, the hold codes found in `Src_Holds` with
+   their severity, which sources are *scored*, *no rows* or *not scored*, and the reconciliation
+   checks (Validation).
+2. **`Supplier Metrics`**: one row per supplier, the union of the supplier names of every source
+   (a formula, never a typed list), with its measures, the five component scores, the total score,
+   the band and the reasons line.
+3. **`Supplier Risk`** at position 0, active: suppliers scored, High/Medium/Low counts, the maximum
+   score the scored components allow, the 15 highest suppliers with score, band and reasons, a chart
+   of the bands, the window and scope, and the review-queue line.
+
+## CONFIG — scoring model (inputs on `Scoring Model`)
+Each component scores 0-100 from two or three measures (equal shares unless stated); a measure at
+its cap scores 100. Total = Σ weight × component ÷ 100.
+
+| Component | Weight | Measures (cap) |
 |---|---|---|
-| `AP Invoices and Lines` | OU + Invoice Date window | Spend, frequency, recency per supplier — the RFM base. **The heaviest extract**: restrict to the window, header-level template if offered. |
-| `AP Invoice on Hold` | OU | Holds count/aging per supplier — the friction signal. |
-| `PO Invoice Price Variance` | OU + date window | Price instability per supplier. |
-| `AP Suppliers` | (site filters as offered) | Master data: sites, terms, inactive flags — and the register&#x27;s display names. |
-| `PO Vendor Service Performance Analysis` *(optional — Step 0)* | OU + window | Delivery performance. **If empty/not found, score without it and say so** — never fake a delivery score. |
+| Holds | 30 | invoices on hold ÷ invoices in the window (25%); hold severity points (10) |
+| Price variance | 20 | highest invoice price above PO price, in % (50%); variance lines (10) |
+| Bank account changes | 20 | material changes (4); rejected or withdrawn change requests (4) |
+| Delivery | 20 | late share of received quantity (50%); past due or undelivered share of ordered quantity (25%); rejected and returned share of received quantity (10%) |
+| Credit and debit memos | 10 | credit memos, debit memos and prepayments ÷ invoices (2%) |
 
-## CONFIG — scoring model (edit weights to the customer)
-Score 0–100 per supplier = weighted sum of four 0–25 components:
+- Hold severity per open hold: 3 for supplier, price and quality holds, 2 for supplier site holds and
+  quantity ordered or received holds, 1 for the rest (`references/sources.md`, Hold severity).
+- Bands: **High ≥ 40, Medium ≥ 20**, else Low. The reasons line names every component scoring 25 or
+  more, with its numbers (&quot;4 of 18 invoices on hold, 2 price holds&quot;).
+- A rate needs at least **5 invoices** in the window; below that its measure scores 0 and the reasons
+  line says &quot;few invoices&quot;.
+- Expense reports are left out of every count. Amounts are not scored: invoices come in several
+  currencies, so counts and ratios only.
+- A component whose source is *no rows* or *not scored* reads so on every supplier, and the total is
+  out of the weights scored (&quot;out of 80&quot;): say so, never rescale silently. A supplier absent from a
+  scored source scores 0 there; absence of data is not low risk, and the dashboard says so.
 
-| Component | Source | High-risk signal |
-|---|---|---|
-| **Dependency** | Invoice spend | Share of OU spend (concentration), single-site supplier for that spend |
-| **Friction** | Holds | Holds per 100 invoices, aged holds outstanding |
-| **Price instability** | IPV | Variance $ / spend ratio, worsening trend across the window |
-| **Anomaly** | br-anomaly-detection over the supplier&#x27;s invoices | Outlier amounts, round-number clusters, duplicate-shaped patterns |
+## On a standalone database
+There are no Oracle EBS or Oracle Fusion reports: use the organisation&#x27;s own.
+1. Find a report per source with **br-report-finder** (library loaded once): supplier invoices with
+   their type, invoices held from payment, invoice price against order price, supplier bank account
+   changes, receipts against order lines (delivery add-on). Ask once, in one question, which report
+   serves each source; a source without one is *not scored*. Without an invoice report, say which
+   reports the model needs and stop.
+2. Run each confirmed report for the window, read its headers, and map its columns by meaning to the
+   measures of the CONFIG; list the mapping on `Scoring Model`. Ask only when a column a measure
+   needs cannot be identified. A component with only some of its measures scores on those.
+3. Supplier names differ between systems: match them by their normalised form
+   (`references/party-name-normalisation.md`).
 
-*(With delivery data: reweight to five components × 20; late-delivery rate is the fifth.)*
-Band: **High ≥ 70, Medium 40–69, Low &lt; 40.** Every High supplier must carry a one-line **driver**
-(&quot;82% of spend in one site&quot;, &quot;14 aged holds&quot;, …) — a number with no reason is not reportable.
-Exclusions: intercompany suppliers, employees-as-suppliers, one-time suppliers under the $ floor
-(default $10k window spend).
+## Narrative  *(≤ 5 bullets)*
+The highest supplier and its reasons, how many suppliers each component flags, the sources that
+were *no rows* or *not scored* and what that means for the total, and the first review to make.
 
-### Output sheets &amp; tab order (left to right)
-`Supplier_Risk` (dashboard, first), `Risk_Register` (every scored supplier), `AP_Invoices`,
-`AP_Holds`, `PO_IPV`, `AP_Suppliers`, [`PO_Delivery`] (last).
+## Validation  *(one read at the end)*
+On `Scoring Model`: invoices counted = rows of `Src_Invoices` without expense reports; invoices on
+hold = distinct invoices of `Src_Holds`; variance lines, bank account changes and delivery rows = the
+rows of their sheets; every supplier name of a source appears on `Supplier Metrics`. Every High
+supplier has a reasons line. Clear and hide the helper sheet `blitz_`.
 
-## Pipeline
-1. **Extract — DELEGATE.** br-run-reports runs the Step-0 report set → their sheets. Wait for each;
-   the invoice extract is the long pole.
-2. **Anchor.** Supplier count, total window spend, holds count, IPV total $. Record per-sheet row
-   counts.
-3. **Segment  *(delegate to br-rfm-analysis if it fires; else inline)*.** RFM over the invoice
-   extract keyed on supplier — recency of activity, invoice frequency, monetary spend. Keep the
-   segment per supplier for the register.
-4. **Anomaly scan  *(delegate to br-anomaly-detection if it fires; else inline)*.** Over the
-   invoice extract grouped by supplier; carry each supplier&#x27;s anomaly count + worst finding.
-5. **Score  *(single `execute_office_js` call)*.** Join holds, IPV, (delivery), segments and
-   anomalies per supplier; apply CONFIG; write `Risk_Register` in one `.values =` call: supplier,
-   number, band, score, the four component scores, the driver line, window spend, segment.
-6. **Dashboard *(single call; charts second)*** (delegate to br-data-dashboard if it fires; else
-   inline). KPI cards (High count, spend at High, top concentration), band distribution and
-   spend-vs-score charts, top-10 High table with drivers. NEW sheet at **position 0**; don&#x27;t rename
-   report sheets; no multi-row `copyToRange`; clear strays; widen amount columns. Carry the &quot;review
-   queue, not a verdict&quot; line on the dashboard itself.
-7. **Narrative.** ≤5 bullets: the top risk and its driver, the concentration headline, any
-   systemic pattern, recommended first review. If delivery was skipped, label the model
-   &quot;excl. delivery&quot; — an unscored dimension must read as *not scored*, never as clean.
-8. **Arrange tabs + final validation.** Order per CONFIG; `Supplier_Risk` active. **One permitted
-   verification read:** register band counts and total spend tie to the Step-2 anchor.
+Talk in the user&#x27;s language: suppliers, holds, scores, never function or helper sheet names.</pre></section><section id='file-references-party-name-normalisation-md'><h3 class='fname'>references/party-name-normalisation.md</h3><pre class='md'># Normalising a party name for comparison
 
-## Validation
-Every High has a driver; excluded suppliers listed, not silently dropped; component sources absent
-on the instance shown as &quot;not scored&quot;; register ties to raws.
+Two names are the same party name when their normalised forms are equal. The formula (Excel 365,
+the name in A2) upper-cases the name, cuts it at `(FORMERLY`, `(FORMALLY` or `(EARLIER`, removes
+`M/S`, turns `&amp;` into `AND`, drops apostrophes, turns `. , - / ( )` into spaces and drops the
+legal-form words:
 
-## Closed-loop (roadmap, not executed here)
-Findings route to procurement review; supplier-master fixes to the AP Supplier Upload; hold
-follow-ups to br-ap-holds-analysis. This skill scores; a human decides.</pre></section></div>
+```
+=LET(s,&quot; &quot;&amp;UPPER(A2)&amp;&quot; &quot;,
+ t,IFERROR(TEXTBEFORE(s,{&quot;(FORMERLY&quot;,&quot;(FORMALLY&quot;,&quot;(EARLIER&quot;}),s),
+ r,{&quot; M/S.&quot;,&quot; &quot;;&quot; M/S &quot;,&quot; &quot;;&quot;&amp;&quot;,&quot; AND &quot;;&quot;.&quot;,&quot; &quot;;&quot;,&quot;,&quot; &quot;;&quot;-&quot;,&quot; &quot;;&quot;/&quot;,&quot; &quot;;&quot;(&quot;,&quot; &quot;;&quot;)&quot;,&quot; &quot;;&quot;&#x27;&quot;,&quot;&quot;},
+ c,REDUCE(t,SEQUENCE(ROWS(r)),LAMBDA(a,i,SUBSTITUTE(a,INDEX(r,i,1),INDEX(r,i,2)))),
+ w,TEXTSPLIT(TRIM(c),&quot; &quot;),
+ k,FILTER(w,ISNA(XMATCH(w,{&quot;PRIVATE&quot;,&quot;PVT&quot;,&quot;LIMITED&quot;,&quot;LTD&quot;,&quot;LLP&quot;,&quot;MS&quot;,&quot;MESSRS&quot;,&quot;THE&quot;,&quot;CO&quot;,&quot;COMPANY&quot;,&quot;CORPORATION&quot;,&quot;CORP&quot;,&quot;INC&quot;})),&quot;&quot;),
+ TEXTJOIN(&quot; &quot;,TRUE,k))
+```
+
+Examples: `M/S. Vision Electricals Pvt. Ltd.` → `VISION ELECTRICALS`; `Acme Cables (India) Pvt. Ltd.`
+→ `ACME CABLES INDIA`; `A&amp;B Traders Co.` → `A AND B TRADERS`.
+
+- INDIA stays in the name: it often tells two companies apart.
+- Two different parties with the same normalised name are never a match for each other; they are
+  candidates (in a duplicate check, a duplicate suspect).
+- Beyond equal names, compare the remaining ones yourself: shared distinctive words (not a city,
+  not a common word like INDUSTRIES or TRADERS), initials written out (`A B C` and `ABC`), a group
+  name with a division. Claude may score them in script: word overlap as 2 × shared ÷ (words of A
+  + words of B), and character similarity; 0.90 and clearly ahead of the next name is a
+  suggestion, 0.75 a candidate. Copilot compares the lists itself. A suggestion is shown with its
+  evidence and confirmed by the user, never applied on its own.</pre></section><section id='file-references-scoring-md'><h3 class='fname'>references/scoring.md</h3><pre class='md'># Scorecard formulas (Excel 365)
+
+`&lt;x&gt;` stands for a column&#x27;s data range on its `Src_` sheet, row 3 to the last data row (row 2 holds
+the headers). Inputs are absolute references to the `Scoring Model` cells. Every per-supplier
+column is one formula spilling over the supplier list in `Supplier Metrics!A3#`; a blank or an
+error scores 0 (`IFERROR(--x,0)`), since a blank ranks above every number in a `&gt;n` test.
+
+**Supplier list** (A3), the union of the sources&#x27; supplier names:
+```
+=LET(n,VSTACK(Src_Holds!&lt;tp&gt;,Src_Invoices!&lt;vendor&gt;,Src_PriceVariance!&lt;supplier&gt;,…),
+ k,TRIM(UPPER(n)),SORT(UNIQUE(FILTER(k,k&lt;&gt;&quot;&quot;))))
+```
+A source that is *no rows* or *not scored* is left out of the `VSTACK`.
+
+**Invoices in the window**, expense reports excluded:
+```
+=COUNTIFS(Src_Invoices!&lt;vendor&gt;,A3#,Src_Invoices!&lt;type&gt;,&quot;&lt;&gt;&quot;&amp;&lt;expense report type&gt;)
+```
+
+**Invoices on hold**, each invoice once (the report has one row per hold):
+```
+=LET(p,UNIQUE(HSTACK(Src_Holds!&lt;unit&gt;,TRIM(UPPER(Src_Holds!&lt;tp&gt;)),Src_Holds!&lt;invoice&gt;)),
+ MAP(A3#,LAMBDA(s,SUM(--(INDEX(p,,2)=s)))))
+```
+
+**Hold severity points**, key = `Hold Type` for a supplier site hold, else `Hold Code`, looked up in
+the severity table on `Scoring Model` (1 when not listed):
+```
+=LET(t,TRIM(UPPER(Src_Holds!&lt;tp&gt;)),
+ key,IF(Src_Holds!&lt;hold type&gt;=&quot;Supplier Site Hold&quot;,Src_Holds!&lt;hold type&gt;,Src_Holds!&lt;hold code&gt;),
+ sev,XLOOKUP(key,&lt;severity keys&gt;,&lt;severity values&gt;,1),
+ MAP(A3#,LAMBDA(s,SUM(FILTER(sev,t=s,0)))))
+```
+
+**Highest variance % above PO price** (Oracle Fusion; on Oracle EBS compute the % from the two base
+prices first), reversals left out:
+```
+=LET(t,TRIM(UPPER(Src_PriceVariance!&lt;supplier&gt;)),v,IFERROR(--Src_PriceVariance!&lt;variance percent&gt;,0),
+ ok,Src_PriceVariance!&lt;reversal&gt;&lt;&gt;&quot;Yes&quot;,MAP(A3#,LAMBDA(s,MAX(0,FILTER(v,(t=s)*ok,0)))))
+```
+
+**Measure score**, a value against its cap, 0-100 (never `MIN`, which folds a spill into one
+value); a rate below the minimum invoice count scores 0:
+```
+=100*IF(&lt;measure&gt;#&gt;=&lt;cap&gt;,1,&lt;measure&gt;#/&lt;cap&gt;)
+=IF(&lt;invoices&gt;#&lt;&lt;min invoices&gt;,0,100*IF(&lt;rate&gt;#&gt;=&lt;cap&gt;,1,&lt;rate&gt;#/&lt;cap&gt;))
+```
+
+**Component** = the average of its measure scores. **Total** = Σ weight × component ÷ 100 over the
+scored components; the maximum is the sum of their weights. **Band**:
+`=IF(&lt;total&gt;#&gt;=&lt;high&gt;,&quot;High&quot;,IF(&lt;total&gt;#&gt;=&lt;medium&gt;,&quot;Medium&quot;,&quot;Low&quot;))`.
+
+**Reasons**, the components at or above the reason threshold, each with its numbers:
+```
+=MAP(&lt;holds&gt;#,&lt;invoices on hold&gt;#,&lt;invoices&gt;#,…,LAMBDA(h,ih,inv,…,
+ TEXTJOIN(&quot;; &quot;,TRUE,IF(h&gt;=&lt;reason min&gt;,ih&amp;&quot; of &quot;&amp;inv&amp;&quot; invoices on hold&quot;,&quot;&quot;),…)))
+```</pre></section><section id='file-references-sources-md'><h3 class='fname'>references/sources.md</h3><pre class='md'># Sources per edition
+
+Headers are matched case-insensitively (row 2 of a report sheet). Dates as `YYYY-MM-DD`; a list
+of several values is one multi-value parameter (`Name=A,B,C`). `&lt;scope&gt;` is the list of operating
+units or business units from Step 2, `&lt;from&gt;` the first day of the window, `&lt;to&gt;` today.
+
+## Oracle EBS
+
+| Sheet | Report | Parameters | Columns used |
+|---|---|---|---|
+| `Src_Holds` | `AP Invoice on Hold` | `Operating Unit=&lt;scope&gt;`; with no scope named, every value of the parameter&#x27;s list of values (an omitted Operating Unit takes the user&#x27;s default operating unit) | `Operating Unit`, `Trading Partner`, `Invoice Number`, `Hold Type`, `Hold Code`, `Hold Name` |
+| `Src_Invoices` | `AP Invoice Audit Listing` | `Operating Unit=&lt;scope&gt;`; `Begin Invoice Date=&lt;from&gt;` | `Operating Unit`, `Vendor Name`, `Vendor Number`, `Invoice Number`, `Invoice Date`, `Invoice Type` |
+| `Src_PriceVariance` | `PO Invoice Price Variance` | `Operating Unit=&lt;scope&gt;`; `Ledger` = every value of its list of values (the default is one ledger); `Period From` = the period holding `&lt;from&gt;`, `Period To` = the current period, both as named in their list of values | `Operating Unit`, `Vendor`, `Invoice Num`, `Entry Type`, `Invoice Base Price`, `PO Base Price` |
+| `Src_BankChanges` | `IBY Supplier Bank Account Changes` | `Changed From=&lt;from&gt;`; `Changed To=&lt;to&gt;` | `Supplier`, `Supplier Number`, `Change Date`, `Change`, `Attribute`, `Change Request Status` |
+| `Src_Delivery` | `PO Vendor Service Performance Analysis` | `Operating Unit=&lt;scope&gt;`; `Creation Date From=&lt;from&gt;`; `Creation Date To=&lt;to&gt;` | `Vendor Name`, `Vendor Number`, `Quantity Ordered`, `Quantity Received`, `Quantity Rejected`, `Quantity Past Due`, `Quantity Late` |
+
+- Bank account changes: a material change is a row whose `Change` is `Account Created`,
+  `Account Assigned` or `Change Request`, or `Account Updated` with `Attribute` `Account Number`.
+  The report lists account number changes only where Oracle AuditTrail audits them; otherwise an
+  `Account Updated` row has no `Attribute` and is not material. A rejected request is a
+  `Change Request` row whose `Change Request Status` is `Rejected`, `Change Rejected` or
+  `Verification Failed`; Oracle EBS deletes a request once it is approved or rejected, so say that
+  this measure sees only the requests still on file.
+- Price variance: one row per invoice distribution. Leave out rows whose `Entry Type` is the
+  reversal; variance % = (`Invoice Base Price` − `PO Base Price`) ÷ `PO Base Price` × 100, both in
+  ledger currency.
+- Delivery: one row per purchase order shipment created in the window. Late share = Σ
+  `Quantity Late` ÷ Σ `Quantity Received`; past due share = Σ `Quantity Past Due` ÷ Σ
+  `Quantity Ordered`; rejected share = Σ `Quantity Rejected` ÷ Σ `Quantity Received`. Late is
+  measured against each shipment&#x27;s own receipt tolerance.
+
+## Oracle Fusion
+
+| Sheet | Report | Parameters | Columns used |
+|---|---|---|---|
+| `Src_Holds` | `AP Invoice on Hold` | `Business Unit=&lt;scope&gt;` only when the user named one; otherwise none (all business units) | `Business Unit`, `Trading Partner`, `Invoice Number`, `Hold Type`, `Hold Code`, `Hold Name` |
+| `Src_Invoices` | `AP Invoice Audit Listing` | `Business Unit=&lt;scope&gt;`; `Begin Invoice Date=&lt;from&gt;` | `Business Unit`, `Vendor Name`, `Vendor Number`, `Invoice Number`, `Invoice Date`, `Invoice Type` |
+| `Src_PriceVariance` | `PO Invoice Price Variance` | `Business Unit=&lt;scope&gt;`; `Accounting Date From=&lt;from&gt;`; `Accounting Date To=&lt;to&gt;` | `Business Unit`, `Supplier`, `Supplier Number`, `Invoice Number`, `Reversal`, `Variance Percent` |
+| `Src_BankChanges` | `IBY Supplier Bank Account Changes` | `Changed From=&lt;from&gt;`; `Changed To=&lt;to&gt;` | `Supplier`, `Supplier Number`, `Change Date`, `Change`, `Attribute`, `Change Request Status` |
+| `Src_Delivery` | `PO Supplier Delivery Performance` | `Procurement Business Unit` and `Receiving Organization` = every value of their lists of values (procurement business units are not the invoicing ones); `Receipt Date From=&lt;from&gt;`; `Receipt Date To=&lt;to&gt;`; `Early/Late Tolerance Days` = the CONFIG value (default 3); `Summary Level=Supplier` | `Supplier`, `Supplier Number`, `Ordered Quantity`, `Received Quantity`, `Rejected Quantity`, `Returned Quantity`, `Open Quantity`, `On Time Pct` |
+
+- Do not use `AP Invoices and Lines` here: it returned no rows for a business unit whose audit
+  listing returned thousands. Do not run the delivery report at `Summary Level=Schedule`: it
+  returned no rows where the supplier level returned rows.
+- Price variance: one row per invoice distribution; leave out rows whose `Reversal` says Yes. Use
+  `Variance Percent` (blank where the PO price is zero).
+- Bank account changes: a material change is a row whose `Change` is `Account Created`,
+  `Account Assigned`, `Primary Account Changed` or `Change Request`, or `Account Updated` with
+  `Attribute` `Account Number`, `IBAN`, `Bank`, `Branch` or `SWIFT Code`. A rejected or withdrawn
+  request is a `Change Request` row whose `Change Request Status` is `Rejected` or `Withdrawn`.
+- Delivery: one row per business unit, receiving organization and supplier. Late share = Σ((100 −
+  `On Time Pct`) × `Received Quantity`) ÷ Σ `Received Quantity`; undelivered share = Σ
+  `Open Quantity` ÷ Σ `Ordered Quantity`; rejected share = Σ(`Rejected Quantity` +
+  `Returned Quantity`) ÷ Σ `Received Quantity`. On time means received within the tolerance days of
+  the promised date, early or late. When `On Time Pct` is blank on every row, score the other two
+  measures and say so.
+
+## Both editions
+
+- Supplier key: the supplier name (`Trading Partner`, `Vendor Name`, `Vendor`, `Supplier`), trimmed
+  and in capitals; the holds report has no supplier number. Show the number from `Src_Invoices`.
+- `AP Invoice on Hold` has one row per hold: count invoices on hold as distinct (operating unit or
+  business unit, `Trading Partner`, `Invoice Number`).
+- `Invoice Type` is shown in the session language: the corrections are the types meaning credit
+  memo, debit memo and prepayment; expense reports are left out.
+
+### Hold severity
+`Hold Type` is `Invoice Hold`, `Scheduled Payment Hold` or `Supplier Site Hold`; `Hold Code` is the
+untranslated code of an invoice hold. List every hold code found on `Scoring Model` with its
+severity, editable: 3 for `VENDOR`, `PRICE` and `QUALITY`; 2 for hold type `Supplier Site Hold` and
+codes `QTY ORD`, `QTY REC`, `MAX QTY ORD`, `MAX QTY REC`; 1 for the rest.</pre></section></div>
 </main>
 <footer><div class="in">Enginatics AI skills for Oracle E-Business Suite and <a href="https://www.enginatics.com/">Blitz Report</a>. Feedback: <a href="mailto:support@enginatics.com">support@enginatics.com</a></div></footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script><script src="../../assets/site.js"></script></body></html>

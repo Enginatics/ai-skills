@@ -508,6 +508,7 @@
     "description": "Shared performance and coding standards for all br_ analytics skills: those of every edition (br-anomaly-detection, br-clustering, br-forecasting, br-rfm-analysis, br-data-dashboard) and the Oracle EBS ones (br-ap-holds-analysis, br-ap-close-readiness, br-ar-close-readiness, br-gl-close-readiness, br-fa-close-readiness, br-inv-cost-close-readiness, br-ce-recon-readiness, br-subledger-gl-reconciliation, br-close-process-monitor, br-month-end-readiness). Read at the start of any br_ skill run via read_skill(\"br-analytics-standards\").",
     "writes": false,
     "reports": [
+      "AP Invoice on Hold",
       "AP Period Close Exceptions",
       "Blitz Reports"
     ],
@@ -1058,14 +1059,10 @@
     "title": "Supplier Risk Scoring",
     "type": "excel",
     "category": "Purchasing",
-    "description": "Score Oracle EBS suppliers on risk in Excel: have the br-run-reports skill extract spend, holds, price variance and delivery history, then combine dependency, reliability, price stability and anomaly signals into a ranked supplier risk register with a named driver per supplier. Use when the user asks which suppliers are risky, supplier risk review, vendor scorecard, supplier dependency/concentration, or who to review before contract renewal.",
+    "description": "Score suppliers on risk in Excel from Oracle EBS, Oracle Fusion or the organisation's own database reports: open invoice holds, price variances against purchase orders, supplier bank account changes, credit and debit memos and, optionally, delivery performance become one 0-100 score per supplier with the reasons behind it, ranked as a review list. Read-only. Use when the user asks which suppliers are risky, for a supplier risk review or vendor scorecard, which suppliers to check before a payment run or contract renewal, or to combine holds, variances, deliveries and bank changes per supplier. - party-name-normalisation",
     "writes": false,
     "reports": [
-      "AP Invoice on Hold",
-      "AP Invoices and Lines",
-      "AP Supplier Upload",
-      "AP Suppliers",
-      "PO Invoice Price Variance"
+      "AP Invoice on Hold"
     ],
     "download": "plugins/blitz-report-excel-addin-ai-skills/zips/br-supplier-risk-scoring.zip",
     "path": "plugins/blitz-report-excel-addin-ai-skills/excel-skills/br-supplier-risk-scoring",

@@ -78,11 +78,12 @@ total equals the anchor. This is the one permitted verification read outside of 
 amount on every line (an invoice's amount on each distribution, a payment's on each history row), so
 COUNTIF counts lines and SUMIFS multiplies each amount by its number of lines. For these reports a
 count is the number of documents and an amount takes each document's amount once (the reports
-listed are *Oracle EBS only*):
+listed are *Oracle EBS only* unless the row names Oracle Fusion):
 
 | Report | Amount column | Document columns |
 |---|---|---|
 | `AP Period Close Exceptions` | `Invoice Amount` | `Operating Unit`, `Supplier Name`, `Invoice Number`, `Check Number`, `Bank Account Name`, `Payment Batch Name` |
+| `AP Invoice on Hold` (Oracle EBS and Oracle Fusion), one row per hold | `Original Amount (Func Curr)` | `Operating Unit` (Oracle Fusion: `Business Unit`), `Trading Partner`, `Invoice Number` |
 
 With `<doc ranges>` = the document columns' data ranges on the report sheet, comma-separated,
 `<amount>` = the amount column's data range and `<type>` = the column the figures are split by
