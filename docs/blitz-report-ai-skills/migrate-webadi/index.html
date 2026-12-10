@@ -8,7 +8,7 @@
 <nav><a href="../../blitz-report-ai-skills/">Developers</a><a href="../../blitz-report-excel-addin-ai-skills/">Excel</a><a href="https://www.enginatics.com/">Blitz Report</a></nav></div></header>
 <main>
 <div data-src='https://github.com/enginatics/ai-skills/blob/main/plugins/blitz-report-ai-skills/skills/migrate-webadi/'><p class='crumbs'><a href='../'>Blitz Report Development</a> / Migration</p><h1>Migrate WebADI Integrators</h1><p class='name'>migrate-webadi</p><p class='lead'>Convert a customer&#x27;s Oracle WebADI integrators, gathered by the Blitz Report Custom Reports Converter (Include WebADI Integrators), into Blitz Uploads - inventory the gathered zip, generate a form analysis document per integrator from its definition, decide between a template of a shipped upload and a new upload, build it with the upload-builder skill keeping the integrator&#x27;s commit behaviour, and prove it against the customer&#x27;s own spreadsheet on an instance of the customer&#x27;s release.</p><h2>Use</h2><pre><code>/plugin marketplace add enginatics/ai-skills
-/plugin install blitz-report-ai-skills@enginatics</code></pre><p>Then ask Claude for the task, or run:</p><pre><code>/blitz-report-ai-skills:migrate-webadi</code></pre><h2>Blitz Reports used</h2><ul class='reports'><li><a href='https://www.enginatics.com/reports/blitz-report-custom-reports-converter/'>Blitz Report Custom Reports Converter</a></li></ul><p><a href='https://github.com/enginatics/ai-skills/tree/main/plugins/blitz-report-ai-skills/skills/migrate-webadi'>View source on GitHub</a></p><h2>Skill contents</h2><p class='files'><a href='#file-skill-md'>SKILL.md</a><a href='#file-webadi-fad-py'>webadi_fad.py</a></p><section id='file-skill-md'><h3 class='fname'>SKILL.md</h3><pre class='md'>## When to use
+/plugin install blitz-report-ai-skills@enginatics</code></pre><p>Then ask Claude for the task, or run:</p><pre><code>/blitz-report-ai-skills:migrate-webadi</code></pre><h2>Blitz Reports used</h2><ul class='reports'><li><a href='https://www.enginatics.com/reports/blitz-report-custom-reports-converter/'>Blitz Report Custom Reports Converter</a></li><li><a href='https://www.enginatics.com/reports/dba-objects/'>DBA Objects</a></li></ul><p><a href='https://github.com/enginatics/ai-skills/tree/main/plugins/blitz-report-ai-skills/skills/migrate-webadi'>View source on GitHub</a></p><h2>Skill contents</h2><p class='files'><a href='#file-skill-md'>SKILL.md</a><a href='#file-webadi-fad-py'>webadi_fad.py</a></p><section id='file-skill-md'><h3 class='fname'>SKILL.md</h3><pre class='md'>## When to use
 
 A customer ran the **Blitz Report Custom Reports Converter** with Include WebADI Integrators and selected integrators of program type WebADI Integrator. The gathered zip (`CONV_&lt;ABBR&gt;_&lt;request id&gt;_&lt;timestamp&gt;/`) holds one folder per integrator. This skill turns each one into a Blitz Upload, a template of a shipped upload, a report, or a documented &quot;nothing to convert&quot;.
 
@@ -42,6 +42,7 @@ Build and test on an instance of the customer&#x27;s EBS release where you can c
    - per integrator, the layout they use and one spreadsheet they uploaded, with its row count: the acceptance reference of step 5, and the only evidence of which columns they really fill;
    - for every importer program the document flags as customer-built: a converter run that selects that program as a concurrent program, so that its definition and executable are gathered;
    - the source of every customer Java class the document names (validators, defaults, download classes).
+   - where the inventory&#x27;s next step says re-gather: a converter run after upgrading Blitz Report, and meanwhile the DDL of the objects the documents list as not gathered, through the report DBA Objects (`webadi-migration` skill, Gathered files).
 
 ### 2. Review the form analysis document
 
@@ -56,6 +57,7 @@ The document is generated: verify each section against the API source before bui
 ### 3. Classify
 
 - A shipped upload that covers the columns of section 2: deliver a template of it, in its own category (decision in `webadi-migration` skill). A few missing columns are an enhancement of that upload: raise it as a product change, never as a customer-specific copy.
+- A customer-built integrator (section 1) names the customer&#x27;s own package or table, so the shipped candidates of section 11 match it only by product code. Classify it by what that package writes: read its row and importer procedures, and when they stage into an Oracle interface table or call an Oracle public API that a shipped upload already feeds, compare the columns with that upload. The customer&#x27;s own validations and derivations in the package are logic to keep, as for a Java validator.
 - Otherwise a new upload in category `Custom Uploads &lt;ABBR&gt;`.
 
 ### 4. Build
@@ -87,10 +89,12 @@ Build with the `upload-builder` skill from the reviewed document, and keep the p
 | Download content SQL | The main SQL, for Create and Update |
 | FORM functions of the responsibilities file | Function assignments; with none, the update function of the form that maintains the entity, or no assignment |
 
-Put each upload procedure into the module package `XXEN_&lt;MODULE&gt;_UPLOAD` in `sql/extensions` (decision in `webadi-migration` skill): the module is the product code of the API or table the integrator writes (`ASO_WEBADI_PVT` gives `XXEN_ASO_UPLOAD`, `GL_BUDGET_INTERFACE` gives `XXEN_GL_UPLOAD`), section 11 of the document names the package and whether it exists. Add the procedure to the existing package, else create the package. The package ships to every customer, so:
+Section 11 of the document names the package the upload procedure goes into (decision in `webadi-migration` skill):
 
-- Call a customer&#x27;s own package, and an API that not every release the package ships to has (the 12.2-only `ASO_WEBADI_PVT` in a package that also runs on 12.1.3), through `execute immediate` only: a static reference makes the whole module package invalid wherever the object is missing.
-- Compile the package on every release it ships to before delivery, with `${CLAUDE_PLUGIN_ROOT}/scripts/lint_plsql.py` clean.
+- An integrator that writes an Oracle API or table: the module package `XXEN_&lt;MODULE&gt;_UPLOAD` in `sql/extensions`, the module being the product code of that API or table (`ASO_WEBADI_PVT` gives `XXEN_ASO_UPLOAD`, `GL_BUDGET_INTERFACE` gives `XXEN_GL_UPLOAD`). Add the procedure to the existing package, else create it. The package ships to every customer, so call an API that not every release it ships to has (the 12.2-only `ASO_WEBADI_PVT` in a package that also runs on 12.1.3) through `execute immediate` only: a static reference makes the whole module package invalid wherever the object is missing. Compile it on every release it ships to before delivery.
+- An integrator that writes through the customer&#x27;s own package or table: `XXEN_&lt;ABBR&gt;_UPLOAD`, delivered with the uploads to that customer only and kept out of `sql/extensions`, in the layout of a converted report&#x27;s package (`custom-reports-migration` skill). It compiles only where the customer&#x27;s objects exist, so it calls them statically; compile those objects on the build instance first.
+
+Every package is `${CLAUDE_PLUGIN_ROOT}/scripts/lint_plsql.py` clean.
 
 ### 5. Test
 
@@ -122,7 +126,7 @@ UPLOAD_TYPES = {&#x27;0&#x27;: &#x27;Java upload class&#x27;, &#x27;1&#x27;: &#x
 ENV_DEFAULTS = {&#x27;SYSDATE&#x27;: &#x27;sysdate&#x27;, &#x27;OAUSER.ID&#x27;: &#x27;fnd_global.user_id&#x27;, &#x27;DATABASE&#x27;: None}
 ENV_TOKENS = {&#x27;userid&#x27;: &#x27;fnd_global.user_id&#x27;, &#x27;respid&#x27;: &#x27;fnd_global.resp_id&#x27;, &#x27;appid&#x27;: &#x27;fnd_global.resp_appl_id&#x27;, &#x27;language&#x27;: &quot;userenv(&#x27;lang&#x27;)&quot;}
 TOKEN = re.compile(r&#x27;&quot;((?:[^&quot;\\]|\\[\s\S])*)&quot;|(\n)|([^\s&quot;=]+)|(=)&#x27;)
-SEED_OWNER = re.compile(r&#x27;^(ORACLE|SEED|ANONYMOUS)&#x27;, re.I)
+SEED_OWNER = re.compile(r&#x27;^(ORACLE|SEED)&#x27;, re.I)
 
 
 def unescape(s):
@@ -249,6 +253,7 @@ class Integrator:
         self.prefixes = prefixes
         self.issues = []
         self.java = []
+        self.gather = None
         root = parse(ldt)
         self.root = root
         integ = next(walk(root, &#x27;BNE_INTEGRATORS&#x27;), None)
@@ -299,6 +304,16 @@ class Integrator:
 
     def is_custom(self, name):
         return bool(name) and any(re.match(rf&#x27;^{re.escape(p)}&#x27;, name, re.I) for p in self.prefixes)
+
+    def customer_built(self):
+        &quot;&quot;&quot;A customer-prefixed code or API marks the customer&#x27;s integrator, not the row owner: ANONYMOUS for one created through BNE_INTEGRATOR_UTILS, a user name for an Oracle one the customer changed.&quot;&quot;&quot;
+        return self.is_custom(self.code) or any(self.is_custom(self.api(i)[1]) for i in self.interfaces if a(i, &#x27;UPLOAD_TYPE&#x27;) in (&#x27;1&#x27;, &#x27;2&#x27;, &#x27;5&#x27;))
+
+    def built_by(self):
+        owner = self.owner or &#x27;-&#x27;
+        if self.customer_built():
+            return f&#x27;the customer (row owner {owner})&#x27;
+        return f&quot;{&#x27;Oracle&#x27; if SEED_OWNER.match(owner) else &#x27;Oracle, or the customer without a custom prefix&#x27;} (row owner {owner})&quot;
 
     # columns
     def columns(self, intf):
@@ -389,8 +404,11 @@ class Integrator:
             self.issues.append(f&quot;{where}: expanded SQL column set of group `{c[&#x27;group&#x27;]}` (a variable number of columns built when the document is created); decide the Blitz row design, usually one row per expanded value&quot;)
             return &#x27;Expanded SQL&#x27;, md(translate(c[&#x27;expanded&#x27;], self.issues, where), 300)
         if vt in (&#x27;JAVA&#x27;, &#x27;GROUP&#x27;):
-            self.java.append((c[&#x27;name&#x27;], c[&#x27;vobj&#x27;], &#x27;validator&#x27; if vt == &#x27;JAVA&#x27; else &#x27;cross-column validator&#x27;))
-            return &#x27;Java&#x27; if vt == &#x27;JAVA&#x27; else &#x27;Group&#x27;, c[&#x27;vobj&#x27;]
+            cls = c[&#x27;vobj&#x27;] or a(self.components.get(c[&#x27;vcomp&#x27;]), &#x27;COMPONENT_JAVA_CLASS&#x27;)
+            if cls.endswith(&#x27;.BneCalendarComponent&#x27;):
+                return &#x27;Date picker&#x27;, &#x27;none: a Date column&#x27;
+            self.java.append((c[&#x27;name&#x27;], cls, &#x27;validator&#x27; if vt == &#x27;JAVA&#x27; else &#x27;cross-column validator&#x27;))
+            return &#x27;Java&#x27; if vt == &#x27;JAVA&#x27; else &#x27;Group&#x27;, cls
         if vt in (&#x27;&#x27;, &#x27;CALENDAR&#x27;):
             return &#x27;&#x27;, &#x27;&#x27;
         self.issues.append(f&#x27;{where}: validation type {vt} not mapped&#x27;)
@@ -476,6 +494,10 @@ class Integrator:
         names |= {c[&#x27;dvalue&#x27;] for c in cols if c[&#x27;dtype&#x27;].upper() == &#x27;PARAMETER&#x27; and c[&#x27;dvalue&#x27;]}
         return sorted(names, key=str.lower)
 
+    def gather_missing(self):
+        &quot;&quot;&quot;The database part of the gather (customer objects, responsibilities) recorded no result or failed.&quot;&quot;&quot;
+        return self.gather is not None and (self.gather == &#x27;(no status)&#x27; or self.gather.lower().startswith(&#x27;gather failed&#x27;))
+
     def gathered_objects(self):
         return sorted(p.name for p in self.folder.glob(&#x27;*.sql&#x27;))
 
@@ -497,7 +519,7 @@ def shipped_candidates(integ, content_dir):
         if target:
             needles.add(target.split(&#x27;.&#x27;)[0].lower())
     needles |= {p.lower() for _, p in integ.programs()}
-    prefixes = {t.split(&#x27;_&#x27;)[0].upper() for t in needles if &#x27;_&#x27; in t} | {integ.asn.upper()}
+    prefixes = {t.split(&#x27;_&#x27;)[0].upper() for t in needles if &#x27;_&#x27; in t} | (set() if integ.customer_built() else {integ.asn.upper()})
     strong, weak = [], []
     for f in sorted(content_dir.glob(&#x27;*.xml&#x27;)):
         text = f.read_text(encoding=&#x27;utf-8&#x27;, errors=&#x27;replace&#x27;)
@@ -510,33 +532,34 @@ def shipped_candidates(integ, content_dir):
             strong.append(name)
         elif name.split(&#x27; &#x27;)[0].upper() in prefixes:
             weak.append(name)
-    return [f&#x27;{n} (names the same interface, package or program)&#x27; for n in strong] + weak[:8]
+    return strong, weak[:8]
 
 
-def module_package(integ, extensions_dir):
-    &quot;&quot;&quot;The XXEN_&lt;MODULE&gt;_UPLOAD package the upload procedure goes into: the product code of the API or table written.&quot;&quot;&quot;
+def module_package(integ, extensions_dir, abbrev):
+    &quot;&quot;&quot;The package the upload procedure goes into: XXEN_&lt;MODULE&gt;_UPLOAD, the product code of the API or table written, or XXEN_&lt;ABBR&gt;_UPLOAD, delivered to the customer only, when the integrator writes through the customer&#x27;s own objects.&quot;&quot;&quot;
     for intf in integ.interfaces:
         if a(intf, &#x27;UPLOAD_TYPE&#x27;) in (&#x27;1&#x27;, &#x27;2&#x27;, &#x27;5&#x27;):
             obj = integ.api(intf)[1].split(&#x27;.&#x27;)[0].upper()
             if obj and &#x27;_&#x27; in obj and not integ.is_custom(obj):
                 package = f&quot;XXEN_{obj.split(&#x27;_&#x27;)[0]}_UPLOAD&quot;
                 if not extensions_dir:
-                    return f&#x27;`{package}` (check whether `sql/extensions` has it)&#x27;
-                return f&quot;`{package}` ({&#x27;exists: add the procedure&#x27; if (extensions_dir / f&#x27;{package}.pks&#x27;).exists() else &#x27;new: create it&#x27;})&quot;
-    integ.issues.append(&#x27;the integrator writes through customer objects only: take the package module from the product code of the tables they write&#x27;)
-    return &#x27;the module of the tables the customer objects write (section 12)&#x27;
+                    return package, f&#x27;`{package}` (check whether `sql/extensions` has it)&#x27;
+                return package, f&quot;`{package}` ({&#x27;exists: add the procedure&#x27; if (extensions_dir / f&#x27;{package}.pks&#x27;).exists() else &#x27;new: create it&#x27;})&quot;
+    package = f&quot;XXEN_{(abbrev or &#x27;&lt;ABBR&gt;&#x27;).upper()}_UPLOAD&quot;
+    if extensions_dir and (extensions_dir / f&#x27;{package}.pks&#x27;).exists():
+        integ.issues.append(f&#x27;`{package}` is a shipped package of `sql/extensions`: name the customer package differently&#x27;)
+    return None, f&quot;`{package}`, delivered to the customer only: the integrator writes through the customer&#x27;s own objects&quot;
 
 
 def write_fad(integ, content_dir, abbrev, extensions_dir=None):
     L = []
     w = L.append
-    custom = not SEED_OWNER.match(integ.owner or &#x27;ORACLE&#x27;)
     w(f&#x27;# Form Analysis Document: {integ.name}\n&#x27;)
     w(f&#x27;Source: WebADI integrator `{integ.asn}:{integ.code}`, definition `{integ.ldt.name}`. Generated by `webadi_fad.py`; review every section before building.\n&#x27;)
     w(&#x27;## 1. Summary\n&#x27;)
     w(&#x27;| Item | Value |\n|---|---|&#x27;)
     w(f&#x27;| Integrator | {md(integ.name)} (`{integ.code}`, application `{integ.asn}`) |&#x27;)
-    w(f&quot;| Built by | {&#x27;the customer (row owner &#x27; + integ.owner + &#x27;)&#x27; if custom else &#x27;Oracle (row owner &#x27; + (integ.owner or &#x27;-&#x27;) + &#x27;)&#x27;} |&quot;)
+    w(f&#x27;| Built by | {integ.built_by()} |&#x27;)
     for intf in integ.interfaces:
         kind, target, args = integ.api(intf)
         w(f&quot;| Interface `{intf[&#x27;keys&#x27;][-1]}` | {UPLOAD_TYPES.get(a(intf, &#x27;UPLOAD_TYPE&#x27;), a(intf, &#x27;UPLOAD_TYPE&#x27;))}: `{target}`{&#x27; (customer object)&#x27; if integ.is_custom(target) else &#x27;&#x27;} |&quot;)
@@ -547,10 +570,11 @@ def write_fad(integ, content_dir, abbrev, extensions_dir=None):
     w(f&quot;| Importer | {&#x27;, &#x27;.join(s[0] for s in steps) or &#x27;none&#x27;}{&#x27;; submits &#x27; + &#x27;, &#x27;.join(f&#x27;`{p}` ({ap})&#x27; for ap, p in progs) if progs else &#x27;&#x27;} |&quot;)
     params = integ.document_parameters()
     w(f&quot;| Document parameters | {&#x27;, &#x27;.join(f&#x27;`{p}`&#x27; for p in params) + &#x27; (each becomes an upload parameter: rename `:$flex$.&lt;name&gt;` in the drafts below to its Blitz parameter name)&#x27; if params else &#x27;none&#x27;} |&quot;)
-    cands = shipped_candidates(integ, content_dir)
+    strong, weak = shipped_candidates(integ, content_dir)
+    cands = [f&#x27;{n} (names the same interface, package or program)&#x27; for n in strong] + [f&#x27;{n} (same product code only)&#x27; for n in weak]
     w(f&quot;| Shipped upload candidates | {&#x27;; &#x27;.join(cands) if cands else &#x27;none found&#x27; if content_dir else &#x27;not checked (no content folder)&#x27;} |&quot;)
     w(f&quot;| Category if built new | `Custom Uploads {abbrev or &#x27;&lt;ABBR&gt;&#x27;}` |&quot;)
-    package = module_package(integ, extensions_dir)
+    shipped, package = module_package(integ, extensions_dir, abbrev)
     w(f&#x27;| Upload package | {package} |\n&#x27;)
 
     for intf in integ.interfaces:
@@ -619,10 +643,6 @@ def write_fad(integ, content_dir, abbrev, extensions_dir=None):
             for n, p, t, d, lit in args:
                 w(f&#x27;| {n} | {p} | {t} | {d} | {md(lit)} | {colmap.get(n, &quot;&quot;)} |&#x27;)
             w(&#x27;&#x27;)
-            if integ.is_custom(target.split(&#x27;.&#x27;)[0]):
-                obj = target.split(&#x27;.&#x27;)[0].upper()
-                if not any(obj in f.upper() for f in integ.gathered_objects()):
-                    integ.issues.append(f&#x27;customer package `{obj}` is not among the gathered .sql files&#x27;)
     w(&#x27;## 7. Importer\n&#x27;)
     if not steps:
         w(&#x27;None: the upload calls end the processing.\n&#x27;)
@@ -637,6 +657,12 @@ def write_fad(integ, content_dir, abbrev, extensions_dir=None):
     for ap, p in progs:
         if integ.is_custom(p):
             integ.issues.append(f&#x27;importer program `{p}` ({ap}) is customer-built: gather it as a concurrent program in a converter run&#x27;)
+    needed = [integ.api(i)[1].split(&#x27;.&#x27;)[0].upper() for i in integ.interfaces if a(i, &#x27;UPLOAD_TYPE&#x27;) in (&#x27;1&#x27;, &#x27;2&#x27;, &#x27;5&#x27;)]
+    needed += [m.group(1).split(&#x27;.&#x27;)[0].upper() for step, _, _, rows in steps if step.upper() in (&#x27;PLSQL&#x27;, &#x27;CLEANUP_PLSQL&#x27;) for _, _, attrs in rows for m in [re.search(r&#x27;(?:^| )1=(?:PROCEDURE|FUNCTION) 2=(\S+)&#x27;, attrs)] if m]
+    gathered = &#x27; &#x27;.join(f&#x27;.{o}&#x27; for o in integ.gathered_objects()).upper()
+    for obj in dict.fromkeys(needed):
+        if integ.is_custom(obj) and f&#x27;.{obj}.&#x27; not in gathered:
+            integ.issues.append(f&#x27;customer object `{obj}` is not among the gathered .sql files&#x27;)
     w(&#x27;## 8. Download content\n&#x27;)
     if not integ.contents:
         w(&#x27;None: the integrator creates new rows only.\n&#x27;)
@@ -663,10 +689,12 @@ def write_fad(integ, content_dir, abbrev, extensions_dir=None):
     objs = integ.gathered_objects()
     refs = integ.referenced_custom()
     w(f&quot;Gathered: {&#x27;, &#x27;.join(objs) or &#x27;none&#x27;}.\n&quot;)
+    if integ.gather_missing():
+        integ.issues.insert(0, f&#x27;the converter recorded `{integ.gather}` for this integrator in `gather_summary.txt`: its database gather did not run, so no customer object and no responsibility was gathered. An older converter drops the call when the definition names more than about 2,400 characters of custom-prefixed identifiers; have the customer upgrade Blitz Report and run the converter again, and meanwhile ask for the DDL of the objects listed below through the report DBA Objects&#x27;)
     w(f&quot;Customer-prefixed names in the definition: {&#x27;, &#x27;.join(refs) or &#x27;none&#x27;}.\n&quot;)
     w(&#x27;## 11. Upload design recommendations\n&#x27;)
-    w(f&quot;- Outcome: {&#x27;template of &#x27; + cands[0].split(&#x27; (&#x27;)[0] + &#x27; if it covers the columns of section 2, otherwise &#x27; if cands else &#x27;&#x27;}a new upload in `Custom Uploads {abbrev or &#x27;&lt;ABBR&gt;&#x27;}`.&quot;)
-    w(f&#x27;- Package: {package}. Call customer objects, and APIs that not every release of the package has, through `execute immediate` only.&#x27;)
+    w(f&quot;- Outcome: {&#x27;template of &#x27; + strong[0] + &#x27; if it covers the columns of section 2, otherwise &#x27; if strong else &#x27;&#x27;}a new upload in `Custom Uploads {abbrev or &#x27;&lt;ABBR&gt;&#x27;}`.&quot;)
+    w(f&#x27;- Package: {package}. &#x27; + (&#x27;Call customer objects, and APIs that not every release of the package has, through `execute immediate` only.&#x27; if shipped else &quot;It compiles only where the customer&#x27;s objects exist, so it calls them statically; compile them on the build instance first.&quot;))
     w(f&quot;- Commit: {eff}.&quot; + (&#x27; Single-call mode with one savepoint for the whole file: any rejected row errors every row.&#x27; if eff == &#x27;All Rows&#x27; else &#x27; Row by row.&#x27;))
     if any(s[0].upper() == &#x27;GROUP&#x27; for s in steps):
         grp = next(s for s in steps if s[0].upper() == &#x27;GROUP&#x27;)
@@ -704,6 +732,18 @@ def write_download(integ):
     return out
 
 
+def gather_statuses(folder):
+    &quot;&quot;&quot;{program short name: gather status} from gather_summary.txt, whose columns SQL*Plus pads to 32 and 55 characters and compresses to tabs.&quot;&quot;&quot;
+    f = folder / &#x27;gather_summary.txt&#x27;
+    out = {}
+    if f.exists():
+        for line in f.read_text(encoding=&#x27;utf-8&#x27;, errors=&#x27;replace&#x27;).splitlines():
+            e = line.expandtabs(8)
+            if e[:32].strip():
+                out[e[:32].strip().upper()] = e[87:].strip()
+    return out
+
+
 def manifest(folder):
     f = folder / &#x27;manifest.txt&#x27;
     vals = {}
@@ -728,7 +768,9 @@ def main():
         ldts, root = sorted(path.glob(&#x27;*_integrator.ldt&#x27;)) or sorted(path.glob(&#x27;*/*_integrator.ldt&#x27;)), path
     if not ldts:
         sys.exit(f&#x27;no *_integrator.ldt under {path}&#x27;)
-    meta = manifest(root if (root / &#x27;manifest.txt&#x27;).exists() else root.parent)
+    meta_dir = root if (root / &#x27;manifest.txt&#x27;).exists() else root.parent
+    meta = manifest(meta_dir)
+    statuses = gather_statuses(meta_dir)
     prefixes = [p.strip() for p in re.split(r&#x27;[,;\s]+&#x27;, meta.get(&#x27;custom_object_prefix&#x27;, &#x27;&#x27;)) if p.strip()]
     abbrev = meta.get(&#x27;customer_abbreviation&#x27;, &#x27;&#x27;)
     repo = pathlib.Path(__file__).resolve().parents[3]
@@ -737,11 +779,12 @@ def main():
     inv = [&#x27;# WebADI integrator inventory\n&#x27;, &#x27;| Integrator | Name | Kind | Interfaces | Importer | Commit | Layout columns | Open questions | Next step |&#x27;, &#x27;|---|---|---|---|---|---|---|---|---|&#x27;]
     for ldt in ldts:
         integ = Integrator(ldt, prefixes)
+        integ.gather = statuses.get(integ.code.upper())
         targets = &#x27;; &#x27;.join(f&quot;{UPLOAD_TYPES.get(a(i, &#x27;UPLOAD_TYPE&#x27;), a(i, &#x27;UPLOAD_TYPE&#x27;))} `{integ.api(i)[1]}`&quot; for i in integ.interfaces) or &#x27;-&#x27;
         nlay = sum(len(integ.layout_rows(l, i[&#x27;keys&#x27;][-1])) for l in integ.layouts for i in integ.interfaces if a(i, &#x27;UPLOAD_TYPE&#x27;) != &#x27;4&#x27;)
         if integ.kind == &#x27;Upload&#x27;:
             fad, nq = write_fad(integ, content if content.is_dir() else None, abbrev, extensions if extensions.is_dir() else None)
-            nxt = f&#x27;build from `{fad.name}`&#x27;
+            nxt = f&quot;{&#x27;re-gather (section 12), then &#x27; if integ.gather_missing() else &#x27;&#x27;}build from `{fad.name}`&quot;
         elif integ.kind == &#x27;Download only&#x27;:
             nq, nxt = 0, f&#x27;a report: convert `{write_download(integ).name}` with the custom reports path&#x27;
         else:

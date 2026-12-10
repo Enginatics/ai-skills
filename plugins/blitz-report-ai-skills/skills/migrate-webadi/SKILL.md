@@ -40,6 +40,7 @@ Build and test on an instance of the customer's EBS release where you can compil
    - per integrator, the layout they use and one spreadsheet they uploaded, with its row count: the acceptance reference of step 5, and the only evidence of which columns they really fill;
    - for every importer program the document flags as customer-built: a converter run that selects that program as a concurrent program, so that its definition and executable are gathered;
    - the source of every customer Java class the document names (validators, defaults, download classes).
+   - where the inventory's next step says re-gather: a converter run after upgrading Blitz Report, and meanwhile the DDL of the objects the documents list as not gathered, through the report DBA Objects (`webadi-migration` skill, Gathered files).
 
 ### 2. Review the form analysis document
 
@@ -54,6 +55,7 @@ The document is generated: verify each section against the API source before bui
 ### 3. Classify
 
 - A shipped upload that covers the columns of section 2: deliver a template of it, in its own category (decision in `webadi-migration` skill). A few missing columns are an enhancement of that upload: raise it as a product change, never as a customer-specific copy.
+- A customer-built integrator (section 1) names the customer's own package or table, so the shipped candidates of section 11 match it only by product code. Classify it by what that package writes: read its row and importer procedures, and when they stage into an Oracle interface table or call an Oracle public API that a shipped upload already feeds, compare the columns with that upload. The customer's own validations and derivations in the package are logic to keep, as for a Java validator.
 - Otherwise a new upload in category `Custom Uploads <ABBR>`.
 
 ### 4. Build
@@ -85,10 +87,12 @@ Build with the `upload-builder` skill from the reviewed document, and keep the p
 | Download content SQL | The main SQL, for Create and Update |
 | FORM functions of the responsibilities file | Function assignments; with none, the update function of the form that maintains the entity, or no assignment |
 
-Put each upload procedure into the module package `XXEN_<MODULE>_UPLOAD` in `sql/extensions` (decision in `webadi-migration` skill): the module is the product code of the API or table the integrator writes (`ASO_WEBADI_PVT` gives `XXEN_ASO_UPLOAD`, `GL_BUDGET_INTERFACE` gives `XXEN_GL_UPLOAD`), section 11 of the document names the package and whether it exists. Add the procedure to the existing package, else create the package. The package ships to every customer, so:
+Section 11 of the document names the package the upload procedure goes into (decision in `webadi-migration` skill):
 
-- Call a customer's own package, and an API that not every release the package ships to has (the 12.2-only `ASO_WEBADI_PVT` in a package that also runs on 12.1.3), through `execute immediate` only: a static reference makes the whole module package invalid wherever the object is missing.
-- Compile the package on every release it ships to before delivery, with `${CLAUDE_PLUGIN_ROOT}/scripts/lint_plsql.py` clean.
+- An integrator that writes an Oracle API or table: the module package `XXEN_<MODULE>_UPLOAD` in `sql/extensions`, the module being the product code of that API or table (`ASO_WEBADI_PVT` gives `XXEN_ASO_UPLOAD`, `GL_BUDGET_INTERFACE` gives `XXEN_GL_UPLOAD`). Add the procedure to the existing package, else create it. The package ships to every customer, so call an API that not every release it ships to has (the 12.2-only `ASO_WEBADI_PVT` in a package that also runs on 12.1.3) through `execute immediate` only: a static reference makes the whole module package invalid wherever the object is missing. Compile it on every release it ships to before delivery.
+- An integrator that writes through the customer's own package or table: `XXEN_<ABBR>_UPLOAD`, delivered with the uploads to that customer only and kept out of `sql/extensions`, in the layout of a converted report's package (`custom-reports-migration` skill). It compiles only where the customer's objects exist, so it calls them statically; compile those objects on the build instance first.
+
+Every package is `${CLAUDE_PLUGIN_ROOT}/scripts/lint_plsql.py` clean.
 
 ### 5. Test
 

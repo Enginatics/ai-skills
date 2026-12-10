@@ -20,6 +20,7 @@
     "reports": [
       "AP Period Close Exceptions",
       "Blitz Reports",
+      "CST Intransit Value",
       "CST Inventory Value Report - by Subinventory (Item Cost)",
       "DBA SGA SQL Execution Plan History",
       "DBA SGA SQL Performance Summary"
@@ -58,7 +59,8 @@
     "category": "Migration",
     "description": "Convert a customer's Oracle WebADI integrators, gathered by the Blitz Report Custom Reports Converter (Include WebADI Integrators), into Blitz Uploads - inventory the gathered zip, generate a form analysis document per integrator from its definition, decide between a template of a shipped upload and a new upload, build it with the upload-builder skill keeping the integrator's commit behaviour, and prove it against the customer's own spreadsheet on an instance of the customer's release.",
     "reports": [
-      "Blitz Report Custom Reports Converter"
+      "Blitz Report Custom Reports Converter",
+      "DBA Objects"
     ],
     "path": "plugins/blitz-report-ai-skills/skills/migrate-webadi",
     "prompts": [
@@ -94,6 +96,7 @@
       "DBA AWR Settings",
       "DBA AWR System Metrics Summary",
       "DBA AWR System Time Summary",
+      "DBA AWR Wait Event Summary",
       "DBA Alert Log",
       "DBA Automated Maintenance Tasks",
       "DBA Database Parameter Validation",
@@ -539,7 +542,15 @@
     "category": "Getting Started",
     "description": "Build, refresh, read and drill Oracle EBS financial statements in Excel with Blitz FSG through the Blitz Report add-in - income statement, balance sheet, trial balance, account balances by period, actual vs budget - and explain a number by drilling it to account balances, journal lines and subledger transactions, then on to the invoices, purchase orders or payments behind them. Use when the user asks for a financial statement, P&L, balance sheet, a GL or account balance for a period (\"what was cash at the end of December\"), or to explain, drill, trace or tie out a balance. Read-only - never writes to Oracle EBS.",
     "writes": false,
-    "reports": [],
+    "reports": [
+      "AP Invoice Payments",
+      "AP Invoices and Lines",
+      "AR Transactions and Lines",
+      "FA Asset Additions",
+      "FA Asset Transfers",
+      "PO Headers and Lines",
+      "PO Receiving Transactions"
+    ],
     "download": "plugins/blitz-report-excel-addin-ai-skills/zips/br-run-fsg.zip",
     "path": "plugins/blitz-report-excel-addin-ai-skills/excel-skills/br-run-fsg",
     "prompts": [
@@ -633,7 +644,9 @@
       "CAC Inventory Pending Cost Adjustment",
       "CAC Missing Receiving Accounting Transactions",
       "CAC Missing WIP Accounting Transactions",
+      "CST AP and PO Accrual Reconciliation",
       "CST Period Close Subinventory Value",
+      "CST Uninvoiced Receipts",
       "INV Period Close Pending Transactions"
     ],
     "download": "plugins/blitz-report-excel-addin-ai-skills/zips/br-inv-cost-close-readiness.zip",
@@ -650,7 +663,14 @@
     "description": "Plan and steer Oracle EBS cycle counting: analyse count accuracy history, find never-counted and overdue items, recommend count priorities by value/velocity/accuracy (ABC-weighted), and surface the approval and adjustment backlog. Read-only \u2014 recommendations feed the customer's own cycle count scheduling in EBS. Use when the user asks what to count next, why inventory accuracy is slipping, which adjustments await approval, or wants a count program review.",
     "writes": false,
     "reports": [
-      "INV Onhand Quantities"
+      "INV Cycle count entries and adjustments",
+      "INV Cycle count hit/miss analysis",
+      "INV Cycle count listing",
+      "INV Cycle count open requests listing",
+      "INV Cycle count unscheduled items",
+      "INV Cycle counts pending approval",
+      "INV Onhand Quantities",
+      "INV Physical inventory accuracy analysis"
     ],
     "download": "plugins/blitz-report-excel-addin-ai-skills/zips/br-inv-cycle-count-planner.zip",
     "path": "plugins/blitz-report-excel-addin-ai-skills/excel-skills/br-inv-cycle-count-planner",
@@ -669,8 +689,10 @@
     "writes": false,
     "reports": [
       "CAC Interface Error Summary",
+      "INV Cycle counts pending approval",
       "INV Material Transactions",
-      "INV Onhand Quantities"
+      "INV Onhand Quantities",
+      "INV Transaction Historical Summary"
     ],
     "download": "plugins/blitz-report-excel-addin-ai-skills/zips/br-inv-exception-triage.zip",
     "path": "plugins/blitz-report-excel-addin-ai-skills/excel-skills/br-inv-exception-triage",
@@ -688,10 +710,12 @@
     "description": "Recommend min/max quantities, reorder points and safety stock per item and subinventory in Oracle EBS from actual demand history and on-hand position \u2014 then, only on explicit user confirmation, apply the approved recommendations back to EBS via the INV Item Subinventory Upload or INV Safety Stock Upload. Use when the user asks to optimize stock levels, review min/max settings, right-size safety stock, reduce excess inventory, or fix reorder points. WRITES to Oracle EBS (optional, gated).",
     "writes": true,
     "reports": [
+      "INV Item Demand History",
       "INV Item Subinventory Upload",
       "INV Onhand Quantities",
       "INV Safety Stock Upload",
-      "INV Safety Stocks"
+      "INV Safety Stocks",
+      "INV Transaction Historical Summary"
     ],
     "download": "plugins/blitz-report-excel-addin-ai-skills/zips/br-inv-stock-optimizer.zip",
     "path": "plugins/blitz-report-excel-addin-ai-skills/excel-skills/br-inv-stock-optimizer",
@@ -709,7 +733,9 @@
     "description": "Validate Oracle EBS bill-of-material accuracy against how the shop floor actually consumes material: compare BOM structures with WIP component requirements and shortages, flag suspect components (never issued, always short, quantity drift), and stage approved BOM corrections via the BOM Bill of Materials Upload \u2014 only on explicit user confirmation. Use when the user asks whether BOMs are accurate, why jobs are always short the same part, or wants BOM cleanup done. Recommend-first; WRITES to Oracle EBS only via the gated correction step.",
     "writes": true,
     "reports": [
+      "BOM Bill of Material Structure",
       "BOM Bill of Materials Upload",
+      "WIP Discrete Job Shortage",
       "WIP Required Components"
     ],
     "download": "plugins/blitz-report-excel-addin-ai-skills/zips/br-bom-validator.zip",
@@ -729,8 +755,10 @@
     "writes": false,
     "reports": [
       "WIP Account Distribution",
+      "WIP Discrete Job Shortage",
       "WIP Entities",
       "WIP Job Upload",
+      "WIP Value",
       "WIP Value Summary"
     ],
     "download": "plugins/blitz-report-excel-addin-ai-skills/zips/br-wip-variance-analysis.zip",
@@ -751,6 +779,7 @@
     "reports": [
       "AP Invoice on Hold",
       "AP Period Close Exceptions",
+      "AP Trial Balance",
       "CAC Accounting Period Status"
     ],
     "download": "plugins/blitz-report-excel-addin-ai-skills/zips/br-ap-close-readiness.zip",
@@ -978,7 +1007,9 @@
     "reports": [
       "AP Period Close Exceptions",
       "AR Autoinvoice Interface",
+      "AR Unaccounted Transaction Sweep",
       "CAC Accounting Period Status",
+      "CST AP and PO Accrual Reconciliation",
       "FND Concurrent Requests",
       "GL Period Status",
       "INV Period Close Pending Transactions",
@@ -1000,9 +1031,16 @@
     "description": "Reconcile Oracle EBS subledgers to the General Ledger in Excel: have the br-run-reports skill extract AP, AR, Inventory and FA control balances and tie each to its GL control account, surfacing the variance per subledger with a red/amber/green verdict. For receivables it also explains the difference between the aging and the receivable accounts per customer (manual journals, unaccounted or untransferred items, cross-customer applications, memos accounted elsewhere) on request. Use when the user asks to reconcile AP/AR/INV/FA to GL, subledger-to-GL tie-out, AR aging against the trial balance, or control account differences at period end.",
     "writes": false,
     "reports": [
+      "AP Trial Balance",
       "AR Aging to GL Reconciliation",
+      "AR Transactions and Lines",
+      "AR Unaccounted Transaction Sweep",
+      "AR to GL Reconciliation",
+      "CST AP and PO Accrual Reconciliation",
       "CST Period Close Subinventory Value",
       "FA Journal Entry Reserve Ledger",
+      "GL Account Analysis",
+      "GL Journal Upload",
       "GL Trial Balance - Detail"
     ],
     "download": "plugins/blitz-report-excel-addin-ai-skills/zips/br-subledger-gl-reconciliation.zip",
@@ -1023,6 +1061,8 @@
     "reports": [
       "AP Invoice Upload",
       "CAC Accounting Period Status",
+      "CST AP and PO Accrual Reconciliation",
+      "CST Uninvoiced Receipts",
       "PO Headers and Lines"
     ],
     "download": "plugins/blitz-report-excel-addin-ai-skills/zips/br-po-close-readiness.zip",
@@ -1062,7 +1102,12 @@
     "description": "Score suppliers on risk in Excel from Oracle EBS, Oracle Fusion or the organisation's own database reports: open invoice holds, price variances against purchase orders, supplier bank account changes, credit and debit memos and, optionally, delivery performance become one 0-100 score per supplier with the reasons behind it, ranked as a review list. Read-only. Use when the user asks which suppliers are risky, for a supplier risk review or vendor scorecard, which suppliers to check before a payment run or contract renewal, or to combine holds, variances, deliveries and bank changes per supplier. - party-name-normalisation",
     "writes": false,
     "reports": [
-      "AP Invoice on Hold"
+      "AP Invoice Audit Listing",
+      "AP Invoice on Hold",
+      "AP Invoices and Lines",
+      "IBY Supplier Bank Account Changes",
+      "PO Invoice Price Variance",
+      "PO Vendor Service Performance Analysis"
     ],
     "download": "plugins/blitz-report-excel-addin-ai-skills/zips/br-supplier-risk-scoring.zip",
     "path": "plugins/blitz-report-excel-addin-ai-skills/excel-skills/br-supplier-risk-scoring",
@@ -1081,6 +1126,8 @@
     "writes": false,
     "reports": [
       "AR Autoinvoice Interface",
+      "AR Unaccounted Transaction Sweep",
+      "AR to GL Reconciliation",
       "CAC Accounting Period Status"
     ],
     "download": "plugins/blitz-report-excel-addin-ai-skills/zips/br-ar-close-readiness.zip",
@@ -1116,6 +1163,7 @@
     "reports": [
       "AR Aging",
       "AR Applied Receipts",
+      "AR Customer Credit Snapshot",
       "AR Disputed Invoice"
     ],
     "download": "plugins/blitz-report-excel-addin-ai-skills/zips/br-ar-collections-worklist.zip",
@@ -1137,8 +1185,10 @@
       "AR Aging",
       "AR Applied Receipts",
       "AR Customer Credit Limits",
+      "AR Customer Credit Snapshot",
       "AR Customer Open Balances Period Lookback",
-      "AR Customer Profiles"
+      "AR Customer Profiles",
+      "AR Customer Statement"
     ],
     "download": "plugins/blitz-report-excel-addin-ai-skills/zips/br-ar-credit-risk.zip",
     "path": "plugins/blitz-report-excel-addin-ai-skills/excel-skills/br-ar-credit-risk",
@@ -1266,6 +1316,26 @@
     "description": "SQL and PL/SQL coding standards for Blitz Report content: report SQL, LOV queries, upload packages. Use whenever writing or reviewing SQL or PL/SQL for a Blitz Report or Blitz Upload.",
     "reports": [],
     "path": "plugins/blitz-report-ai-skills/skills/coding-standards",
+    "prompts": []
+  },
+  {
+    "name": "coding-standards-examples",
+    "title": "Coding Standards: Examples",
+    "type": "rules",
+    "category": "Standards",
+    "description": "Examples, exceptions and reasons for the SQL and PL/SQL coding standards. Use when a rule of the coding-standards skill needs more detail, or when writing or reviewing a PL/SQL package.",
+    "reports": [],
+    "path": "plugins/blitz-report-ai-skills/skills/coding-standards-examples",
+    "prompts": []
+  },
+  {
+    "name": "coding-standards-traps",
+    "title": "Coding Standards: Traps",
+    "type": "rules",
+    "category": "Standards",
+    "description": "Oracle SQL and PL/SQL traps: outer-join filters, CLOB and XMLTABLE handling, result cache, data dictionary queries, SQL parsing. Use before writing one of the constructs the coding-standards skill lists.",
+    "reports": [],
+    "path": "plugins/blitz-report-ai-skills/skills/coding-standards-traps",
     "prompts": []
   },
   {

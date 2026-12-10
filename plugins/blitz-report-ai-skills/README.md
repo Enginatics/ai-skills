@@ -36,6 +36,8 @@ Then run `/blitz-report-ai-skills:blitz-environment-setup` once to describe your
 
 ## Standards
 
+- [Coding Standards: Examples](https://www.enginatics.com/ai-skills/coding-standards-examples/) (`coding-standards-examples`): Examples, exceptions and reasons for the SQL and PL/SQL coding standards.
+- [Coding Standards: Traps](https://www.enginatics.com/ai-skills/coding-standards-traps/) (`coding-standards-traps`): Oracle SQL and PL/SQL traps: outer-join filters, CLOB and XMLTABLE handling, result cache, data dictionary queries, SQL parsing. Use before writing one of the constructs the coding-standards skill lists.
 - [Development Workflow](https://www.enginatics.com/ai-skills/development-workflow/) (`development-workflow`): Working method for Blitz Report content development: baseline, change, deploy, re-run, regression-diff, test data rules, no hard-coded credentials.
 - [EBS 11i Compatibility](https://www.enginatics.com/ai-skills/ebs-11i-compatibility/) (`ebs-11i-compatibility`): Making Blitz Report content work on Oracle EBS 11i and older databases: 11i twins, translations, version traps.
 - [SQL and PL/SQL Coding Standards](https://www.enginatics.com/ai-skills/coding-standards/) (`coding-standards`): SQL and PL/SQL coding standards for Blitz Report content: report SQL, LOV queries, upload packages.
