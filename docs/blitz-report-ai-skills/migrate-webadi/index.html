@@ -7,8 +7,8 @@
 <body><header><div class="in"><a class="brand" href="../../">Enginatics AI Skills</a>
 <nav><a href="../../blitz-report-ai-skills/">Developers</a><a href="../../blitz-report-excel-addin-ai-skills/">Excel</a><a href="https://www.enginatics.com/">Blitz Report</a></nav></div></header>
 <main>
-<div data-src='https://github.com/enginatics/ai-skills/blob/main/plugins/blitz-report-ai-skills/skills/migrate-webadi/'><p class='crumbs'><a href='../'>Blitz Report Development</a> / Migration</p><h1>Migrate WebADI Integrators</h1><p class='name'>migrate-webadi</p><p class='lead'>Convert a customer&#x27;s Oracle WebADI integrators, gathered by the Blitz Report Custom Reports Converter (Include WebADI Integrators), into Blitz Uploads - inventory the gathered zip, generate a form analysis document per integrator from its definition, decide between a template of a shipped upload and a new upload, build it with the upload-builder skill keeping the integrator&#x27;s commit behaviour, and prove it against the customer&#x27;s own spreadsheet on an instance of the customer&#x27;s release.</p><h2>Use</h2><pre><code>/plugin marketplace add enginatics/ai-skills
-/plugin install blitz-report-ai-skills@enginatics</code></pre><p>Then ask Claude for the task, or run:</p><pre><code>/blitz-report-ai-skills:migrate-webadi</code></pre><h2>Blitz Reports used</h2><ul class='reports'><li><a href='https://www.enginatics.com/reports/blitz-report-custom-reports-converter/'>Blitz Report Custom Reports Converter</a></li><li><a href='https://www.enginatics.com/reports/dba-objects/'>DBA Objects</a></li></ul><p><a href='https://github.com/enginatics/ai-skills/tree/main/plugins/blitz-report-ai-skills/skills/migrate-webadi'>View source on GitHub</a></p><h2>Skill contents</h2><p class='files'><a href='#file-skill-md'>SKILL.md</a><a href='#file-webadi-fad-py'>webadi_fad.py</a></p><section id='file-skill-md'><h3 class='fname'>SKILL.md</h3><pre class='md'>## When to use
+<div data-src='https://github.com/enginatics/ai-skills/blob/main/plugins/blitz-report-ai-skills/skills/migrate-webadi/'><p class='crumbs'><a href='../'>Blitz Report Development</a> / Migration</p><h1>Migrate WebADI Integrators</h1><p class='name'>migrate-webadi</p><p class='lead'>Convert a customer&#x27;s Oracle WebADI integrators, gathered by the Blitz Report Custom Reports Converter (Include WebADI Integrators), into Blitz Uploads - inventory the gathered zip, generate a form analysis document per integrator from its definition, decide between a template of a shipped upload and a new upload, draft each new upload (definition, procedure, review notes) with the generator, finish it keeping the integrator&#x27;s commit behaviour and importer, test it without a workbook through the test script generator, and prove it against the customer&#x27;s own spreadsheet on an instance of the customer&#x27;s release.</p><h2>Use</h2><pre><code>/plugin marketplace add enginatics/ai-skills
+/plugin install blitz-report-ai-skills@enginatics</code></pre><p>Then ask Claude for the task, or run:</p><pre><code>/blitz-report-ai-skills:migrate-webadi</code></pre><h2>Blitz Reports used</h2><ul class='reports'><li><a href='https://www.enginatics.com/reports/blitz-report-custom-reports-converter/'>Blitz Report Custom Reports Converter</a></li><li><a href='https://www.enginatics.com/reports/dba-objects/'>DBA Objects</a></li><li><a href='https://www.enginatics.com/reports/fnd-concurrent-requests/'>FND Concurrent Requests</a></li></ul><p><a href='https://github.com/enginatics/ai-skills/tree/main/plugins/blitz-report-ai-skills/skills/migrate-webadi'>View source on GitHub</a></p><h2>Skill contents</h2><p class='files'><a href='#file-skill-md'>SKILL.md</a><a href='#file-webadi-fad-py'>webadi_fad.py</a><a href='#file-webadi-test-py'>webadi_test.py</a><a href='#file-webadi-upload-py'>webadi_upload.py</a></p><section id='file-skill-md'><h3 class='fname'>SKILL.md</h3><pre class='md'>## When to use
 
 A customer ran the **Blitz Report Custom Reports Converter** with Include WebADI Integrators and selected integrators of program type WebADI Integrator. The gathered zip (`CONV_&lt;ABBR&gt;_&lt;request id&gt;_&lt;timestamp&gt;/`) holds one folder per integrator. This skill turns each one into a Blitz Upload, a template of a shipped upload, a report, or a documented &quot;nothing to convert&quot;.
 
@@ -23,6 +23,11 @@ Read `webadi-migration` skill first: it holds the decisions (category, commit be
 ## Instance
 
 Build and test on an instance of the customer&#x27;s EBS release where you can compile packages and import content. The integrator&#x27;s API must exist there: several Oracle integrators exist only on 12.2 (Quoting - Create Quote, Field Service Debrief), and a customer integrator needs its gathered objects compiled first. Check before building: `select ao.object_name, ao.status from all_objects ao where ao.object_name=&#x27;&lt;API PACKAGE&gt;&#x27; and ao.object_type=&#x27;PACKAGE BODY&#x27;`.
+
+Preparing the build instance for a customer-built integrator:
+
+- Compile the gathered `.sql` files of every integrator and program folder in dependency order (sequences and tables, then views and package specs, then bodies), and recompile until the invalid count stops falling. What stays invalid names objects outside the gather: ask for them (step 1.4).
+- The gather holds database objects and FNDLOAD definitions, not the customer&#x27;s setup: the custom application, descriptive flexfields, lookups, profile values and importer programs exist on the build instance only when you load them. A test there reaches the row API and stops where the code needs that setup (flexfield validation, program submission, a chart of accounts or organization id the customer&#x27;s code names as a literal). Record per integrator how far the build instance took the test; the rest is proven on the customer&#x27;s test instance.
 
 ## Workflow
 
@@ -42,6 +47,8 @@ Build and test on an instance of the customer&#x27;s EBS release where you can c
    - per integrator, the layout they use and one spreadsheet they uploaded, with its row count: the acceptance reference of step 5, and the only evidence of which columns they really fill;
    - for every importer program the document flags as customer-built: a converter run that selects that program as a concurrent program, so that its definition and executable are gathered;
    - the source of every customer Java class the document names (validators, defaults, download classes).
+   - for every importer program: the argument text of one request the integrator submitted (report FND Concurrent Requests), the reference for flag and constant arguments;
+   - for every customer descriptive flexfield the document names: its FNDLOAD export, when its validation is to be tested on the build instance.
    - where the inventory&#x27;s next step says re-gather: a converter run after upgrading Blitz Report, and meanwhile the DDL of the objects the documents list as not gathered, through the report DBA Objects (`webadi-migration` skill, Gathered files).
 
 ### 2. Review the form analysis document
@@ -53,6 +60,7 @@ The document is generated: verify each section against the API source before bui
 - Every Java validator or default in section 12 is logic WebADI ran outside the database. Find what it checks in the API source first (the API often repeats the check); otherwise read the class, and reproduce it in the upload package as a row error.
 - Section 5 drafts each list of values from the WebADI table validation. Replace a draft with a shared Blitz Report list wherever one covers the same table, and copy the shipped list&#x27;s where clause for a security-scoped table (`upload-development` skill, Reuse Existing LOVs).
 - Tokens without a known equivalent are listed under Open questions; resolve every one.
+- For a customer-built integrator write a source review before finishing its procedure, every statement with file and line: the row call and its arguments against the package spec; what the row call writes (the staging table, its key and the sequence that assigns it); how an error is reported (raised, message stack, status column); the state the package keeps between rows; what groups rows into one importer run; each importer step with its arguments and the status, message and result columns the importer program fills; the download; the setup the code depends on (flexfields, lookups, profiles, ids written as literals); the conversion risks. One review per integrator is independent work: run them in parallel.
 
 ### 3. Classify
 
@@ -62,7 +70,37 @@ The document is generated: verify each section against the API source before bui
 
 ### 4. Build
 
-Build with the `upload-builder` skill from the reviewed document, and keep the processing WebADI used: call the integrator&#x27;s own API or interface, never a reimplementation of it. The mapping:
+1. Draft every new upload: `python ${CLAUDE_PLUGIN_ROOT}/skills/migrate-webadi/webadi_upload.py &lt;gathered folder&gt; --abbr &lt;ABBR&gt; --package XXEN_&lt;ABBR&gt;_UPLOAD --out &lt;build folder&gt;`. Per integrator it writes the upload XML (rewritten on every run), the procedure draft `&lt;INTEGRATOR&gt;_procedure.sql` (written once, then yours) and `UPLOAD_NOTES_&lt;INTEGRATOR&gt;.md` with the columns, the parameters and every point to decide or verify; into the build folder the category file holding every upload, `upload_views.sql` and the assembled package. A decision goes into `&lt;INTEGRATOR&gt;_upload.json` next to the procedure (keys in the script header), never into the generated XML, so that a rerun keeps it.
+2. Import the category file on the build instance, which creates the upload views, run `upload_views.sql` there and pass its output as `--views`, so that the package names the views, then compile spec and body. The XML comes first: the package does not compile before its views exist.
+3. Finish each procedure from the source review (below), rerun the generator, and keep the per-upload XMLs clean under `${CLAUDE_PLUGIN_ROOT}/scripts/lint_upload_xml.py` and the package under `${CLAUDE_PLUGIN_ROOT}/scripts/lint_plsql.py`.
+4. Follow the `upload-builder` skill for everything the draft leaves open (shared lists, descriptions, the main SQL of a download), and keep the processing WebADI used: call the integrator&#x27;s own API or interface, never a reimplementation of it.
+
+What the draft already decides:
+
+- Both commit modes run in the single-call mode. All Rows: one savepoint before the first row, a file-level flag that a row the framework rejected also sets, and on any failure a rollback to the savepoint with every row in error, the cause on the failing rows. Each Row: a savepoint per row.
+- An id the API takes is resolved in the procedure from the cell&#x27;s display value with the list&#x27;s own query.
+- A default WebADI evaluates once per document (the sequence default of a run or batch id in the context or header block) is evaluated once per upload, before the first row.
+- The row message is the FND message stack, else the error text without its `ORA-20nnn` prefix; the stack is cleared before each row call.
+- A table interface row is inserted by the procedure, its rowid kept in the hidden Char column `INTERFACE_ROWID`.
+- The importer steps run in the same procedure after the row statuses are written, in a block of their own: WebADI commits the uploaded rows before the importer runs, so the savepoint covers the row phase only, and once the importer has started nothing is rolled back.
+- A parameter of the WebADI upload page that the importer takes becomes an upload parameter and a hidden column holding its value, which the procedure reads from the rows.
+- Each layout becomes a template with the layout&#x27;s columns.
+- Assignments are written at Function level only.
+
+What you finish by hand:
+
+- Every `--review:` marker of the draft.
+- The key that ties a sheet row to what it wrote. Where the row procedure assigns one from a sequence, read `&lt;sequence&gt;.currval` directly after the row call into the hidden Char column `STAGING_KEY` (override `extra_columns`), written in the status `forall`; otherwise use the run or batch id of the upload plus the business key of the row. A row the API skips by design gets no key: report it as skipped, not as an error.
+- The importer&#x27;s result per row. After the wait, join the upload view to the staging table by the key (outer join, restricted to this run and request) and set status and message row by row: a rejected row gets the importer&#x27;s message, a processed row the document number the importer stored, else the WebADI success message, and a row left untouched by a failed request the request&#x27;s status. A message never shows an internal id.
+- Every argument of the row call and of each importer step against the package spec. A WebADI checkbox parameter passes Y or blank: pass what the program&#x27;s code tests for, which the program&#x27;s value set does not tell (the Submit Request form enforces it, a submission from code does not). The argument text of a request the customer&#x27;s WebADI submitted is the reference.
+- The application an importer program is submitted with: the importer&#x27;s `APPLICATION` attribute, confirmed by `manifest.txt` (`webadi-migration` skill).
+- A context field the layouts default differently (a document type per layout): WebADI enters it once per document, and one upload column has one default, so derive it in the procedure from the template or make it a required list column, and reject a file that mixes values where the importer reads one.
+- A display value that can match several ids (a customer name, an item in several organizations): raise a row error naming the column instead of taking the first match.
+- The Success SQL: source it from the table the upload wrote, joined by the key (override `success_source`).
+
+The finishing of one procedure can be delegated to another agent with the draft, the notes, the source review and the gathered source. Treat what comes back as a proposal: check each change against the source, then compile and test it. A finish done without the instance typically goes wrong on the program&#x27;s application (taken from the gathered program export), on flag values (taken from the value set), and on messages that show ids.
+
+The mapping:
 
 | WebADI | Blitz Upload |
 |---|---|
@@ -71,6 +109,8 @@ Build with the `upload-builder` skill from the reviewed document, and keep the p
 | Required interface column outside the layout | A hidden column with its default, or set in the procedure |
 | Alias column (interface column type 2) | A column the user sees that feeds a flexfield or list; not passed to the API |
 | Document parameter (`$PARAM$`) | An upload parameter; defaults and lists read it as `:$flex$.&lt;parameter name&gt;` |
+| Upload page parameter the importer takes (`7=REQUEST`) | An upload parameter and a hidden column holding its value |
+| Layout | A template with the layout&#x27;s columns |
 | Table validation | A list of values: the shared list, else the section 5 draft |
 | Key flexfield (and its segments) | Concatenated segments with segment lists (`xxen_util.kff_segment_lov`); a combination id resolved in the procedure |
 | Descriptive flexfield (and its segments) | Attribute columns, built with the `add-dff-to-upload` skill |
@@ -78,16 +118,19 @@ Build with the `upload-builder` skill from the reviewed document, and keep the p
 | Java validator or default | A check or derivation in the procedure, from what the class does |
 | SQL, constant, profile, parameter or environment default | `DEFAULT_VALUE` from section 4 |
 | Sequence default per row | Assigned in the procedure |
-| API interface (types 2 and 5) | The upload procedure calls the API once per row with the section 6 parameters, and turns its error into the row message |
-| Table interface (type 1) | The procedure inserts the interface row, keeping its rowid in a hidden column (`upload-builder`, Error and Success SQL design), and the Error SQL reads the interface error status |
-| Importer with GROUP columns | The post procedure, with the group columns as its IN parameters |
-| PL/SQL importer step | Called by the post procedure, once per group |
-| Concurrent request importer step | Submitted by the post procedure per group with the mapped arguments, waited for, its result read back by the Error and Success SQL |
-| Cleanup PL/SQL | Called at the end of the post procedure |
+| Sequence default of a context or header field (run id, batch id) | Assigned once per upload in the procedure |
+| API interface (types 2 and 5) | The upload procedure calls the API once per row with the section 6 parameters, and turns its error into the row message; with a staging table, the row&#x27;s key goes into the hidden column `STAGING_KEY` |
+| Table interface (type 1) | The procedure inserts the interface row, keeping its rowid in the hidden column `INTERFACE_ROWID`; the Success SQL reads the interface row back |
+| Importer with GROUP columns | A loop in the upload procedure over the distinct group values of the uploaded rows, after the row phase |
+| Sequence importer step | Read once per group, its value passed to the later steps that name it |
+| PL/SQL importer step | Called once per group, in step order |
+| Concurrent request importer step | Submitted per group with the mapped arguments, committed, waited for, its result read back row by row |
+| Errored rows and error lookup steps | A cursor after the importer that reads each row&#x27;s error from the interface table and sets the row message |
+| Cleanup PL/SQL | Called at the end of the group&#x27;s importer steps |
 | Commit All Rows | Single-call mode with one savepoint for the whole file: one rejected row errors every row and the importer does not run |
 | Commit Each Row | Row by row |
 | Download content SQL | The main SQL, for Create and Update |
-| FORM functions of the responsibilities file | Function assignments; with none, the update function of the form that maintains the entity, or no assignment |
+| FORM functions of the responsibilities file | Function assignments; with none, the update function of the form that maintains the entity, or no assignment. The responsibilities of the file become Responsibility assignments only on the product owner&#x27;s decision (override `&quot;assignments&quot;: &quot;responsibility&quot;`) |
 
 Section 11 of the document names the package the upload procedure goes into (decision in `webadi-migration` skill):
 
@@ -98,17 +141,22 @@ Every package is `${CLAUDE_PLUGIN_ROOT}/scripts/lint_plsql.py` clean.
 
 ### 5. Test
 
-Run the test matrix of `upload-development` skill (section J), and add:
+`python ${CLAUDE_PLUGIN_ROOT}/skills/migrate-webadi/webadi_test.py &lt;test.json&gt; --out &lt;test.sql&gt;` writes a SQL*Plus script that stages rows as the Excel add-in does, submits the upload, waits for it and its child requests, and prints each row&#x27;s status and message and your check queries. It needs no workbook, so it also runs on an instance you reach only over SQL. Give each row every hidden and defaulted column the procedure needs, and list values as the sheet shows them. Keep one JSON per case in the build folder: together they are the regression set after every change.
 
-- The customer&#x27;s spreadsheet, row for row through the Blitz upload, and the same rows through WebADI on the build instance where the integrator runs there; compare the records each creates.
-- For All Rows: a file with one bad row creates nothing and reports every row.
+Cases per upload, in addition to the test matrix of `upload-development` skill (section J):
+
+- One row the API rejects: the API&#x27;s own message arrives as the row message.
+- For All Rows: a file with one row outside a list creates nothing (a check query on the table the upload writes) and reports every row.
+- A clean file through every importer step, with the result read back per row.
 - For a group importer: two groups in one file, each processed once.
+- The customer&#x27;s spreadsheet, row for row through the Blitz upload, and the same rows through WebADI on the build instance where the integrator runs there; compare the records each creates.
 
 ### 6. Deliver
 
-- New uploads: one XML per category with every upload of it, plus the package files and their install order.
+- New uploads: one XML per category with every upload of it, plus the package files. Install order: import the XML, then compile the package spec and body.
 - A template of a shipped upload: as an Outcome 1 template of `custom-reports-migration` skill, the shipped upload&#x27;s XML with the template and without an `ASSIGNMENTS` block.
-- Per integrator, a line in the delivery mail with its route (upload, template, report, nothing to convert) and the input still open from step 1.</pre></section><section id='file-webadi-fad-py'><h3 class='fname'>webadi_fad.py</h3><details><summary>Show webadi_fad.py</summary><pre><code class='language-python'>&quot;&quot;&quot;Turn gathered WebADI integrator definitions into Form Analysis Documents for the upload-builder skill.
+- Per integrator, a line in the delivery mail with its route (upload, template, report, nothing to convert), the input still open from step 1, and what the build instance could not prove.
+- Tell the customer where the upload behaves differently from the integrator: a run or batch id WebADI kept per document is new for every upload, so a duplicate check keyed on it no longer stops a second upload of the same file; a failed All Rows file shows an error on every row, with the cause on the rows that failed.</pre></section><section id='file-webadi-fad-py'><h3 class='fname'>webadi_fad.py</h3><details><summary>Show webadi_fad.py</summary><pre><code class='language-python'>&quot;&quot;&quot;Turn gathered WebADI integrator definitions into Form Analysis Documents for the upload-builder skill.
 
 usage: python webadi_fad.py &lt;gathered folder | integrator folder | &lt;INTEGRATOR&gt;_integrator.ldt&gt; [--content &lt;folder of shipped upload XMLs&gt;] [--extensions &lt;folder of upload packages&gt;]
 
@@ -655,7 +703,12 @@ def write_fad(integ, content_dir, abbrev, extensions_dir=None):
                 w(f&quot;| {md(name)} | {&#x27;`&#x27; + v + &#x27;`&#x27; if v else &#x27;&#x27;} | {md(attrs, 160)} |&quot;)
             w(&#x27;&#x27;)
     for ap, p in progs:
-        if integ.is_custom(p):
+        if not integ.is_custom(p):
+            continue
+        # a program selected in the same converter run is gathered into its own folder next to the integrator&#x27;s
+        if (integ.folder.parent / p / f&#x27;{p}.ldt&#x27;).is_file():
+            w(f&#x27;Importer program `{p}` ({ap}): definition, executable and custom objects gathered in `../{p}/`.\n&#x27;)
+        else:
             integ.issues.append(f&#x27;importer program `{p}` ({ap}) is customer-built: gather it as a concurrent program in a converter run&#x27;)
     needed = [integ.api(i)[1].split(&#x27;.&#x27;)[0].upper() for i in integ.interfaces if a(i, &#x27;UPLOAD_TYPE&#x27;) in (&#x27;1&#x27;, &#x27;2&#x27;, &#x27;5&#x27;)]
     needed += [m.group(1).split(&#x27;.&#x27;)[0].upper() for step, _, _, rows in steps if step.upper() in (&#x27;PLSQL&#x27;, &#x27;CLEANUP_PLSQL&#x27;) for _, _, attrs in rows for m in [re.search(r&#x27;(?:^| )1=(?:PROCEDURE|FUNCTION) 2=(\S+)&#x27;, attrs)] if m]
@@ -794,6 +847,1287 @@ def main():
         print(f&#x27;{integ.code}: {integ.kind}&#x27; + (f&#x27;, {nq} open question(s)&#x27; if integ.kind == &#x27;Upload&#x27; else &#x27;&#x27;))
     (root / &#x27;webadi_inventory.md&#x27;).write_text(&#x27;\n&#x27;.join(inv) + &#x27;\n&#x27;, encoding=&#x27;utf-8&#x27;)
     print(f&quot;wrote {root / &#x27;webadi_inventory.md&#x27;}&quot;)
+
+
+if __name__ == &#x27;__main__&#x27;:
+    main()</code></pre></details></section><section id='file-webadi-test-py'><h3 class='fname'>webadi_test.py</h3><details><summary>Show webadi_test.py</summary><pre><code class='language-python'>&quot;&quot;&quot;Write the SQL*Plus script that runs one upload test without a workbook: it stages the rows as the Excel add-in does, submits the upload, waits and prints each row&#x27;s status and message.
+
+usage: python webadi_test.py &lt;test.json&gt; [--out &lt;test.sql&gt;]
+
+&lt;test.json&gt;:
+  {&quot;upload&quot;: &quot;&lt;upload name&gt;&quot;, &quot;template&quot;: &quot;&lt;template name&gt;&quot;,
+   &quot;user&quot;: &quot;&lt;FND user name&gt;&quot;, &quot;responsibility_key&quot;: &quot;&lt;responsibility key&gt;&quot;,
+   &quot;init&quot;: [&quot;&lt;PL/SQL statement run after apps_initialize&gt;;&quot;],
+   &quot;wait_seconds&quot;: 600,
+   &quot;rows&quot;: [{&quot;&lt;UPLOAD COLUMN NAME&gt;&quot;: &quot;&lt;value&gt;&quot;, ...}],
+   &quot;checks&quot;: [&quot;&lt;select ... where x.run_id=:run_id&gt;&quot;]}
+
+A row names the upload&#x27;s SQL column names. A value is what the sheet cell would hold: the display value of a list column, a date as YYYY-MM-DD
+(with HH24:MI:SS for a date with time), a number with a period as decimal separator. ACTION_ takes the code C (the default), U or D.
+MODIFIED_COLUMNS_ defaults to every column the row gives a value for, as for a typed or pasted row; set it to test an update of single columns.
+Column defaults are not applied by this path on every build: give each row every hidden and defaulted column the procedure needs.
+The checks are queries printed after the run; :run_id and :request_id are the upload&#x27;s run and request.
+The script starts with a connect-free SQL*Plus header: run it as the apps user of the build instance, as your environment file describes.
+&quot;&quot;&quot;
+import argparse
+import json
+import pathlib
+import sys
+
+
+def q(text):
+    return &quot;&#x27;&quot; + str(text).replace(&quot;&#x27;&quot;, &quot;&#x27;&#x27;&quot;) + &quot;&#x27;&quot;
+
+
+def script(test):
+    rows = test[&#x27;rows&#x27;]
+    assign = []
+    for i, row in enumerate(rows, 2):
+        for name, value in row.items():
+            if value is None or value == &#x27;&#x27;:
+                continue
+            if len(name.encode()) &gt; 30:
+                sys.exit(f&#x27;{name}: an upload column name has at most 30 bytes&#x27;)
+            assign.append(f&quot;  l_rows({i})({q(name.upper())}):={q(value)};&quot;)
+        if not row:
+            sys.exit(f&#x27;row {i - 1} is empty&#x27;)
+    init = &#x27;&#x27;.join(f&#x27;  {x.rstrip().rstrip(&quot;;&quot;)};\n&#x27; for x in test.get(&#x27;init&#x27;, []))
+    checks = &#x27;&#x27;.join(f&#x27;{x.rstrip().rstrip(&quot;;&quot;)};\n&#x27; for x in test.get(&#x27;checks&#x27;, []))
+    template = q(test[&#x27;template&#x27;]) if test.get(&#x27;template&#x27;) else &#x27;null&#x27;
+    return f&#x27;&#x27;&#x27;set serveroutput on size 1000000
+set linesize 4000
+set trimspool on
+set feedback off
+set define off
+variable run_id number
+variable request_id number
+declare
+type row_type is table of varchar2(4000) index by varchar2(30);
+type rows_type is table of row_type index by pls_integer;
+l_rows rows_type;
+l_records xxen_upload_records_tab:=xxen_upload_records_tab();
+l_report_id pls_integer:=xxen_report.report_id({q(test[&#x27;upload&#x27;])});
+l_line varchar2(32767);
+l_modified varchar2(4000);
+l_value varchar2(4000);
+l_message varchar2(4000);
+l_phase varchar2(80);
+l_status varchar2(80);
+l_dev_phase varchar2(80);
+l_dev_status varchar2(80);
+l_done boolean;
+begin
+  for c in (
+  select
+  fu.user_id,
+  fr.responsibility_id,
+  fr.application_id
+  from
+  fnd_user fu,
+  fnd_responsibility fr
+  where
+  fu.user_name={q(test[&#x27;user&#x27;])} and
+  fr.responsibility_key={q(test[&#x27;responsibility_key&#x27;])}
+  ) loop
+    fnd_global.apps_initialize(c.user_id,c.responsibility_id,c.application_id);
+  end loop;
+  fnd_profile.put(&#x27;XXEN_REPORT_ACCESS&#x27;,&#x27;S&#x27;); --a function assignment matches only when the upload is opened from its form
+{init}{chr(10).join(assign)}
+  for i in 1..{len(rows) + 1} loop
+    l_line:=null;
+    l_modified:=&#x27;,&#x27;;
+    for c in (
+    select
+    xuc.column_number,
+    xuc.column_name
+    from
+    xxen_upload_columns xuc
+    where
+    xuc.report_id=l_report_id and
+    xuc.column_name&lt;&gt;&#x27;UPLOAD_ROW&#x27;
+    order by
+    xuc.column_number
+    ) loop
+      if i&gt;1 and (c.column_number&lt;3 or l_rows(i).exists(c.column_name)) then
+        l_modified:=l_modified||c.column_number||&#x27;,&#x27;;
+      end if;
+    end loop;
+    for c in (
+    select
+    xuc.column_number,
+    xuc.column_name,
+    xuc.column_type
+    from
+    xxen_upload_columns xuc
+    where
+    xuc.report_id=l_report_id and
+    xuc.column_name&lt;&gt;&#x27;UPLOAD_ROW&#x27;
+    order by
+    xuc.column_number
+    ) loop
+      l_value:=case when i=1 then c.column_name when l_rows(i).exists(c.column_name) then l_rows(i)(c.column_name) end;
+      if i&gt;1 then
+        l_value:=
+        case
+        when c.column_name=&#x27;ACTION_&#x27; then xxen_upload.action_meaning(nvl(l_value,xxen_upload.action_create))
+        when c.column_name=&#x27;STATUS_&#x27; then xxen_upload.status_meaning(nvl(l_value,xxen_upload.status_valid))
+        when c.column_name=&#x27;MODIFIED_COLUMNS_&#x27; then nvl(l_value,l_modified)
+        when c.column_type like &#x27;Date%&#x27; then fnd_number.number_to_canonical(to_date(l_value,&#x27;YYYY-MM-DD HH24:MI:SS&#x27;)-to_date(&#x27;1899-12-30&#x27;,&#x27;YYYY-MM-DD&#x27;))
+        else l_value
+        end;
+      end if;
+      l_line:=l_line||case when c.column_number&gt;1 then chr(10) end||l_value;
+    end loop;
+    l_records.extend;
+    l_records(i):=xxen_upload_records(i,l_line);
+  end loop;
+  :run_id:=xxen_upload.stage_upload_rows(l_report_id,null,l_records);
+  l_message:=xxen_upload.submit_upload_process({q(test[&#x27;upload&#x27;])},{template},null,:request_id,:run_id);
+  commit;
+  dbms_output.put_line(&#x27;run_id: &#x27;||:run_id||&#x27;, request_id: &#x27;||:request_id||&#x27; &#x27;||l_message);
+  if :request_id&gt;0 then
+    l_done:=fnd_concurrent.wait_for_request(:request_id,5,{int(test.get(&#x27;wait_seconds&#x27;, 600))},l_phase,l_status,l_dev_phase,l_dev_status,l_message);
+    for c in (select fcr.request_id from fnd_concurrent_requests fcr where fcr.parent_request_id=:request_id) loop
+      l_done:=fnd_concurrent.wait_for_request(c.request_id,5,{int(test.get(&#x27;wait_seconds&#x27;, 600))},l_phase,l_status,l_dev_phase,l_dev_status,l_message);
+    end loop;
+    for c in (
+    select
+    fcr.request_id,
+    fcr.phase_code,
+    fcr.status_code,
+    fcr.completion_text,
+    fcr.logfile_name,
+    fcr.outfile_name
+    from
+    fnd_concurrent_requests fcr
+    where
+    fcr.request_id=:request_id or
+    fcr.parent_request_id=:request_id
+    order by
+    fcr.request_id
+    ) loop
+      dbms_output.put_line(&#x27;request &#x27;||c.request_id||&#x27;: phase &#x27;||c.phase_code||&#x27;, status &#x27;||c.status_code||&#x27; &#x27;||substrb(c.completion_text,1,150));
+      dbms_output.put_line(&#x27;log: &#x27;||c.logfile_name);
+      dbms_output.put_line(&#x27;output: &#x27;||c.outfile_name);
+    end loop;
+  end if;
+  for c in (
+  select
+  xud.upload_row,
+  xxen_upload.status_meaning(xud.column2) status,
+  xud.column3 message
+  from
+  xxen_upload_data xud
+  where
+  xud.run_id=:run_id
+  order by
+  xud.upload_row
+  ) loop
+    dbms_output.put_line(&#x27;row &#x27;||(c.upload_row-1)||&#x27;: &#x27;||c.status||&#x27; | &#x27;||substrb(replace(c.message,chr(10),&#x27; &#x27;),1,200));
+  end loop;
+end;
+/
+set pagesize 200
+set feedback on
+{checks}exit
+&#x27;&#x27;&#x27;
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split(&#x27;\n&#x27;)[0])
+    ap.add_argument(&#x27;test&#x27;)
+    ap.add_argument(&#x27;--out&#x27;)
+    args = ap.parse_args()
+    test = json.loads(pathlib.Path(args.test).read_text(encoding=&#x27;utf-8&#x27;))
+    out = pathlib.Path(args.out) if args.out else pathlib.Path(args.test).with_suffix(&#x27;.sql&#x27;)
+    out.write_bytes(script(test).replace(&#x27;\r\n&#x27;, &#x27;\n&#x27;).encode(&#x27;utf-8&#x27;))  # LF: a CRLF script piped into SQL*Plus on Linux does not end at its / line
+    print(out)
+
+
+if __name__ == &#x27;__main__&#x27;:
+    main()</code></pre></details></section><section id='file-webadi-upload-py'><h3 class='fname'>webadi_upload.py</h3><details><summary>Show webadi_upload.py</summary><pre><code class='language-python'>&quot;&quot;&quot;Draft a Blitz Upload from each gathered WebADI integrator definition: content XML, upload procedure, review notes.
+
+usage: python webadi_upload.py &lt;gathered folder | integrator folder | &lt;INTEGRATOR&gt;_integrator.ldt&gt; --abbr &lt;ABBR&gt;
+       [--package XXEN_&lt;ABBR&gt;_UPLOAD] [--out &lt;folder&gt;] [--views &lt;file&gt;] [--force]
+
+Per integrator that uploads data, into &lt;out&gt;/&lt;INTEGRATOR&gt;/ (default: the integrator&#x27;s own folder):
+  &lt;Upload_Name&gt;.xml             the upload definition; rewritten on every run from the definition and &lt;INTEGRATOR&gt;_upload.json
+  &lt;INTEGRATOR&gt;_procedure.sql    the upload procedure draft; written once, then finished by hand (--force rewrites it)
+  UPLOAD_NOTES_&lt;INTEGRATOR&gt;.md  what was generated and every point to decide or verify
+Into &lt;out&gt;:
+  upload_views.sql              prints &lt;INTEGRATOR&gt;=&lt;upload view name&gt; per upload; run it on the build instance, pass the output as --views
+  &lt;package&gt;.pks, &lt;package&gt;.pkb  with --package: the package assembled from the procedure files, $view$ replaced by the view names
+
+&lt;INTEGRATOR&gt;_upload.json holds the builder&#x27;s decisions, so that a rerun keeps them:
+  {&quot;name&quot;: &quot;...&quot;, &quot;description&quot;: &quot;...&quot;, &quot;version_comments&quot;: &quot;...&quot;, &quot;upload_mode_default&quot;: &quot;C&quot;, &quot;layouts&quot;: [&quot;&lt;layout code&gt;&quot;],
+   &quot;sql&quot;: &quot;&lt;main SQL&gt;&quot;, &quot;success_sql&quot;: &quot;...&quot;, &quot;order_by&quot;: &quot;...&quot;,
+   &quot;success_source&quot;: {&quot;from&quot;: &quot;&lt;table the upload writes&gt; &lt;alias&gt;&quot;, &quot;where&quot;: &quot;&lt;join of xu to its row, (+) on the table&#x27;s side&gt;&quot;,
+                      &quot;columns&quot;: {&quot;&lt;UPLOAD COLUMN&gt;&quot;: &quot;&lt;expression, such as nvl(&lt;alias&gt;.&lt;column&gt;,xu.&lt;upload column&gt;)&gt;&quot;}},
+   &quot;assignments&quot;: &quot;responsibility&quot;, &quot;lint_ignore&quot;: [&quot;&lt;rule id&gt; &lt;reason&gt;&quot;],
+   &quot;columns&quot;: {&quot;&lt;INTERFACE COLUMN&gt;&quot;: {&quot;name&quot;: &quot;...&quot;, &quot;type&quot;: &quot;Char|Number|Date|DateTime|LOV custom&quot;, &quot;lov&quot;: &quot;&lt;SQL&gt;&quot;, &quot;free_text&quot;: true, &quot;default&quot;: &quot;...&quot;,
+               &quot;required&quot;: true, &quot;read_only&quot;: true, &quot;hidden&quot;: true, &quot;sheet&quot;: true, &quot;drop&quot;: true, &quot;template&quot;: false}},
+   &quot;extra_columns&quot;: [{&quot;name&quot;: &quot;...&quot;, &quot;type&quot;: &quot;Char&quot;, &quot;hidden&quot;: true, &quot;read_only&quot;: true, &quot;default&quot;: &quot;...&quot;, &quot;after&quot;: &quot;&lt;column name&gt;&quot;}],
+   &quot;parameters&quot;: {&quot;&lt;WebADI parameter&gt;&quot;: {&quot;name&quot;: &quot;...&quot;, &quot;type&quot;: &quot;...&quot;, &quot;lov&quot;: &quot;&lt;SQL&gt;&quot;, &quot;default&quot;: &quot;...&quot;, &quot;required&quot;: true, &quot;drop&quot;: true,
+                  &quot;expression&quot;: &quot;&lt;SQL expression that replaces the parameter everywhere&gt;&quot;}}}
+free_text makes a column&#x27;s list a pick list that accepts other values, for a column whose API or importer accepts values outside the list.
+success_source builds the Success SQL from the table the upload wrote; assignments writes the responsibilities of the responsibilities file as
+Responsibility assignments (default: Function assignments only); lint_ignore writes a documented suppression comment for ${CLAUDE_PLUGIN_ROOT}/scripts/lint_upload_xml.py.
+&quot;&quot;&quot;
+import argparse
+import hashlib
+import json
+import pathlib
+import re
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import webadi_fad as F  # noqa: E402
+from webadi_fad import a, ref, walk  # noqa: E402
+
+RESERVED = set(&#x27;&#x27;&#x27;ACCESS ADD ALL ALTER AND ANY AS ASC AUDIT BETWEEN BY CHAR CHECK CLUSTER COLUMN COMMENT COMPRESS CONNECT CREATE CURRENT DATE DECIMAL
+DEFAULT DELETE DESC DISTINCT DROP ELSE EXCLUSIVE EXISTS FILE FLOAT FOR FROM GRANT GROUP HAVING IDENTIFIED IMMEDIATE IN INCREMENT INDEX INITIAL INSERT
+INTEGER INTERSECT INTO IS LEVEL LIKE LOCK LONG MAXEXTENTS MINUS MLSLABEL MODE MODIFY NOAUDIT NOCOMPRESS NOT NOWAIT NULL NUMBER OF OFFLINE ON ONLINE
+OPTION OR ORDER PCTFREE PRIOR PUBLIC RAW RENAME RESOURCE REVOKE ROW ROWID ROWNUM ROWS SELECT SESSION SET SHARE SIZE SMALLINT START SUCCESSFUL SYNONYM
+SYSDATE TABLE THEN TO TRIGGER UID UNION UNIQUE UPDATE USER VALIDATE VALUES VARCHAR VARCHAR2 VIEW WHENEVER WHERE WITH
+ACTION STATUS MESSAGE RUN_ID UPLOAD_ROW UPLOAD_ROWID ROW_ID MODIFIED_COLUMNS&#x27;&#x27;&#x27;.split())
+FLEX_PLACEHOLDER = {&#x27;DESCFLEX&#x27;, &#x27;KEYFLEX&#x27;, &#x27;KEYFLEXID&#x27;, &#x27;ACCTFLEX&#x27;}
+FLEX_SEGMENT = {&#x27;DESCFLEXSEG&#x27;, &#x27;KEYFLEXSEG&#x27;, &#x27;KEYFLEXIDSEG&#x27;}
+UPLOAD_MODE_LOV = (&quot;select xxen_upload.action_create id, xxen_upload.action_meaning(xxen_upload.action_create) value, null description from dual union all\n&quot;
+                   &quot;select xxen_upload.action_create||&#x27;,&#x27;||xxen_upload.action_update id, xxen_upload.action_meaning(xxen_upload.action_create)||&#x27;, &#x27;||xxen_upload.action_meaning(xxen_upload.action_update) value, null description from dual&quot;)
+YES_LOV = &quot;select &#x27;Y&#x27; id, xxen_util.meaning(&#x27;Y&#x27;,&#x27;YES_NO&#x27;,0) value, null description from dual&quot;
+SQL_TYPES = {&#x27;Number&#x27;: &#x27;number&#x27;, &#x27;Date&#x27;: &#x27;date&#x27;, &#x27;DateTime&#x27;: &#x27;date&#x27;}
+
+
+def esc(s):
+    return (s or &#x27;&#x27;).replace(&#x27;&amp;&#x27;, &#x27;&amp;amp;&#x27;).replace(&#x27;&lt;&#x27;, &#x27;&amp;lt;&#x27;).replace(&#x27;&gt;&#x27;, &#x27;&amp;gt;&#x27;).replace(&quot;&#x27;&quot;, &#x27;&amp;apos;&#x27;).replace(&#x27;&quot;&#x27;, &#x27;&amp;quot;&#x27;)
+
+
+def guid(*parts):
+    return hashlib.md5(&#x27;:&#x27;.join(parts).encode(&#x27;utf-8&#x27;)).hexdigest().upper()
+
+
+def ident(text, limit=30):
+    s = re.sub(r&#x27;[^A-Za-z0-9]+&#x27;, &#x27;_&#x27;, text or &#x27;&#x27;).strip(&#x27;_&#x27;).upper()
+    if s and s[0].isdigit():
+        s = &#x27;C_&#x27; + s
+    return s[:limit].rstrip(&#x27;_&#x27;)
+
+
+def lower_code(sql):
+    &quot;&quot;&quot;SQL outside its string literals in lower case, without spaces around comparison operators and after commas.&quot;&quot;&quot;
+    def code(t):
+        t = re.sub(r&#x27;\s+&#x27;, &#x27; &#x27;, t.lower()).replace(&#x27;!=&#x27;, &#x27;&lt;&gt;&#x27;)
+        t = re.sub(r&#x27; ?(&lt;&gt;|&lt;=|&gt;=|=|&lt;|&gt;) ?&#x27;, r&#x27;\1&#x27;, t)
+        return re.sub(r&#x27; ?, ?&#x27;, &#x27;,&#x27;, t)
+    return &#x27;&#x27;.join(p if i % 2 else code(p) for i, p in enumerate(re.split(r&quot;(&#x27;(?:[^&#x27;]|&#x27;&#x27;)*&#x27;)&quot;, sql or &#x27;&#x27;))).strip()
+
+
+def table_alias(name):
+    parts = [p for p in name.split(&#x27;.&#x27;)[-1].lower().split(&#x27;_&#x27;) if p]
+    al = &#x27;&#x27;.join(p[0] for p in parts)
+    return parts[0][:2] + al[1:] if al.upper() in RESERVED | {&#x27;AT&#x27;} or len(al) &lt; 2 else al
+
+
+def simple(name):
+    return bool(re.fullmatch(r&#x27;[A-Za-z][A-Za-z0-9_$#]*&#x27;, name or &#x27;&#x27;))
+
+
+def split_where(text):
+    &quot;&quot;&quot;(conditions, order by) of a WebADI additional where clause; a rownum limit only shortens the list WebADI shows and is dropped.&quot;&quot;&quot;
+    t = re.sub(r&#x27;\s+&#x27;, &#x27; &#x27;, text or &#x27;&#x27;).strip()
+    order = &#x27;&#x27;
+    m = re.search(r&#x27;\border\s+by\b(?![^()]*\))&#x27;, t, re.I)
+    if m:
+        t, order = t[:m.start()].strip(), t[m.end():].strip()
+    t = re.sub(r&#x27;^where\b&#x27;, &#x27;&#x27;, t, flags=re.I).strip()
+    limited = bool(re.search(r&#x27;\brownum\s*&lt;=?\s*\d+&#x27;, t, re.I))
+    t = re.sub(r&#x27;\s*\band\s+rownum\s*&lt;=?\s*\d+&#x27;, &#x27;&#x27;, t, flags=re.I)
+    t = re.sub(r&#x27;^rownum\s*&lt;=?\s*\d+\s*(and\b)?&#x27;, &#x27;&#x27;, t, flags=re.I).strip()
+    return t, order, limited
+
+
+SQL_WORDS = set(&#x27;and or not in is null like between exists sysdate rownum trunc nvl nvl2 decode case when then else end to_char to_date to_number upper lower substr instr userenv true false escape all any&#x27;.split())
+
+
+def qualify(where, alias):
+    &quot;&quot;&quot;Bare column names of a where clause without a subquery, qualified with the table alias; literals, tokens, functions, named arguments and qualified names stay.&quot;&quot;&quot;
+    if not where or re.search(r&#x27;\bselect\b&#x27;, where, re.I):
+        return where
+    word = lambda m: m.group(1) if m.group(1).lower() in SQL_WORDS else f&#x27;{alias}.{m.group(1)}&#x27;
+    return &#x27;&#x27;.join(x if x.startswith(&quot;&#x27;&quot;) else re.sub(r&#x27;(?&lt;![.\w$:#])([A-Za-z][\w#]*)(?![\w$#])(?!\s*(?:[.(]|=&gt;))&#x27;, word, x) for x in re.split(r&quot;(&#x27;(?:[^&#x27;]|&#x27;&#x27;)*&#x27;)&quot;, where))
+
+
+GENERIC_FUNCTIONS = (&#x27;BNE_ADI_CREATE_DOCUMENT&#x27;, &#x27;BNE_CREATE_DOCUMENT&#x27;)
+
+
+class Names:
+    &quot;&quot;&quot;Upload column names: at most 30 bytes, 26 for a number or date (its _CHR twin), unique including the twins.&quot;&quot;&quot;
+
+    def __init__(self):
+        self.used = set()
+
+    def free(self, name, typed):
+        twin = name[:26] + &#x27;_CHR&#x27;
+        return bool(name) and name not in RESERVED and name not in self.used and (not typed or twin not in self.used)
+
+    def take(self, wanted, fallback, typed):
+        limit = 26 if typed else 30
+        cands = [ident(wanted, limit), ident(re.sub(r&#x27;^P_&#x27;, &#x27;&#x27;, fallback or &#x27;&#x27;, flags=re.I), limit), ident(&#x27;C_&#x27; + (fallback or &#x27;COLUMN&#x27;), limit)]
+        name = next((c for c in cands if self.free(c, typed)), None)
+        n = 2
+        while not name:
+            c = f&#x27;{cands[0] or cands[1]}&#x27;[:limit - len(str(n)) - 1] + f&#x27;_{n}&#x27;
+            name, n = (c if self.free(c, typed) else None), n + 1
+        self.used.add(name)
+        if typed:
+            self.used.add(name[:26] + &#x27;_CHR&#x27;)
+        return name
+
+
+class Upload:
+    def __init__(self, integ, abbr, over):
+        self.g, self.abbr, self.over, self.todo = integ, abbr.upper(), over, []
+        g = integ
+        self.intf = next(i for i in g.interfaces if a(i, &#x27;UPLOAD_TYPE&#x27;) not in (&#x27;4&#x27;, &#x27;&#x27;))
+        if sum(1 for i in g.interfaces if a(i, &#x27;UPLOAD_TYPE&#x27;) not in (&#x27;4&#x27;, &#x27;&#x27;)) &gt; 1:
+            self.todo.append(&#x27;the integrator has more than one upload interface: only the first is converted, build the others by hand&#x27;)
+        self.icode = self.intf[&#x27;keys&#x27;][-1]
+        self.kind, self.target, self.args = g.api(self.intf)
+        self.cols = [c for c in g.columns(self.intf) if c[&#x27;enabled&#x27;]]
+        self.byseq = {c[&#x27;seq&#x27;]: c for c in self.cols}
+        self.byname = {c[&#x27;name&#x27;].upper(): c for c in self.cols}
+        self.commit = g.commit_rows()[0]
+        base = re.sub(r&#x27;\s+(import|upload|integrator)$&#x27;, &#x27;&#x27;, g.name.strip(), flags=re.I)
+        self.name = over.get(&#x27;name&#x27;) or f&#x27;{base} Upload&#x27;
+        self.guid = guid(self.abbr, g.code, &#x27;upload&#x27;)
+        self.proc = over.get(&#x27;procedure&#x27;) or &#x27;upload_&#x27; + ident(re.sub(rf&#x27;^({&quot;|&quot;.join(map(re.escape, g.prefixes)) or &quot;~&quot;})[A-Z0-9]*_&#x27;, &#x27;&#x27;, g.code, flags=re.I).replace(&#x27;_XINTG&#x27;, &#x27;&#x27;), 23).lower()
+        self.names = Names()
+        self.parameters()
+        self.layout_model()
+        self.column_model()
+        self.lists()
+        self.mapped = {}
+        self.download()
+
+    # upload parameters: document parameters and upload page parameters the user sets
+    def parameters(self):
+        g, po = self.g, self.over.get(&#x27;parameters&#x27;, {})
+        self.params, self.pexpr = [], {}
+        defn = {a(d, &#x27;PARAM_NAME&#x27;): d for d in g.defns.values()}
+        wanted = [(n, &#x27;document&#x27;) for n in g.document_parameters()]
+        wanted += [(n, &#x27;upload page&#x27;) for n, _, vis, _ in g.uploader() if vis == &#x27;Y&#x27; and n.lower() not in (&#x27;bne:rows&#x27;, &#x27;bne:validation&#x27;, &#x27;bne:import&#x27;, &#x27;bne:commitrows&#x27;)]
+        for name, source in wanted:
+            o, d = po.get(name, {}), defn.get(name)
+            if o.get(&#x27;expression&#x27;):
+                self.pexpr[name.lower()] = o[&#x27;expression&#x27;]
+            if o.get(&#x27;drop&#x27;) or o.get(&#x27;expression&#x27;):
+                continue
+            label = o.get(&#x27;name&#x27;) or a(d, &#x27;PROMPT_LEFT&#x27;) or re.sub(r&#x27;^bne:&#x27;, &#x27;&#x27;, name).replace(&#x27;_&#x27;, &#x27; &#x27;).title()
+            dt, vt, vv = a(d, &#x27;DATATYPE&#x27;), a(d, &#x27;VAL_TYPE&#x27;), a(d, &#x27;VAL_VALUE&#x27;)
+            p = {&#x27;webadi&#x27;: name, &#x27;source&#x27;: source, &#x27;name&#x27;: label, &#x27;bind&#x27;: &#x27;p_&#x27; + ident(label, 28).lower(), &#x27;type&#x27;: {&#x27;2&#x27;: &#x27;Number&#x27;, &#x27;3&#x27;: &#x27;Date&#x27;, &#x27;5&#x27;: &#x27;DateTime&#x27;}.get(dt, &#x27;Char&#x27;),
+                 &#x27;lov&#x27;: None, &#x27;lov_name&#x27;: None, &#x27;required&#x27;: a(d, &#x27;DEFAULT_REQUIRED_FLAG&#x27;) == &#x27;Y&#x27;, &#x27;default&#x27;: None}
+            dflt = a(d, &#x27;DEFAULT_STRING&#x27;) or a(d, &#x27;DEFAULT_STRING_TRANS&#x27;) or a(d, &#x27;DEFAULT_NUMBER&#x27;)
+            if dt == &#x27;4&#x27;:
+                p[&#x27;type&#x27;], p[&#x27;lov_name&#x27;], p[&#x27;lov&#x27;] = &#x27;LOV&#x27;, (&#x27;Yes&#x27;, &#x27;8E2FF36EDEA679D2E0530100007F1FF2&#x27;), YES_LOV
+                p[&#x27;default&#x27;] = &#x27;Y&#x27; if a(d, &#x27;DEFAULT_BOOLEAN_FLAG&#x27;) == &#x27;Y&#x27; else None
+                self.todo.append(f&#x27;parameter `{label}` is a WebADI checkbox ({&quot;checked&quot; if p[&quot;default&quot;] else &quot;unchecked&quot;} by default): it passes Y or blank; check which values the importer expects&#x27;)
+            elif vt == &#x27;3&#x27; and vv:
+                p[&#x27;type&#x27;] = &#x27;LOV custom&#x27;
+                p[&#x27;lov&#x27;] = f&quot;select\nflvv.lookup_code id,\nflvv.meaning value,\nflvv.description\nfrom\nfnd_lookup_values_vl flvv\nwhere\nflvv.lookup_type=&#x27;{vv}&#x27; and\nflvv.security_group_id=0 and\nflvv.enabled_flag=&#x27;Y&#x27;\norder by\nflvv.meaning&quot;
+                p[&#x27;default&#x27;] = dflt or None
+            elif vt and vt != &#x27;1&#x27;:
+                self.todo.append(f&#x27;parameter `{label}` is validated by `{vv}` (WebADI validation type {vt}, a value set when 2): give it that list of values&#x27;)
+                p[&#x27;default&#x27;] = dflt or None
+            elif dflt:
+                p[&#x27;default&#x27;] = dflt
+            if not d:
+                self.todo.append(f&#x27;parameter `{label}` (`{name}`) has no definition in the export: decide its type and list, or derive the value in the procedure and drop it&#x27;)
+            for k in (&#x27;type&#x27;, &#x27;lov&#x27;, &#x27;default&#x27;, &#x27;required&#x27;):
+                if k in o:
+                    p[k] = o[k]
+            if &#x27;lov&#x27; in o:
+                p[&#x27;lov_name&#x27;] = None
+                p[&#x27;type&#x27;] = o.get(&#x27;type&#x27;, &#x27;LOV custom&#x27;)
+            self.params.append(p)
+        self.pbyname = {p[&#x27;webadi&#x27;].lower(): p for p in self.params}
+        self.page_cols = []
+        for p in self.params:
+            if p[&#x27;source&#x27;] == &#x27;upload page&#x27;:
+                self.page_cols.append({&#x27;col&#x27;: self.names.take(p[&#x27;name&#x27;], p[&#x27;webadi&#x27;], False), &#x27;ctype&#x27;: &#x27;Char&#x27;, &#x27;hidden&#x27;: True, &#x27;default&#x27;: &#x27;:$flex$.&#x27; + p[&#x27;name&#x27;].replace(&#x27; &#x27;, &#x27;_&#x27;), &#x27;prompt&#x27;: p[&#x27;name&#x27;], &#x27;name&#x27;: f&quot;(parameter {p[&#x27;webadi&#x27;]})&quot;, &#x27;bind&#x27;: p[&#x27;bind&#x27;], &#x27;role&#x27;: &#x27;sheet&#x27;})
+
+    def flex(self, name):
+        if name.lower() in self.pexpr:
+            return f&#x27;({self.pexpr[name.lower()]})&#x27;
+        p = self.pbyname.get(name.lower())
+        return &#x27;:$flex$.&#x27; + p[&#x27;name&#x27;].replace(&#x27; &#x27;, &#x27;_&#x27;) if p else None
+
+    # layouts become templates
+    def layout_model(self):
+        g = self.g
+        keep = self.over.get(&#x27;layouts&#x27;)
+        self.layouts = []
+        for lay in g.layouts:
+            rows = g.layout_rows(lay, self.icode)
+            if not rows or keep and lay[&#x27;keys&#x27;][-1] not in keep:
+                continue
+            ent = {&#x27;code&#x27;: lay[&#x27;keys&#x27;][-1], &#x27;name&#x27;: a(lay, &#x27;USER_NAME&#x27;) or lay[&#x27;keys&#x27;][-1], &#x27;rows&#x27;: {}}
+            for bname, elem, lc, seq in rows:
+                if seq in self.byseq:
+                    ent[&#x27;rows&#x27;][seq] = {&#x27;block&#x27;: elem, &#x27;ro&#x27;: a(lc, &#x27;READ_ONLY_FLAG&#x27;) == &#x27;Y&#x27;, &#x27;width&#x27;: a(lc, &#x27;DISPLAY_WIDTH&#x27;), &#x27;dtype&#x27;: a(lc, &#x27;DEFAULT_TYPE&#x27;), &#x27;dvalue&#x27;: a(lc, &#x27;DEFAULT_VALUE&#x27;)}
+            self.layouts.append(ent)
+        self.layouts.sort(key=lambda l: -len(l[&#x27;rows&#x27;]))
+        order = []
+        for lay in self.layouts:
+            prev = None
+            for seq in lay[&#x27;rows&#x27;]:
+                if seq not in order:
+                    order.insert(order.index(prev) + 1 if prev in order else len(order), seq)
+                prev = seq
+        if not self.layouts:
+            order = [c[&#x27;seq&#x27;] for c in self.cols if c[&#x27;display&#x27;]]
+            self.todo.append(&#x27;the definition has no layout: the columns are the displayed interface columns in interface order&#x27;)
+        self.order = order
+
+    def default_of(self, c):
+        &quot;&quot;&quot;The column&#x27;s WebADI default, a layout&#x27;s override first; layouts that disagree leave it to the builder.&quot;&quot;&quot;
+        seen = {(l[&#x27;rows&#x27;][c[&#x27;seq&#x27;]][&#x27;dtype&#x27;], l[&#x27;rows&#x27;][c[&#x27;seq&#x27;]][&#x27;dvalue&#x27;]) for l in self.layouts if c[&#x27;seq&#x27;] in l[&#x27;rows&#x27;] and l[&#x27;rows&#x27;][c[&#x27;seq&#x27;]][&#x27;dtype&#x27;]}
+        if len(seen) &gt; 1:
+            self.todo.append(f&quot;column `{c[&#x27;name&#x27;]}`: the layouts default it differently ({&#x27;; &#x27;.join(f&#x27;{t} {v}&#x27; for t, v in sorted(seen))}): one upload column has one default, so decide (a list of the values, a parameter, or the procedure)&quot;)
+            return &#x27;&#x27;, &#x27;&#x27;
+        return next(iter(seen)) if seen else (c[&#x27;dtype&#x27;], c[&#x27;dvalue&#x27;])
+
+    def tokens(self, text, where, plsql=False, outer=None):
+        &quot;&quot;&quot;WebADI tokens of a default or where clause as Blitz binds, or as PL/SQL values of the current row when plsql.&quot;&quot;&quot;
+        issues = []
+        t = text or &#x27;&#x27;
+
+        def column(m):
+            p = self.byname.get(m.group(1).upper())
+            if plsql and p:
+                return self.value(p)
+            if not p or p.get(&#x27;role&#x27;) != &#x27;sheet&#x27; or &#x27;col&#x27; not in p:
+                issues.append(f&#x27;{where}: references `{m.group(0)}`, which is not a sheet column&#x27;)
+                return m.group(0)
+            if p.get(&#x27;idlist&#x27;):
+                w, _, _ = split_where(p[&#x27;vwhere&#x27;])
+                al = table_alias(p[&#x27;vobj&#x27;])
+                al += &#x27;_p&#x27; if al == outer else &#x27;&#x27;
+                more = f&quot; and {lower_code(qualify(w, al))}&quot; if w and &#x27;$&#x27; not in w else &#x27;&#x27;
+                self.todo.append(f&quot;{where}: depends on `{p[&#x27;name&#x27;]}`, whose sheet value is the meaning: the reference became a subquery on `{p[&#x27;vobj&#x27;]}`; check that the meaning is unique there&quot;)
+                return f&quot;(select {al}.{p[&#x27;vid&#x27;].lower()} from {p[&#x27;vobj&#x27;].lower()} {al} where {al}.{p[&#x27;vmean&#x27;].lower()}=:$column$.{p[&#x27;col&#x27;].lower()}{more})&quot;
+            return f&quot;:$column$.{p[&#x27;col&#x27;].lower()}&quot;
+
+        def param(m):
+            if m.group(1).lower() in self.pexpr:
+                return f&#x27;({self.pexpr[m.group(1).lower()]})&#x27;
+            if plsql:
+                pc = self.param_cols.get(m.group(1).lower())
+                return f&quot;c.{pc[&#x27;col&#x27;].lower()}&quot; if pc else m.group(0)
+            return self.flex(m.group(1)) or m.group(0)
+        t = re.sub(r&#x27;\$(?:TABLE|INTERFACE)\$\.(?:[A-Za-z0-9_]+\.)?([A-Za-z0-9_]+)&#x27;, column, t, flags=re.I)
+        t = re.sub(r&#x27;\$PARAM\$\.([A-Za-z0-9_:]+)&#x27;, param, t, flags=re.I)
+        t = F.translate(t, issues, where)
+        self.todo += issues
+        return t
+
+    def value(self, c):
+        &quot;&quot;&quot;PL/SQL expression of a column&#x27;s value for the current row c.&quot;&quot;&quot;
+        role = c.get(&#x27;role&#x27;)
+        if role == &#x27;sheet&#x27;:
+            return c[&#x27;var&#x27;] if c.get(&#x27;idlist&#x27;) else f&quot;c.{c[&#x27;col&#x27;].lower()}&quot;
+        if role in (&#x27;run&#x27;, &#x27;fixed&#x27;, &#x27;rowseq&#x27;):
+            return c[&#x27;expr&#x27;]
+        return &#x27;null&#x27;
+
+    def column_model(self):
+        g, co = self.g, self.over.get(&#x27;columns&#x27;, {})
+        self.runs, self.flexgroups = [], {}
+        self.param_cols = {p[&#x27;webadi&#x27;].lower(): pc for p, pc in zip([p for p in self.params if p[&#x27;source&#x27;] == &#x27;upload page&#x27;], self.page_cols)}
+        seqvars = {}
+        mapped = {int(a(ml, &#x27;INTERFACE_SEQ_NUM&#x27;) or 0) for m in g.mappings for ml in m[&#x27;children&#x27;] if ml[&#x27;entity&#x27;] == &#x27;BNE_MAPPING_LINES&#x27; and a(ml, &#x27;INTERFACE_CODE&#x27;) == self.icode}
+        referenced = {m.upper() for c in self.cols for m in re.findall(r&#x27;\$(?:TABLE|INTERFACE)\$\.(?:[A-Za-z0-9_]+\.)?([A-Za-z0-9_]+)&#x27;, c[&#x27;vwhere&#x27;] + &#x27; &#x27; + c[&#x27;dvalue&#x27;], re.I)}
+        for c in self.cols:
+            if c[&#x27;group&#x27;] and c[&#x27;vtype&#x27;].upper() in FLEX_PLACEHOLDER | FLEX_SEGMENT | {&#x27;DESCFLEXCONTEXT&#x27;}:
+                fg = self.flexgroups.setdefault(c[&#x27;group&#x27;], {&#x27;ph&#x27;: None, &#x27;ctx&#x27;: None, &#x27;segs&#x27;: []})
+                vt = c[&#x27;vtype&#x27;].upper()
+                if vt in FLEX_PLACEHOLDER:
+                    fg[&#x27;ph&#x27;] = c
+                elif vt == &#x27;DESCFLEXCONTEXT&#x27;:
+                    fg[&#x27;ctx&#x27;] = c
+                else:
+                    fg[&#x27;segs&#x27;].append(c)
+        # a flexfield shows as one cell in WebADI; the upload shows its context and segment columns in that place
+        order, inlay = [], {l[&#x27;code&#x27;]: set(l[&#x27;rows&#x27;]) for l in self.layouts}
+        for seq in self.order:
+            c = self.byseq[seq]
+            if c[&#x27;vtype&#x27;].upper() in FLEX_PLACEHOLDER and self.flexgroups.get(c[&#x27;group&#x27;], {}).get(&#x27;segs&#x27;):
+                fg = self.flexgroups[c[&#x27;group&#x27;]]
+                c[&#x27;role&#x27;] = &#x27;flex&#x27;
+                for m in ([fg[&#x27;ctx&#x27;]] if fg[&#x27;ctx&#x27;] else []) + sorted(fg[&#x27;segs&#x27;], key=lambda s: int(s[&#x27;segment&#x27;] or 0)):
+                    if m[&#x27;seq&#x27;] not in self.order and m[&#x27;seq&#x27;] not in order:
+                        order.append(m[&#x27;seq&#x27;])
+                        m[&#x27;flexof&#x27;] = c
+                        for l in self.layouts:
+                            if seq in l[&#x27;rows&#x27;]:
+                                l[&#x27;rows&#x27;][m[&#x27;seq&#x27;]] = dict(l[&#x27;rows&#x27;][seq], dtype=&#x27;&#x27;, dvalue=&#x27;&#x27;)
+                self.todo.append(f&quot;flexfield `{c[&#x27;flex&#x27;] or c[&#x27;group&#x27;]}` (`{c[&#x27;name&#x27;]}`): WebADI shows it as one cell, the upload has its {&#x27;context and &#x27; if fg[&#x27;ctx&#x27;] else &#x27;&#x27;}{len(fg[&#x27;segs&#x27;])} segment columns; keep in the templates only the segments the customer has enabled&quot;)
+            else:
+                order.append(seq)
+        self.order = order
+        for c in self.cols:
+            o = co.get(c[&#x27;name&#x27;], {})
+            where = f&quot;column `{c[&#x27;name&#x27;]}`&quot;
+            dt, dv = self.default_of(c)
+            du, sql = dt.upper(), dv or &#x27;&#x27;
+            rows = [l[&#x27;rows&#x27;][c[&#x27;seq&#x27;]] for l in self.layouts if c[&#x27;seq&#x27;] in l[&#x27;rows&#x27;]]
+            insheet = c[&#x27;seq&#x27;] in self.order
+            hidden = bool(rows) and all(r[&#x27;width&#x27;] == &#x27;0&#x27; for r in rows)
+            ro = c[&#x27;read_only&#x27;] or bool(rows) and all(r[&#x27;ro&#x27;] for r in rows)
+            seqm = re.search(r&#x27;([A-Za-z0-9_$#.]+)\.(nextval|currval)&#x27;, sql, re.I) if du == &#x27;SQL&#x27; else None
+            pnames = [sql] if du == &#x27;PARAMETER&#x27; else re.findall(r&#x27;\$PARAM\$\.([A-Za-z0-9_:]+)&#x27;, sql, re.I)
+            uses_param = any(n.lower() not in self.pexpr for n in pnames)
+            if du == &#x27;PARAMETER&#x27; and not uses_param:
+                du, sql = &#x27;SQL&#x27;, f&#x27;select {self.pexpr[sql.lower()]} from dual&#x27;
+            c.update(role=c.get(&#x27;role&#x27;), hidden=hidden, ro=ro, default=None, lov=None, idlist=False, expr=&#x27;null&#x27;, notes=[])
+            if c[&#x27;role&#x27;] == &#x27;flex&#x27; or o.get(&#x27;drop&#x27;):
+                c[&#x27;role&#x27;] = c[&#x27;role&#x27;] or &#x27;drop&#x27;
+                continue
+            if du == &#x27;ENVIRONMENT&#x27; and sql.upper() == &#x27;DATABASE&#x27;:
+                c[&#x27;role&#x27;] = &#x27;drop&#x27;
+                continue
+            keep = insheet and (not hidden or c[&#x27;seq&#x27;] in mapped or c[&#x27;name&#x27;].upper() in referenced or uses_param or not du) or o.get(&#x27;sheet&#x27;) or uses_param
+            if seqm and c[&#x27;seq&#x27;] not in mapped and not o.get(&#x27;sheet&#x27;):
+                if insheet and not hidden:
+                    self.todo.append(f&quot;{where}: WebADI shows the sequence value in the sheet; the upload assigns it in the procedure, so put it into the message when the user needs to see it&quot;)
+                seq = seqm.group(1).lower()
+                if seq not in seqvars:
+                    seqvars[seq] = &#x27;l_&#x27; + ident(re.sub(r&#x27;^P_&#x27;, &#x27;&#x27;, c[&#x27;name&#x27;], flags=re.I), 28).lower()
+                    self.runs.append((seqvars[seq], &#x27;number&#x27;, f&#x27;{seq}.nextval&#x27;, f&quot;once for the upload, as WebADI evaluates the default of {c[&#x27;name&#x27;]} once per document&quot;))
+                c[&#x27;role&#x27;], c[&#x27;expr&#x27;] = &#x27;run&#x27;, seqvars[seq]
+                continue
+            if du == &#x27;SEQUENCE_EACH_ROW&#x27; and not (keep and not hidden):
+                c[&#x27;role&#x27;], c[&#x27;expr&#x27;] = &#x27;rowseq&#x27;, f&#x27;{sql.lower()}.nextval&#x27;
+                continue
+            if not keep:
+                if c[&#x27;alias&#x27;]:
+                    c[&#x27;role&#x27;] = &#x27;none&#x27;
+                elif du == &#x27;CONSTANT&#x27;:
+                    c[&#x27;role&#x27;], c[&#x27;expr&#x27;] = &#x27;fixed&#x27;, sql if c[&#x27;type&#x27;] == &#x27;Number&#x27; and re.fullmatch(r&#x27;-?[\d.]+&#x27;, sql) else &quot;&#x27;&quot; + sql.replace(&quot;&#x27;&quot;, &quot;&#x27;&#x27;&quot;) + &quot;&#x27;&quot;
+                elif du == &#x27;ENVIRONMENT&#x27; and sql.upper() in (&#x27;SYSDATE&#x27;, &#x27;OAUSER.ID&#x27;):
+                    c[&#x27;role&#x27;], c[&#x27;expr&#x27;] = &#x27;fixed&#x27;, F.ENV_DEFAULTS[sql.upper()]
+                elif du == &#x27;PROFILE&#x27;:
+                    c[&#x27;role&#x27;], c[&#x27;expr&#x27;] = &#x27;fixed&#x27;, f&quot;fnd_profile.value(&#x27;{sql.upper()}&#x27;)&quot;
+                elif du == &#x27;SQL&#x27;:
+                    var = &#x27;l_&#x27; + ident(c[&#x27;name&#x27;], 28).lower()
+                    self.runs.append((var, &#x27;varchar2(4000)&#x27; if c[&#x27;type&#x27;] == &#x27;Char&#x27; else SQL_TYPES.get(c[&#x27;type&#x27;], &#x27;varchar2(4000)&#x27;), lower_code(self.tokens(sql, where)), f&quot;the WebADI default of {c[&#x27;name&#x27;]}, evaluated once per document&quot;))
+                    c[&#x27;role&#x27;], c[&#x27;expr&#x27;] = &#x27;run&#x27;, var
+                elif du in (&#x27;&#x27;, &#x27;NULL&#x27;):
+                    c[&#x27;role&#x27;] = &#x27;none&#x27;
+                    if c[&#x27;required&#x27;] and not c[&#x27;alias&#x27;]:
+                        self.todo.append(f&#x27;{where} is required, is in no layout and has no default: set it in the procedure&#x27;)
+                else:
+                    c[&#x27;role&#x27;] = &#x27;none&#x27;
+                    self.todo.append(f&#x27;{where}: default {dt} `{dv}` of a column outside the sheet is not converted: set it in the procedure&#x27;)
+                continue
+            # a sheet column
+            c[&#x27;role&#x27;] = &#x27;sheet&#x27;
+            typed = c[&#x27;type&#x27;] in SQL_TYPES
+            vt = c[&#x27;vtype&#x27;].upper()
+            c[&#x27;ctype&#x27;] = c[&#x27;type&#x27;] if c[&#x27;type&#x27;] in (&#x27;Number&#x27;, &#x27;Date&#x27;, &#x27;DateTime&#x27;) else &#x27;Char&#x27;
+            c[&#x27;hidden&#x27;] = hidden or not insheet
+            if not insheet:
+                c[&#x27;ro&#x27;] = True
+            if vt == &#x27;TABLE&#x27; and c[&#x27;vobj&#x27;]:
+                c[&#x27;ctype&#x27;] = &#x27;LOV custom&#x27;
+                typed = False
+            elif vt in FLEX_SEGMENT | {&#x27;DESCFLEXCONTEXT&#x27;}:
+                c[&#x27;ctype&#x27;] = &#x27;LOV custom&#x27;
+                typed = False
+            prompt = c[&#x27;name&#x27;] if c[&#x27;prompt&#x27;] == c[&#x27;name&#x27;][2:] else c[&#x27;prompt&#x27;]
+            c[&#x27;col&#x27;] = self.names.take(o.get(&#x27;name&#x27;) or prompt, c[&#x27;name&#x27;], typed)
+            if uses_param:
+                self.param_cols.setdefault(next(n for n in pnames if n.lower() not in self.pexpr).lower(), c)
+            c[&#x27;dsrc&#x27;] = (du, sql)
+            c[&#x27;dparam&#x27;] = du == &#x27;PARAMETER&#x27;
+        for c in self.cols:
+            if c.get(&#x27;role&#x27;) != &#x27;sheet&#x27;:
+                continue
+            o, where = co.get(c[&#x27;name&#x27;], {}), f&quot;column `{c[&#x27;name&#x27;]}`&quot;
+            du, sql = c.pop(&#x27;dsrc&#x27;)
+            if du == &#x27;CONSTANT&#x27;:
+                c[&#x27;default&#x27;] = sql
+            elif du == &#x27;SQL&#x27;:
+                c[&#x27;default&#x27;] = lower_code(self.tokens(sql, where))
+                if re.search(r&#x27;\.(nextval|currval)&#x27;, sql, re.I):
+                    self.todo.append(f&#x27;{where}: a sequence default on a visible column cannot be a column default (it would be evaluated per cell): assign it in the procedure when the cell is empty&#x27;)
+                    c[&#x27;default&#x27;] = None
+            elif du == &#x27;ENVIRONMENT&#x27; and sql.upper() in (&#x27;SYSDATE&#x27;, &#x27;OAUSER.ID&#x27;):
+                c[&#x27;default&#x27;] = F.ENV_DEFAULTS[sql.upper()]
+            elif du == &#x27;PARAMETER&#x27;:
+                c[&#x27;default&#x27;] = self.flex(sql)
+                if not c[&#x27;default&#x27;]:
+                    self.todo.append(f&#x27;{where}: defaults from document parameter `{sql}`, which is not an upload parameter&#x27;)
+            elif du == &#x27;PROFILE&#x27;:
+                c[&#x27;default&#x27;] = f&quot;fnd_profile.value(&#x27;{sql.upper()}&#x27;)&quot;
+            elif du.startswith(&#x27;JAVA&#x27;):
+                g.java.append((c[&#x27;name&#x27;], sql, f&#x27;default ({du})&#x27;))
+                self.todo.append(f&#x27;{where}: Java default `{sql}`: reproduce what the class derives, as a column default or in the procedure&#x27;)
+            elif du not in (&#x27;&#x27;, &#x27;NULL&#x27;):
+                self.todo.append(f&#x27;{where}: default {du} `{sql}` not converted&#x27;)
+            for k in (&#x27;default&#x27;, &#x27;hidden&#x27;, &#x27;required&#x27;, &#x27;free_text&#x27;):
+                if k in o:
+                    c[k] = o[k]
+            if &#x27;read_only&#x27; in o:
+                c[&#x27;ro&#x27;] = o[&#x27;read_only&#x27;]
+            if &#x27;type&#x27; in o:
+                c[&#x27;ctype&#x27;] = o[&#x27;type&#x27;]
+        self.sheet = [self.byseq[s] for s in self.order if self.byseq[s].get(&#x27;role&#x27;) == &#x27;sheet&#x27;] + [c for c in self.cols if c.get(&#x27;role&#x27;) == &#x27;sheet&#x27; and c[&#x27;seq&#x27;] not in self.order]
+        self.extra = self.over.get(&#x27;extra_columns&#x27;, [])
+
+    def lists(self):
+        g, co = self.g, self.over.get(&#x27;columns&#x27;, {})
+        for c in self.sheet:
+            where, vt = f&quot;column `{c[&#x27;name&#x27;]}`&quot;, c[&#x27;vtype&#x27;].upper()
+            if co.get(c[&#x27;name&#x27;], {}).get(&#x27;lov&#x27;):
+                c[&#x27;lov&#x27;], c[&#x27;ctype&#x27;] = co[c[&#x27;name&#x27;]][&#x27;lov&#x27;], co[c[&#x27;name&#x27;]].get(&#x27;type&#x27;, &#x27;LOV custom&#x27;)
+                continue
+            if vt == &#x27;TABLE&#x27; and c[&#x27;vobj&#x27;]:
+                col = lambda x: re.sub(r&#x27;^\s*distinct\s+&#x27;, &#x27;&#x27;, x or &#x27;&#x27;, flags=re.I).strip()
+                distinct = any(re.match(r&#x27;\s*distinct\s&#x27;, x or &#x27;&#x27;, re.I) for x in (c[&#x27;vid&#x27;], c[&#x27;vmean&#x27;]))
+                vid, vmean = col(c[&#x27;vid&#x27;]), col(c[&#x27;vmean&#x27;]) or col(c[&#x27;vid&#x27;])
+                c[&#x27;vid&#x27;], c[&#x27;vmean&#x27;] = vid or vmean, vmean
+                c[&#x27;idlist&#x27;] = bool(vid) and vid.lower() != vmean.lower()
+                if c[&#x27;idlist&#x27;]:
+                    c[&#x27;var&#x27;] = &#x27;l_&#x27; + ident(c[&#x27;name&#x27;], 28).lower()
+        for c in self.sheet:
+            where, vt = f&quot;column `{c[&#x27;name&#x27;]}`&quot;, c[&#x27;vtype&#x27;].upper()
+            if c[&#x27;lov&#x27;]:
+                continue
+            if vt == &#x27;TABLE&#x27; and c[&#x27;vobj&#x27;]:
+                al = table_alias(c[&#x27;vobj&#x27;])
+                q = (lambda x: f&#x27;{al}.{x.lower()}&#x27;) if simple(c[&#x27;vid&#x27;]) and simple(c[&#x27;vmean&#x27;]) else (lambda x: x.lower())
+                descs = [F.strip_alias(x) for x in F.split_columns(c[&#x27;vdesc&#x27;])]
+                desc = &quot;||&#x27;, &#x27;||&quot;.join(q(d) if simple(d) else d.lower() for d in descs) if descs else &#x27;null&#x27;
+                w, order, limited = split_where(c[&#x27;vwhere&#x27;])
+                plain = simple(c[&#x27;vid&#x27;]) and simple(c[&#x27;vmean&#x27;])
+                w = lower_code(self.tokens(qualify(w, al) if plain else w, where, outer=al))
+                if limited:
+                    self.todo.append(f&#x27;{where}: the WebADI list is limited with rownum, which would make the upload reject every other value: the limit is dropped, check the list size&#x27;)
+                if w and not simple(c[&#x27;vid&#x27;]):
+                    self.todo.append(f&#x27;{where}: list on an expression, check the generated SQL&#x27;)
+                c[&#x27;lov&#x27;] = &#x27;\n&#x27;.join([f&quot;select{&#x27; distinct&#x27; if distinct or c[&#x27;idlist&#x27;] else &#x27;&#x27;}&quot;, f&quot;{q(c[&#x27;vmean&#x27;])} value,&quot;, desc if re.fullmatch(r&#x27;(\w+\.)?description&#x27;, desc) else f&#x27;{desc} description&#x27;, &#x27;from&#x27;, f&quot;{c[&#x27;vobj&#x27;].lower()} {al}&quot;] + ([&#x27;where&#x27;, w] if w else []) + [&#x27;order by&#x27;, &#x27;value&#x27;])
+                if c[&#x27;idlist&#x27;]:
+                    wp = split_where(c[&#x27;vwhere&#x27;])[0]
+                    wp = lower_code(self.tokens(qualify(wp, al) if plain else wp, where, plsql=True))
+                    c[&#x27;resolve&#x27;] = f&quot;select {q(c[&#x27;vid&#x27;])} id from {c[&#x27;vobj&#x27;].lower()} {al} where {q(c[&#x27;vmean&#x27;])}=c.{c[&#x27;col&#x27;].lower()}&quot; + (f&#x27; and {wp}&#x27; if wp else &#x27;&#x27;)
+            elif vt == &#x27;DESCFLEXCONTEXT&#x27; or vt == &#x27;DESCFLEXSEG&#x27; or vt in (&#x27;KEYFLEXSEG&#x27;, &#x27;KEYFLEXIDSEG&#x27;):
+                fg = self.flexgroups[c[&#x27;group&#x27;]]
+                ph = fg[&#x27;ph&#x27;] or c
+                app, code = ph[&#x27;flex_app&#x27;] or c[&#x27;flex_app&#x27;], ph[&#x27;flex&#x27;] or c[&#x27;flex&#x27;]
+                if vt == &#x27;DESCFLEXCONTEXT&#x27;:
+                    c[&#x27;lov&#x27;] = (&quot;select distinct\nfdfcv.descriptive_flex_context_name value,\nfdfcv.description\nfrom\nfnd_descr_flex_contexts_vl fdfcv\nwhere\n&quot;
+                                f&quot;fdfcv.application_id={app or 0} and\nfdfcv.descriptive_flexfield_name=&#x27;{code}&#x27; and\nfdfcv.enabled_flag=&#x27;Y&#x27; and\nfdfcv.descriptive_flex_context_code&lt;&gt;&#x27;Global Data Elements&#x27;\norder by\nfdfcv.descriptive_flex_context_name&quot;)
+                elif vt == &#x27;DESCFLEXSEG&#x27;:
+                    n = re.search(r&#x27;(\d+)$&#x27;, c[&#x27;name&#x27;])
+                    segs = sorted(fg[&#x27;segs&#x27;], key=lambda s: int(re.search(r&#x27;(\d+)$&#x27;, s[&#x27;name&#x27;]).group(1)) if re.search(r&#x27;(\d+)$&#x27;, s[&#x27;name&#x27;]) else 0)
+                    ctx = f&quot;:$column$.{fg[&#x27;ctx&#x27;][&#x27;col&#x27;].lower()}&quot; if fg[&#x27;ctx&#x27;] and fg[&#x27;ctx&#x27;].get(&#x27;role&#x27;) == &#x27;sheet&#x27; else &#x27;null&#x27;
+                    binds = &#x27;,\n&#x27;.join(f&quot; p_attribute{re.search(r&#x27;(\d+)$&#x27;, s[&#x27;name&#x27;]).group(1)}=&gt;:$column$.{s[&#x27;col&#x27;].lower()}&quot; for s in segs if re.search(r&#x27;(\d+)$&#x27;, s[&#x27;name&#x27;]) and int(re.search(r&#x27;(\d+)$&#x27;, s[&#x27;name&#x27;]).group(1)) &lt;= 30 and s.get(&#x27;role&#x27;) == &#x27;sheet&#x27;)
+                    c[&#x27;lov&#x27;] = (&quot;select\nsubstrb(lov.column_value,1,instrb(lov.column_value,&#x27;~&#x27;,1,1)-1) value,\nsubstrb(lov.column_value,instrb(lov.column_value,&#x27;~&#x27;,1,1)+1,lengthb(lov.column_value)) description\nfrom\ntable(\nxxen_util.dff_attribute_lov\n&quot;
+                                f&quot;(p_application_id=&gt;{app or 0},\n p_descriptive_flexfield_name=&gt;&#x27;{code}&#x27;,\n p_context_name=&gt;{ctx},\n p_column_name=&gt;&#x27;ATTRIBUTE{n.group(1) if n else c[&#x27;segment&#x27;]}&#x27;&quot; + (&#x27;,\n&#x27; + binds if binds else &#x27;&#x27;) + &quot;\n)\n) lov\norder by\nvalue&quot;)
+                else:
+                    num = lower_code(self.tokens(ph[&#x27;flex_num&#x27;], where)) or &#x27;null&#x27;
+                    c[&#x27;lov&#x27;] = (&quot;select distinct\nsubstrb(l.column_value,instrb(l.column_value,&#x27;~&#x27;,1,1)+1,instrb(l.column_value,&#x27;~&#x27;,1,2)-instrb(l.column_value,&#x27;~&#x27;,1,1)-1) value,\nsubstrb(l.column_value,instrb(l.column_value,&#x27;~&#x27;,1,2)+1) description\nfrom\n&quot;
+                                f&quot;table(xxen_util.kff_segment_lov(\np_application_id=&gt;{app or 0},\np_id_flex_code=&gt;&#x27;{code}&#x27;,\np_id_flex_num=&gt;{num},\np_application_column_name=&gt;&#x27;SEGMENT{c[&#x27;segment&#x27;]}&#x27;\n)) l\norder by\nvalue&quot;)
+                    self.todo.append(f&#x27;{where}: key flexfield segment list generated from structure `{ph[&quot;flex_num&quot;]}`: check the structure and the segment column&#x27;)
+            elif vt in (&#x27;JAVA&#x27;, &#x27;GROUP&#x27;):
+                cls = c[&#x27;vobj&#x27;] or a(g.components.get(c[&#x27;vcomp&#x27;]), &#x27;COMPONENT_JAVA_CLASS&#x27;)
+                if not cls.endswith(&#x27;.BneCalendarComponent&#x27;):
+                    self.todo.append(f&quot;{where}: validated by Java class `{cls or &#x27;(none named)&#x27;}`{&#x27;&#x27; if cls.startswith(&#x27;oracle.apps.&#x27;) else &#x27; (customer class)&#x27;}: find the check in the API source or the class and add the list or the row check&quot;)
+            elif vt in FLEX_PLACEHOLDER:
+                self.todo.append(f&quot;{where}: flexfield `{c[&#x27;flex&#x27;]}` without segment columns in the interface: the cell holds the concatenated value, split it in the procedure&quot;)
+            elif vt not in (&#x27;&#x27;, &#x27;CALENDAR&#x27;):
+                self.todo.append(f&#x27;{where}: validation type {vt} not converted&#x27;)
+
+    def download(self):
+        &quot;&quot;&quot;Main SQL: the first download content with stored SQL, its columns mapped to the upload columns.&quot;&quot;&quot;
+        g = self.g
+        self.content_sql = None
+        cts = [ct for ct in g.contents if next(walk(ct, &#x27;BNE_STORED_SQL&#x27;), None)]
+        if not cts:
+            if any(a(ct, &#x27;CONTENT_CLASS&#x27;) and not a(ct, &#x27;CONTENT_CLASS&#x27;).startswith(&#x27;oracle.apps.bne.&#x27;) for ct in g.contents):
+                self.todo.append(&#x27;the download content is produced by a Java class: write the main SQL from what the class returns&#x27;)
+            return
+        ct = cts[0]
+        if len(cts) &gt; 1:
+            self.todo.append(f&quot;{len(cts)} download contents: the main SQL is `{a(ct, &#x27;USER_NAME&#x27;)}`; the others ({&#x27;, &#x27;.join(a(x, &#x27;USER_NAME&#x27;) for x in cts[1:])}) need a parameter that switches the SQL, or their own report&quot;)
+        ccode = ct[&#x27;keys&#x27;][-1]
+        self.mapped = {}
+        ccols = {int(c[&#x27;keys&#x27;][-1]): a(c, &#x27;COL_NAME&#x27;) for c in ct[&#x27;children&#x27;] if c[&#x27;entity&#x27;] == &#x27;BNE_CONTENT_COLS&#x27; and c[&#x27;keys&#x27;][-1].isdigit()}
+        for m in g.mappings:
+            for ml in m[&#x27;children&#x27;]:
+                if ml[&#x27;entity&#x27;] == &#x27;BNE_MAPPING_LINES&#x27; and a(ml, &#x27;CONTENT_CODE&#x27;) == ccode and a(ml, &#x27;INTERFACE_CODE&#x27;) == self.icode:
+                    self.mapped.setdefault(int(a(ml, &#x27;INTERFACE_SEQ_NUM&#x27;) or 0), ccols.get(int(a(ml, &#x27;CONTENT_SEQ_NUM&#x27;) or 0)))
+        sql = a(next(walk(ct, &#x27;BNE_STORED_SQL&#x27;)), &#x27;QUERY&#x27;)
+        sql = re.sub(r&#x27;\$PARAM\$\.([A-Za-z0-9_:]+)&#x27;, lambda m: &#x27;:&#x27; + self.pbyname[m.group(1).lower()][&#x27;bind&#x27;] if m.group(1).lower() in self.pbyname else m.group(0), sql, flags=re.I)
+        issues = []
+        self.content_sql = F.translate(sql, issues, f&#x27;download content `{ccode}`&#x27;).strip()
+        self.todo += issues
+        self.todo.append(&#x27;the main SQL is the WebADI download SQL as an inline view: check each parameter (a parameter left empty binds null), reformat it to the coding standards, and make sure it returns display values for list columns&#x27;)
+
+    # output
+    def report_row(self):
+        g, o = self.g, self.over
+        L = [f&#x27;&lt;!-- loader xml for Enginatics Blitz Report: {esc(self.name)} --&gt;&#x27;] + [f&#x27;&lt;!-- lint-ignore: {t} --&gt;&#x27; for t in o.get(&#x27;lint_ignore&#x27;, [])] + [&#x27; &lt;REPORTS_ROW&gt;&#x27;, f&#x27;  &lt;GUID&gt;{self.guid}&lt;/GUID&gt;&#x27;]
+        allcols = self.all_columns()
+        if o.get(&#x27;sql&#x27;):
+            sql = o[&#x27;sql&#x27;]
+        else:
+            sel = [&#x27;null action_&#x27;, &#x27;null status_&#x27;, &#x27;null message_&#x27;, &#x27;null modified_columns_&#x27;]
+            for c in allcols:
+                src = self.mapped.get(c.get(&#x27;seq&#x27;)) if self.content_sql else None
+                pb = next((&#x27;:&#x27; + self.pbyname[k][&#x27;bind&#x27;] for k, pc in self.param_cols.items() if pc is c and k in self.pbyname and (c.get(&#x27;dparam&#x27;) or c in self.page_cols)), None)
+                sel.append((f&quot;x.{src.lower()}&quot; if src.lower() == c[&#x27;col&#x27;].lower() else f&quot;x.{src.lower()} {c[&#x27;col&#x27;].lower()}&quot;) if src else (pb or {&#x27;Number&#x27;: &#x27;to_number(null)&#x27;, &#x27;Date&#x27;: &#x27;to_date(null)&#x27;, &#x27;DateTime&#x27;: &#x27;to_date(null)&#x27;}.get(c[&#x27;ctype&#x27;], &#x27;null&#x27;)) + &#x27; &#x27; + c[&#x27;col&#x27;].lower())
+            sel.append(&#x27;null upload_row&#x27;)
+            sql = &#x27;select\n&#x27; + &#x27;,\n&#x27;.join(sel) + &#x27;\nfrom\n&#x27; + (f&#x27;(\n{self.content_sql}\n) x&#x27; if self.content_sql else &#x27;dual&#x27;) + &#x27;\nwhere\n1=1&#x27;
+        mode = o.get(&#x27;upload_mode_default&#x27;) or (&#x27;C,U&#x27; if self.content_sql or o.get(&#x27;sql&#x27;) else &#x27;C&#x27;)
+        L += [f&#x27;  &lt;SQL_TEXT&gt;{esc(sql)}&lt;/SQL_TEXT&gt;&#x27;, f&quot;  &lt;VERSION_COMMENTS&gt;{esc(o.get(&#x27;version_comments&#x27;) or &#x27;Converted from the WebADI integrator &#x27; + g.name + &#x27;.&#x27;)}&lt;/VERSION_COMMENTS&gt;&quot;, &#x27;  &lt;TYPE&gt;U&lt;/TYPE&gt;&#x27;, &#x27;  &lt;UPLOAD_TYPE&gt;A&lt;/UPLOAD_TYPE&gt;&#x27;,
+              f&quot;  &lt;UPLOAD_OBJECT&gt;{(self.package or &#x27;xxen_&#x27; + self.abbr.lower() + &#x27;_upload&#x27;).lower()}.{self.proc}&lt;/UPLOAD_OBJECT&gt;&quot;, &#x27;  &lt;REPORT_TRANSLATIONS&gt;&#x27;, &#x27;   &lt;REPORT_TRANSLATIONS_ROW&gt;&#x27;, &#x27;    &lt;LANGUAGE&gt;US&lt;/LANGUAGE&gt;&#x27;,
+              f&#x27;    &lt;REPORT_NAME&gt;{esc(self.name)}&lt;/REPORT_NAME&gt;&#x27;, f&#x27;    &lt;DESCRIPTION&gt;{esc(o.get(&quot;description&quot;) or self.description())}&lt;/DESCRIPTION&gt;&#x27;, &#x27;   &lt;/REPORT_TRANSLATIONS_ROW&gt;&#x27;, &#x27;  &lt;/REPORT_TRANSLATIONS&gt;&#x27;, &#x27;  &lt;CATEGORY_ASSIGNMENTS&gt;&#x27;]
+        for cat in (f&#x27;Custom Uploads {self.abbr}&#x27;, &#x27;Upload&#x27;):
+            L += [&#x27;   &lt;CATEGORY_ASSIGNMENTS_ROW&gt;&#x27;, f&#x27;    &lt;CATEGORY&gt;{cat}&lt;/CATEGORY&gt;&#x27;, &#x27;   &lt;/CATEGORY_ASSIGNMENTS_ROW&gt;&#x27;]
+        L += [&#x27;  &lt;/CATEGORY_ASSIGNMENTS&gt;&#x27;, &#x27;  &lt;ANCHORS&gt;&#x27;, &#x27;   &lt;ANCHORS_ROW&gt;&#x27;, &#x27;    &lt;ANCHOR&gt;1=1&lt;/ANCHOR&gt;&#x27;, &#x27;   &lt;/ANCHORS_ROW&gt;&#x27;, &#x27;  &lt;/ANCHORS&gt;&#x27;, &#x27;  &lt;PARAMETERS&gt;&#x27;]
+        plist = [{&#x27;name&#x27;: &#x27;Upload Mode&#x27;, &#x27;anchor&#x27;: &#x27;1=1&#x27;, &#x27;sql&#x27;: &quot;:p_upload_mode like &#x27;%&#x27;||xxen_upload.action_update&quot;, &#x27;type&#x27;: &#x27;LOV&#x27;, &#x27;lov_name&#x27;: (&#x27;Blitz Upload Mode&#x27;, &#x27;E811F942597A2075E0530100007FF4F2&#x27;), &#x27;lov&#x27;: UPLOAD_MODE_LOV, &#x27;default&#x27;: mode, &#x27;required&#x27;: True}]
+        plist += [dict(p, anchor=&#x27;:&#x27; + p[&#x27;bind&#x27;], sql=None) for p in self.params]
+        for i, p in enumerate(plist, 1):
+            L += [&#x27;   &lt;PARAMETERS_ROW&gt;&#x27;, f&#x27;    &lt;SORT_ORDER&gt;{i}&lt;/SORT_ORDER&gt;&#x27;, f&#x27;    &lt;DISPLAY_SEQUENCE&gt;{i * 10}&lt;/DISPLAY_SEQUENCE&gt;&#x27;, f&quot;    &lt;ANCHOR&gt;{esc(p[&#x27;anchor&#x27;])}&lt;/ANCHOR&gt;&quot;]
+            if p[&#x27;sql&#x27;]:
+                L.append(f&quot;    &lt;SQL_TEXT&gt;{esc(p[&#x27;sql&#x27;])}&lt;/SQL_TEXT&gt;&quot;)
+            L.append(f&quot;    &lt;PARAMETER_TYPE_DSP&gt;{p[&#x27;type&#x27;]}&lt;/PARAMETER_TYPE_DSP&gt;&quot;)
+            if p.get(&#x27;lov_name&#x27;):
+                L += [f&quot;    &lt;LOV_NAME&gt;{p[&#x27;lov_name&#x27;][0]}&lt;/LOV_NAME&gt;&quot;, f&quot;    &lt;LOV_GUID&gt;{p[&#x27;lov_name&#x27;][1]}&lt;/LOV_GUID&gt;&quot;]
+            if p.get(&#x27;lov&#x27;):
+                L.append(f&quot;    &lt;LOV_QUERY_DSP&gt;{esc(p[&#x27;lov&#x27;])}&lt;/LOV_QUERY_DSP&gt;&quot;)
+            if p.get(&#x27;default&#x27;):
+                L.append(f&quot;    &lt;DEFAULT_VALUE&gt;{esc(p[&#x27;default&#x27;])}&lt;/DEFAULT_VALUE&gt;&quot;)
+            if p.get(&#x27;required&#x27;):
+                L.append(&#x27;    &lt;REQUIRED&gt;Y&lt;/REQUIRED&gt;&#x27;)
+            L += [&#x27;    &lt;PARAMETER_TRANSLATIONS&gt;&#x27;, &#x27;     &lt;PARAMETER_TRANSLATIONS_ROW&gt;&#x27;, &#x27;      &lt;LANGUAGE&gt;US&lt;/LANGUAGE&gt;&#x27;, f&quot;      &lt;PARAMETER_NAME&gt;{esc(p[&#x27;name&#x27;])}&lt;/PARAMETER_NAME&gt;&quot;, &#x27;     &lt;/PARAMETER_TRANSLATIONS_ROW&gt;&#x27;, &#x27;    &lt;/PARAMETER_TRANSLATIONS&gt;&#x27;, &#x27;   &lt;/PARAMETERS_ROW&gt;&#x27;]
+        L += [&#x27;  &lt;/PARAMETERS&gt;&#x27;, &#x27;  &lt;TEMPLATES&gt;&#x27;]
+        tguids = []
+        for lay in self.layouts or [{&#x27;code&#x27;: &#x27;DEFAULT&#x27;, &#x27;name&#x27;: &#x27;Default&#x27;, &#x27;rows&#x27;: None}]:
+            tg = guid(self.abbr, g.code, &#x27;template&#x27;, lay[&#x27;code&#x27;])
+            tguids.append(tg)
+            show = [c for c in allcols if not c.get(&#x27;hidden&#x27;) and c.get(&#x27;template&#x27;, True) and (lay[&#x27;rows&#x27;] is None or c.get(&#x27;seq&#x27;) is None or c[&#x27;seq&#x27;] in lay[&#x27;rows&#x27;] and lay[&#x27;rows&#x27;][c[&#x27;seq&#x27;]][&#x27;width&#x27;] != &#x27;0&#x27;)
+                    and self.over.get(&#x27;columns&#x27;, {}).get(c.get(&#x27;name&#x27;), {}).get(&#x27;template&#x27;, True)]
+            L += [&#x27;   &lt;TEMPLATES_ROW&gt;&#x27;, f&#x27;    &lt;GUID&gt;{tg}&lt;/GUID&gt;&#x27;, f&quot;    &lt;TEMPLATE_NAME&gt;{esc(lay[&#x27;name&#x27;])}&lt;/TEMPLATE_NAME&gt;&quot;, f&quot;    &lt;DESCRIPTION&gt;{esc(&#x27;The columns of the WebADI layout &#x27; + lay[&#x27;name&#x27;] + &#x27;.&#x27;) if lay[&#x27;rows&#x27;] is not None else &#x27;All columns.&#x27;}&lt;/DESCRIPTION&gt;&quot;,
+                  f&#x27;    &lt;OWNER&gt;ENGINATICS&lt;/OWNER&gt;&#x27;, &#x27;    &lt;TEMPLATE_COLUMNS&gt;&#x27;]
+            for n, c in sorted(enumerate(show, 1), key=lambda x: x[1][&#x27;col&#x27;]):
+                L += [&#x27;     &lt;TEMPLATE_COLUMNS_ROW&gt;&#x27;, f&quot;      &lt;DISPLAY_SEQUENCE&gt;{n}&lt;/DISPLAY_SEQUENCE&gt;&quot;, f&quot;      &lt;COLUMN_NAME&gt;{c[&#x27;col&#x27;]}&lt;/COLUMN_NAME&gt;&quot;] + ([&#x27;      &lt;FREEZE_PANES&gt;Y&lt;/FREEZE_PANES&gt;&#x27;] if n == 1 else []) + [&#x27;     &lt;/TEMPLATE_COLUMNS_ROW&gt;&#x27;]
+            L += [&#x27;    &lt;/TEMPLATE_COLUMNS&gt;&#x27;, &#x27;    &lt;TEMPLATE_PIVOT&gt;&#x27;, &#x27;    &lt;/TEMPLATE_PIVOT&gt;&#x27;, &#x27;    &lt;TEMPLATE_SHARED_STRINGS&gt;&#x27;, &#x27;    &lt;/TEMPLATE_SHARED_STRINGS&gt;&#x27;, &#x27;    &lt;TEMPLATE_PARAMETER_DEFAULTS&gt;&#x27;, &#x27;    &lt;/TEMPLATE_PARAMETER_DEFAULTS&gt;&#x27;, &#x27;    &lt;TEMPLATE_STYLES&gt;&#x27;, &#x27;    &lt;/TEMPLATE_STYLES&gt;&#x27;,
+                  &#x27;    &lt;TEMPLATE_SHARING&gt;&#x27;, &#x27;     &lt;TEMPLATE_SHARING_ROW&gt;&#x27;, &#x27;      &lt;SHARING_LEVEL&gt;S&lt;/SHARING_LEVEL&gt;&#x27;, &#x27;      &lt;LEVEL_VALUE&gt;Site&lt;/LEVEL_VALUE&gt;&#x27;, &#x27;     &lt;/TEMPLATE_SHARING_ROW&gt;&#x27;, &#x27;    &lt;/TEMPLATE_SHARING&gt;&#x27;, &#x27;    &lt;PARAMETER_EXCLUSION&gt;&#x27;, &#x27;    &lt;/PARAMETER_EXCLUSION&gt;&#x27;,
+                  &#x27;    &lt;TEMPLATE_CONDITIONS&gt;&#x27;, &#x27;    &lt;/TEMPLATE_CONDITIONS&gt;&#x27;, &#x27;   &lt;/TEMPLATES_ROW&gt;&#x27;]
+        L += [&#x27;  &lt;/TEMPLATES&gt;&#x27;, &#x27;  &lt;DEFAULT_TEMPLATES&gt;&#x27;, &#x27;   &lt;DEFAULT_TEMPLATES_ROW&gt;&#x27;, f&#x27;    &lt;TEMPLATE_GUID&gt;{tguids[0]}&lt;/TEMPLATE_GUID&gt;&#x27;, &#x27;   &lt;/DEFAULT_TEMPLATES_ROW&gt;&#x27;, &#x27;  &lt;/DEFAULT_TEMPLATES&gt;&#x27;, &#x27;  &lt;UPLOAD_COLUMNS&gt;&#x27;]
+        rows = [{&#x27;col&#x27;: &#x27;ACTION_&#x27;, &#x27;ctype&#x27;: &#x27;Char&#x27;}, {&#x27;col&#x27;: &#x27;STATUS_&#x27;, &#x27;ctype&#x27;: &#x27;Char&#x27;}, {&#x27;col&#x27;: &#x27;MESSAGE_&#x27;, &#x27;ctype&#x27;: &#x27;Char&#x27;}, {&#x27;col&#x27;: &#x27;MODIFIED_COLUMNS_&#x27;, &#x27;ctype&#x27;: &#x27;Char&#x27;, &#x27;hidden&#x27;: True}] + allcols + [{&#x27;col&#x27;: &#x27;UPLOAD_ROW&#x27;, &#x27;ctype&#x27;: &#x27;Char&#x27;, &#x27;hidden&#x27;: True}]
+        for i, c in enumerate(rows, 1):
+            L += [&#x27;   &lt;UPLOAD_COLUMNS_ROW&gt;&#x27;, f&#x27;    &lt;COLUMN_NUMBER&gt;{i}&lt;/COLUMN_NUMBER&gt;&#x27;, f&quot;    &lt;COLUMN_NAME&gt;{c[&#x27;col&#x27;]}&lt;/COLUMN_NAME&gt;&quot;, f&quot;    &lt;COLUMN_TYPE_DSP&gt;{c[&#x27;ctype&#x27;]}&lt;/COLUMN_TYPE_DSP&gt;&quot;, f&quot;    &lt;DATA_TYPE&gt;{SQL_TYPES.get(c[&#x27;ctype&#x27;], &#x27;varchar2&#x27;)}&lt;/DATA_TYPE&gt;&quot;]
+            if c.get(&#x27;lov&#x27;):
+                if c.get(&#x27;free_text&#x27;):
+                    L.append(&#x27;    &lt;FREE_TEXT&gt;Y&lt;/FREE_TEXT&gt;&#x27;)
+                L.append(f&quot;    &lt;LOV_QUERY_DSP&gt;{esc(c[&#x27;lov&#x27;])}&lt;/LOV_QUERY_DSP&gt;&quot;)
+            if c.get(&#x27;default&#x27;):
+                L.append(f&quot;    &lt;DEFAULT_VALUE&gt;{esc(c[&#x27;default&#x27;])}&lt;/DEFAULT_VALUE&gt;&quot;)
+            if c.get(&#x27;required&#x27;):
+                L.append(&#x27;    &lt;REQUIRED&gt;Y&lt;/REQUIRED&gt;&#x27;)
+            if c.get(&#x27;ro&#x27;):
+                L.append(&#x27;    &lt;READ_ONLY&gt;Y&lt;/READ_ONLY&gt;&#x27;)
+            if c.get(&#x27;hidden&#x27;):
+                L.append(&#x27;    &lt;HIDDEN&gt;Y&lt;/HIDDEN&gt;&#x27;)
+            L.append(&#x27;   &lt;/UPLOAD_COLUMNS_ROW&gt;&#x27;)
+        keys = &#x27;, &#x27;.join(c[&#x27;col&#x27;].lower() for c in allcols[:3] if not c.get(&#x27;hidden&#x27;))
+        stored = self.stored_columns()
+        shown = lambda c: f&quot;nvl(xi.{stored[c[&#x27;col&#x27;]]},xu.{c[&#x27;col&#x27;].lower()}) {c[&#x27;col&#x27;].lower()}&quot; if c[&#x27;col&#x27;] in stored else f&quot;xu.{c[&#x27;col&#x27;].lower()}&quot;
+        src = o.get(&#x27;success_source&#x27;)
+        if src and not o.get(&#x27;success_sql&#x27;):
+            # the uploaded rows read back from the table the upload writes: &quot;from&quot;, &quot;where&quot; (outer join on its side) and upload column -&gt; expression
+            o = dict(o, success_sql=&#x27;select\nxu.action_,\nxu.status_,\nxu.message_,\nxu.modified_columns_,\n&#x27; + &#x27;&#x27;.join((f&quot;{src[&#x27;columns&#x27;][c[&#x27;col&#x27;]]} {c[&#x27;col&#x27;].lower()}&quot; if c[&#x27;col&#x27;] in src.get(&#x27;columns&#x27;, {}) else f&quot;xu.{c[&#x27;col&#x27;].lower()}&quot;) + &#x27;,\n&#x27; for c in allcols)
+                     + f&quot;xu.upload_row\nfrom\n$view$ xu,\n{src[&#x27;from&#x27;]}\nwhere\nxu.status_code_=xxen_upload.status_success and\n{src[&#x27;where&#x27;]}&quot;)
+            unknown = sorted(set(src.get(&#x27;columns&#x27;, {})) - {c[&#x27;col&#x27;] for c in allcols})
+            if unknown:
+                self.todo.append(&#x27;success_source names columns the upload does not have: &#x27; + &#x27;, &#x27;.join(unknown))
+        success = o.get(&#x27;success_sql&#x27;) or &#x27;select\nxu.action_,\nxu.status_,\nxu.message_,\nxu.modified_columns_,\n&#x27; + &#x27;&#x27;.join(shown(c) + &#x27;,\n&#x27; for c in allcols) + &#x27;xu.upload_row\nfrom\n$view$ xu&#x27; + (
+            f&#x27;,\n{self.target.lower()} xi\nwhere\nxu.status_code_=xxen_upload.status_success and\nchartorowid(xu.interface_rowid)=xi.rowid(+)&#x27; if stored else &#x27;\nwhere\nxu.status_code_=xxen_upload.status_success&#x27;)
+        L += [&#x27;  &lt;/UPLOAD_COLUMNS&gt;&#x27;, &#x27;  &lt;UPLOAD_PARAMETERS&gt;&#x27;, &#x27;  &lt;/UPLOAD_PARAMETERS&gt;&#x27;, &#x27;  &lt;UPLOAD_SQLS&gt;&#x27;, &#x27;   &lt;UPLOAD_SQLS_ROW&gt;&#x27;, &#x27;    &lt;SQL_TYPE&gt;Error SQL&lt;/SQL_TYPE&gt;&#x27;, &#x27;   &lt;/UPLOAD_SQLS_ROW&gt;&#x27;, &#x27;   &lt;UPLOAD_SQLS_ROW&gt;&#x27;, &#x27;    &lt;SQL_TYPE&gt;Order By&lt;/SQL_TYPE&gt;&#x27;,
+              f&quot;    &lt;SQL_TEXT&gt;{esc(o.get(&#x27;order_by&#x27;) or &#x27;upload_row&#x27; + (&#x27;, &#x27; + keys if keys else &#x27;&#x27;))}&lt;/SQL_TEXT&gt;&quot;, &#x27;   &lt;/UPLOAD_SQLS_ROW&gt;&#x27;, &#x27;   &lt;UPLOAD_SQLS_ROW&gt;&#x27;, &#x27;    &lt;SQL_TYPE&gt;Success SQL&lt;/SQL_TYPE&gt;&#x27;, f&quot;    &lt;SQL_TEXT&gt;{esc(success.replace(&#x27;$view$&#x27;, getattr(self, &#x27;view&#x27;, &#x27;$view$&#x27;)))}&lt;/SQL_TEXT&gt;&quot;, &#x27;   &lt;/UPLOAD_SQLS_ROW&gt;&#x27;, &#x27;  &lt;/UPLOAD_SQLS&gt;&#x27;,
+              &#x27; &lt;/REPORTS_ROW&gt;&#x27;]
+        return L
+
+    def assignment_rows(self):
+        &quot;&quot;&quot;Function assignments for the integrator&#x27;s own FORM functions. The responsibilities of its other functions are listed in the notes
+        and become Responsibility assignments only with the override &quot;assignments&quot;: &quot;responsibility&quot;.&quot;&quot;&quot;
+        funcs = self.g.responsibilities() or {}
+        own = {k: v for k, v in funcs.items() if k[0] not in GENERIC_FUNCTIONS}
+        rows = [(&#x27;Function&#x27;, fn, None) for (fn, ft, _) in sorted(own) if ft == &#x27;FORM&#x27;]
+        self.users = []
+        f = self.g.folder / f&#x27;{self.g.code}_responsibilities.txt&#x27;
+        for l in (f.read_text(encoding=&#x27;utf-8&#x27;, errors=&#x27;replace&#x27;).splitlines()[1:] if own and not rows else []):
+            r = l.rstrip(&#x27;\r\n&#x27;).split(&#x27;|&#x27;)
+            if len(r) &gt;= 6 and r[0] not in GENERIC_FUNCTIONS and (&#x27;Responsibility&#x27;, r[5], r[3]) not in self.users:
+                self.users.append((&#x27;Responsibility&#x27;, r[5], r[3]))
+        if self.over.get(&#x27;assignments&#x27;) == &#x27;responsibility&#x27;:
+            rows += self.users
+        self.assigned = rows
+        L = []
+        for level, value, app in rows:
+            L += [&#x27; &lt;ASSIGNMENTS_ROW&gt;&#x27;, f&#x27;  &lt;REPORT_NAME&gt;{esc(self.name)}&lt;/REPORT_NAME&gt;&#x27;, &#x27;  &lt;INCLUDE_EXCLUDE&gt;I&lt;/INCLUDE_EXCLUDE&gt;&#x27;, f&#x27;  &lt;ASSIGNMENT_LEVEL&gt;{level}&lt;/ASSIGNMENT_LEVEL&gt;&#x27;, f&#x27;  &lt;LEVEL_VALUE&gt;{esc(value)}&lt;/LEVEL_VALUE&gt;&#x27;]
+            if app:
+                L.append(f&#x27;  &lt;APPLICATION_SHORT_NAME&gt;{esc(app)}&lt;/APPLICATION_SHORT_NAME&gt;&#x27;)
+            L += [&#x27;  &lt;FORM_PARAMETERS&gt;&#x27;, &#x27;  &lt;/FORM_PARAMETERS&gt;&#x27;, &#x27;  &lt;USERS&gt;&#x27;, &#x27;  &lt;/USERS&gt;&#x27;, &#x27; &lt;/ASSIGNMENTS_ROW&gt;&#x27;]
+        return L
+
+    def all_columns(self):
+        cols = list(self.sheet) + self.page_cols
+        for e in self.extra:
+            x = {&#x27;col&#x27;: e[&#x27;name&#x27;].upper(), &#x27;ctype&#x27;: e.get(&#x27;type&#x27;, &#x27;Char&#x27;), &#x27;hidden&#x27;: e.get(&#x27;hidden&#x27;, False), &#x27;ro&#x27;: e.get(&#x27;read_only&#x27;, False), &#x27;default&#x27;: e.get(&#x27;default&#x27;), &#x27;lov&#x27;: e.get(&#x27;lov&#x27;), &#x27;required&#x27;: e.get(&#x27;required&#x27;, False), &#x27;template&#x27;: e.get(&#x27;template&#x27;, True)}
+            pos = next((i for i, c in enumerate(cols) if c[&#x27;col&#x27;] == (e.get(&#x27;after&#x27;) or &#x27;&#x27;).upper()), len(cols) - 1)
+            cols.insert(pos + 1, x)
+        if self.kind == &#x27;Table&#x27; and not any(c[&#x27;col&#x27;] == &#x27;INTERFACE_ROWID&#x27; for c in cols):
+            cols.append({&#x27;col&#x27;: &#x27;INTERFACE_ROWID&#x27;, &#x27;ctype&#x27;: &#x27;Char&#x27;, &#x27;hidden&#x27;: True, &#x27;template&#x27;: False})
+        return cols
+
+    def stored_columns(self):
+        &quot;&quot;&quot;Sheet columns a table interface stores unchanged: upload column -&gt; interface column.&quot;&quot;&quot;
+        if self.kind != &#x27;Table&#x27;:
+            return {}
+        return {c[&#x27;col&#x27;]: c[&#x27;name&#x27;].lower() for c in self.cols if not c[&#x27;alias&#x27;] and c.get(&#x27;role&#x27;) == &#x27;sheet&#x27; and not c.get(&#x27;idlist&#x27;) and self.value(c) == f&quot;c.{c[&#x27;col&#x27;].lower()}&quot;}
+
+    def description(self):
+        g = self.g
+        how = f&quot;inserts each row into the interface table {self.target}&quot; if self.kind == &#x27;Table&#x27; else f&quot;calls {self.target} for each row&quot;
+        progs = &#x27;, &#x27;.join(p for _, p in g.programs())
+        d = [f&#x27;Uploads the data of the WebADI integrator {g.name} ({g.code}): it {how}&#x27; + (f&#x27; and then runs the import {progs}&#x27; if progs else &#x27;&#x27;) + &#x27;, as the integrator does.&#x27;]
+        d.append(&#x27;The file is processed as a whole: when one row is rejected, no row is uploaded and every row shows a message.&#x27; if self.commit == &#x27;All Rows&#x27; else &#x27;Each row is processed and committed on its own.&#x27;)
+        if len(self.layouts) &gt; 1:
+            d.append(&#x27;Each WebADI layout is a template: &#x27; + &#x27;, &#x27;.join(l[&#x27;name&#x27;] for l in self.layouts) + &#x27;.&#x27;)
+        return &#x27;\n\n&#x27;.join(d)
+
+    def group_columns(self):
+        out = []
+        for step, _, _, rows in self.g.importer():
+            if step.upper() == &#x27;GROUP&#x27;:
+                out += [self.source_column(n) for n, _, _ in rows]
+        return [c for c in out if c]
+
+    def source_column(self, source):
+        &quot;&quot;&quot;The interface column an importer reference (&lt;API&gt;.&lt;parameter&gt; or &lt;TABLE&gt;.&lt;COLUMN&gt;) names.&quot;&quot;&quot;
+        name = source.split(&#x27;.&#x27;)[-1].upper()
+        if self.kind != &#x27;Table&#x27;:
+            item = next((n for n, p, _, _, _ in self.args if p.upper() == name), None)
+            c = next((c for c in self.cols if item and c[&#x27;param_item&#x27;] == item), None)
+            if c:
+                return c
+        return self.byname.get(name)
+
+    def procedure(self):
+        g, all_rows = self.g, self.commit == &#x27;All Rows&#x27;
+        P = self.proc
+        table = self.kind == &#x27;Table&#x27;
+        D = [&#x27;type l_rowid_tab_type is table of rowid index by pls_integer;&#x27;, &#x27;type l_message_tab_type is table of varchar2(4000) index by pls_integer;&#x27;, &#x27;type l_status_tab_type is table of varchar2(1) index by pls_integer;&#x27;,
+             &#x27;l_rowids l_rowid_tab_type;&#x27;, &#x27;l_messages l_message_tab_type;&#x27;, &#x27;l_statuses l_status_tab_type;&#x27;, &#x27;l_count pls_integer:=0;&#x27;]
+        if all_rows:
+            D.append(&#x27;l_failed boolean:=false;&#x27;)
+        if table:
+            D += [&#x27;type l_char_tab_type is table of varchar2(18) index by pls_integer;&#x27;, &#x27;l_interface_rowids l_char_tab_type;&#x27;]
+        D.append(&#x27;l_message varchar2(4000);&#x27;)
+        B = [f&quot;  write_log(&#x27;{P} entry&#x27;);&quot;]
+        for var, typ, expr, why in self.runs:
+            D.append(f&#x27;{var} {typ};&#x27;)
+            B.append(f&#x27;  --{why}&#x27;)
+            if expr.lstrip().startswith(&#x27;select&#x27;):
+                B += [f&#x27;  for d in ({self.value_alias(expr)}) loop&#x27;, f&#x27;    {var}:=d.value_;&#x27;, &#x27;  end loop;&#x27;]
+            else:
+                B.append(f&#x27;  {var}:={expr};&#x27;)
+        ids = [c for c in self.sheet if c.get(&#x27;idlist&#x27;)]
+        for c in ids:
+            D.append(f&quot;{c[&#x27;var&#x27;]} {&#x27;number&#x27; if c[&#x27;type&#x27;] == &#x27;Number&#x27; else &#x27;varchar2(4000)&#x27;};&quot;)
+        dffs = [(k, fg) for k, fg in self.flexgroups.items() if any(s[&#x27;vtype&#x27;].upper() == &#x27;DESCFLEXSEG&#x27; and s.get(&#x27;role&#x27;) == &#x27;sheet&#x27; for s in fg[&#x27;segs&#x27;])]
+        if dffs:
+            D.append(&#x27;l_dff xxen_fnd_upload.g_attribute_rec_type;&#x27;)
+            for app in sorted({(fg[&#x27;ph&#x27;] or fg[&#x27;segs&#x27;][0])[&#x27;flex_app&#x27;] or &#x27;0&#x27; for _, fg in dffs}):
+                D.append(f&#x27;l_application_{app} varchar2(50);&#x27;)
+                B += [f&#x27;  --the application of the descriptive flexfield, which the WebADI definition names by its id&#x27;, f&#x27;  for d in (select fa.application_short_name value_ from fnd_application fa where fa.application_id={app}) loop&#x27;, f&#x27;    l_application_{app}:=d.value_;&#x27;, &#x27;  end loop;&#x27;]
+        if all_rows:
+            B.append(&#x27;  savepoint upload_file;&#x27;)
+        B += [&#x27;  for c in (&#x27;, &#x27;  select&#x27;, &#x27;  x.*&#x27;, &#x27;  from&#x27;, &#x27;  (&#x27;, &#x27;  select&#x27;, &#x27;  xu.*,&#x27;, &quot;  max(case when xu.status_code_=xxen_upload.status_error then &#x27;Y&#x27; end) over () file_invalid&quot;, &#x27;  from&#x27;, &#x27;  $view$ xu&#x27;, &#x27;  ) x&#x27;, &#x27;  where&#x27;, &#x27;  x.status_code_=xxen_upload.status_valid&#x27;,
+              &#x27;  order by&#x27;, &#x27;  x.upload_row&#x27;, &#x27;  ) loop&#x27;, &#x27;    l_count:=l_count+1;&#x27;, &#x27;    l_rowids(l_count):=c.upload_rowid;&#x27;, &#x27;    l_messages(l_count):=null;&#x27;] + ([&#x27;    l_interface_rowids(l_count):=null;&#x27;] if table else [])
+        if all_rows:
+            B.append(&#x27;    l_failed:=l_failed or c.file_invalid is not null;&#x27;)
+        B.append(&#x27;    begin&#x27;)
+        if not all_rows:
+            B.append(&#x27;      savepoint upload_row;&#x27;)
+        for c in ids:
+            B += [f&quot;      {c[&#x27;var&#x27;]}:=null;&quot;, f&quot;      for l in ({c[&#x27;resolve&#x27;]}) loop&quot;, f&quot;        {c[&#x27;var&#x27;]}:=l.id;&quot;, &#x27;      end loop;&#x27;]
+        for k, fg in dffs:
+            ph = fg[&#x27;ph&#x27;] or fg[&#x27;segs&#x27;][0]
+            B.append(&#x27;      l_dff:=null;&#x27;)
+            if fg[&#x27;ctx&#x27;] and fg[&#x27;ctx&#x27;].get(&#x27;role&#x27;) == &#x27;sheet&#x27;:
+                B.append(f&quot;      l_dff.attribute_category:=c.{fg[&#x27;ctx&#x27;][&#x27;col&#x27;].lower()};&quot;)
+            for s in fg[&#x27;segs&#x27;]:
+                n = re.search(r&#x27;(\d+)$&#x27;, s[&#x27;name&#x27;])
+                if n and s.get(&#x27;role&#x27;) == &#x27;sheet&#x27; and int(n.group(1)) &lt;= 30:
+                    B.append(f&quot;      l_dff.attribute{n.group(1)}:=c.{s[&#x27;col&#x27;].lower()};&quot;)
+                    s[&#x27;dffvar&#x27;] = f&#x27;l_dff.attribute{n.group(1)}&#x27;
+            if fg[&#x27;ctx&#x27;] and fg[&#x27;ctx&#x27;].get(&#x27;role&#x27;) == &#x27;sheet&#x27;:
+                fg[&#x27;ctx&#x27;][&#x27;dffvar&#x27;] = &#x27;l_dff.attribute_category&#x27;
+            B += [f&quot;      xxen_fnd_upload.validate_dff_attributes(l_application_{ph[&#x27;flex_app&#x27;] or &#x27;0&#x27;},&#x27;{ph[&#x27;flex&#x27;]}&#x27;,&#x27;V&#x27;,&#x27;I&#x27;,&#x27;ATTRIBUTE&#x27;,l_dff,l_message);&quot;, &#x27;      if l_message is not null then&#x27;, &#x27;        raise_application_error(-20001,l_message);&#x27;, &#x27;      end if;&#x27;]
+        B.append(&#x27;      fnd_message.clear;&#x27;)
+        val = lambda c: c.get(&#x27;dffvar&#x27;) or self.value(c)
+        if table:
+            ins = [c for c in self.cols if not c[&#x27;alias&#x27;] and c.get(&#x27;role&#x27;) in (&#x27;sheet&#x27;, &#x27;run&#x27;, &#x27;fixed&#x27;, &#x27;rowseq&#x27;)]
+            B += [f&#x27;      insert into {self.target.lower()}&#x27;, &#x27;      (&#x27;]
+            B += [f&quot;      {c[&#x27;name&#x27;].lower()}{&#x27;,&#x27; if i &lt; len(ins) - 1 else &#x27;&#x27;}&quot; for i, c in enumerate(ins)]
+            B += [&#x27;      )&#x27;, &#x27;      values&#x27;, &#x27;      (&#x27;]
+            B += [f&quot;      {val(c)}{&#x27;,&#x27; if i &lt; len(ins) - 1 else &#x27;&#x27;}&quot; for i, c in enumerate(ins)]
+            B += [&#x27;      )&#x27;, &#x27;      returning rowidtochar(rowid) into l_interface_rowids(l_count);&#x27;]
+        else:
+            bycol = {c[&#x27;param_item&#x27;]: c for c in self.cols if c[&#x27;param_item&#x27;]}
+            call, outs = [], []
+            for n, p, t, d, lit in self.args:
+                c = bycol.get(n)
+                if &#x27;OUT&#x27; in d.upper():
+                    var = &#x27;l_&#x27; + ident(p, 28).lower()
+                    D.append(f&quot;{var} {&#x27;number&#x27; if t.upper() == &#x27;NUMBER&#x27; else &#x27;date&#x27; if t.upper() == &#x27;DATE&#x27; else &#x27;varchar2(4000)&#x27;};&quot;)
+                    outs.append((p, var))
+                    if &#x27;IN&#x27; in d.upper() and c:
+                        B.append(f&#x27;      {var}:={val(c)};&#x27;)
+                    call.append(f&#x27;{p.lower()}=&gt;{var}&#x27;)
+                elif c:
+                    call.append(f&#x27;{p.lower()}=&gt;{val(c)}&#x27;)
+                elif lit:
+                    call.append(f&#x27;{p.lower()}=&gt;{lit}&#x27;)
+                else:
+                    call.append(f&#x27;{p.lower()}=&gt;null&#x27;)
+            fn = self.kind.lower() == &#x27;function&#x27;
+            B.append(f&quot;      {&#x27;l_message:=&#x27; if fn else &#x27;&#x27;}{self.target.lower()}(&quot;)
+            B += [f&quot;      {x}{&#x27;,&#x27; if i &lt; len(call) - 1 else &#x27;&#x27;}&quot; for i, x in enumerate(call)]
+            B.append(&#x27;      );&#x27;)
+            if fn:
+                B += [&#x27;      if l_message is not null then&#x27;, &#x27;        raise_application_error(-20001,l_message);&#x27;, &#x27;      end if;&#x27;]
+                self.todo.append(&#x27;the API is a function: the draft reads a non-null return value as the row error, as WebADI does; confirm in its source&#x27;)
+            if outs:
+                self.todo.append(&#x27;the API has OUT parameters (&#x27; + &#x27;, &#x27;.join(p for p, _ in outs) + &#x27;): decide whether a value goes back to the sheet (a hidden column written in the status update) or into the message&#x27;)
+        B += [&#x27;      l_statuses(l_count):=xxen_upload.status_success;&#x27;, &#x27;    exception&#x27;, &#x27;      when others then&#x27;, f&quot;        write_exception(&#x27;{P} error in upload row &#x27;||c.upload_row);&quot;]
+        if not all_rows:
+            B.append(&#x27;        rollback to upload_row;&#x27;)
+        else:
+            B.append(&#x27;        l_failed:=true;&#x27;)
+        B += [&#x27;        l_statuses(l_count):=xxen_upload.status_error;&#x27;, &quot;        l_messages(l_count):=coalesce(fnd_message.get,regexp_replace(sqlerrm,&#x27;^ORA-20[0-9]{3}: &#x27;));&quot;, &#x27;    end;&#x27;, &#x27;  end loop;&#x27;]
+        if all_rows:
+            B += [&#x27;  if l_failed then&#x27;, &#x27;    rollback to upload_file;&#x27;, &#x27;    for i in 1..l_count loop&#x27;, &#x27;      l_statuses(i):=xxen_upload.status_error;&#x27;, &quot;      l_messages(i):=nvl(l_messages(i),&#x27;Not uploaded because other rows of the file were rejected.&#x27;);&quot;] + ([&#x27;      l_interface_rowids(i):=null;&#x27;] if table else []) + [&#x27;    end loop;&#x27;, &#x27;  end if;&#x27;]
+        upd = [&#x27;  forall i in 1..l_count&#x27;, &#x27;    update $view$ xu set&#x27;, &#x27;    xu.status_code_=l_statuses(i),&#x27;, &#x27;    xu.message_=l_messages(i)&#x27; + (&#x27;,&#x27; if table else &#x27;&#x27;)] + ([&#x27;    xu.interface_rowid=l_interface_rowids(i)&#x27;] if table else []) + [&#x27;    where&#x27;, &#x27;    xu.upload_rowid=l_rowids(i);&#x27;]
+        B += upd
+        imp = self.importer(D)
+        if imp:
+            B += [f&quot;  if {&#x27;not l_failed and &#x27; if all_rows else &#x27;&#x27;}l_count&gt;0 then&quot;] + imp + [&#x27;  end if;&#x27;]
+        head = [f&#x27;procedure {P} is&#x27;] + D + [&#x27;begin&#x27;] + B + [f&#x27;end {P};&#x27;]
+        return &#x27;\n&#x27;.join(head) + &#x27;\n&#x27;
+
+    @staticmethod
+    def value_alias(sql):
+        &quot;&quot;&quot;A single-column default query with its column named value_.&quot;&quot;&quot;
+        t, depth, quote = re.sub(r&#x27;\s+&#x27;, &#x27; &#x27;, sql).strip().rstrip(&#x27;;&#x27;), 0, False
+        for m in re.finditer(r&quot;&#x27;|\(|\)|\bfrom\b&quot;, t, re.I):
+            tok = m.group(0)
+            if tok == &quot;&#x27;&quot;:
+                quote = not quote
+            elif not quote and tok == &#x27;(&#x27;:
+                depth += 1
+            elif not quote and tok == &#x27;)&#x27;:
+                depth -= 1
+            elif not quote and depth == 0 and tok.lower() == &#x27;from&#x27;:
+                return f&quot;select {F.strip_alias(t[6:m.start()].strip())} value_ {t[m.start():]}&quot;
+        return t
+
+    def errored_rows(self, sql, look):
+        &quot;&quot;&quot;The rows a table interface&#x27;s importer rejected (ERRORED_ROWS) and their message (ERROR_LOOKUP), read back through the staged rowid.&quot;&quot;&quot;
+        flat = lambda s: re.sub(r&#x27;\s+&#x27;, &#x27; &#x27;, s).strip()
+        m = re.match(r&#x27;(?is)\s*select\s+\*\s+from\s+([A-Za-z0-9_.$#]+)\s+where\s+(.*)$&#x27;, sql)
+        t = self.target.lower()
+        if not m or m.group(1).split(&#x27;.&#x27;)[-1].lower() != t.split(&#x27;.&#x27;)[-1]:
+            self.todo.append(&#x27;table interface with an ERRORED_ROWS step the generator cannot read: complete the marked block so that each rejected row gets status error and its message&#x27;)
+            return [f&#x27;      --review: rows the importer rejected, WebADI step ERRORED_ROWS: {flat(sql)}&#x27;] + ([f&#x27;      --review: their message, WebADI step ERROR_LOOKUP: {flat(look)}&#x27;] if look else [])
+        names = {c[&#x27;name&#x27;].upper() for c in self.cols}
+        cond = [x for x in re.split(r&#x27;\s+and\s+&#x27;, lower_code(m.group(2))) if &#x27;$param$&#x27; not in x.lower()]
+        cond = [re.sub(r&#x27;(?&lt;![.\w$:\&#x27;])([a-z_][a-z0-9_$#]*)(?![\w(\&#x27;])&#x27;, lambda w: &#x27;xi.&#x27; + w.group(1) if w.group(1).upper() in names else w.group(1), x) for x in cond]
+        msg = &#x27;xi.message&#x27; if &#x27;MESSAGE&#x27; in names else &#x27;null&#x27;
+        lm = re.match(r&#x27;(?is)\s*select\s+([A-Za-z0-9_]+)\s+from\s+fnd_lookups\s+where\s+lookup_type\s*=\s*(\&#x27;[^\&#x27;]+\&#x27;)\s+and\s+lookup_code\s*=\s*\$param\$\.([A-Za-z0-9_]+)\s*$&#x27;, look)
+        if lm and lm.group(1).lower() == &#x27;meaning&#x27; and lm.group(3).upper() in names:
+            code = f&#x27;xi.{lm.group(3).lower()}&#x27;
+            msg = f&quot;coalesce((select flv.meaning from fnd_lookups flv where flv.lookup_type={lm.group(2)} and {code}=flv.lookup_code),{msg + &#x27;,&#x27; if msg != &#x27;null&#x27; else &#x27;&#x27;}{code})&quot;
+        elif look:
+            self.todo.append(&#x27;ERROR_LOOKUP step the generator cannot read: take the message of a rejected row from it&#x27;)
+            msg = f&#x27;{msg} --review: WebADI step ERROR_LOOKUP: {flat(look)}&#x27;
+        self.todo.append(&#x27;table interface with an ERRORED_ROWS step: the draft reports each rejected row; decide from the importer source whether it processes the other rows of the group then, and if not, set them to error as well&#x27;)
+        return [&#x27;      --the rows the importer rejected&#x27;, &#x27;      for e in (&#x27;, &#x27;      select&#x27;, &#x27;      xu.upload_rowid,&#x27;, f&#x27;      {msg} message&#x27;, &#x27;      from&#x27;, &#x27;      $view$ xu,&#x27;, f&#x27;      {t} xi&#x27;, &#x27;      where&#x27;, &#x27;      xu.status_code_=xxen_upload.status_success and&#x27;,
+                &#x27;      chartorowid(xu.interface_rowid)=xi.rowid&#x27; + (&#x27; and&#x27; if cond else &#x27;&#x27;)] + [f&quot;      {x}{&#x27; and&#x27; if i &lt; len(cond) - 1 else &#x27;&#x27;}&quot; for i, x in enumerate(cond)] + [
+                &#x27;      ) loop&#x27;, &#x27;        update $view$ xu set xu.status_code_=xxen_upload.status_error, xu.message_=e.message where xu.upload_rowid=e.upload_rowid;&#x27;, &#x27;      end loop;&#x27;,
+                &#x27;      --review: does the importer process the other rows of the group when it rejects one? If not, set them to error as well&#x27;]
+
+    def importer(self, D):
+        &quot;&quot;&quot;The importer steps, run once per group after the rows are committed.&quot;&quot;&quot;
+        g, table = self.g, self.kind == &#x27;Table&#x27;
+        steps = g.importer()
+        if not steps:
+            return []
+        groups = self.group_columns()
+        gsheet = [c for c in groups if c.get(&#x27;role&#x27;) == &#x27;sheet&#x27;]
+        pcols = {}
+        local, I = {}, []
+
+        def arg_value(attrs, value):
+            at = dict(re.findall(r&#x27;(\d+)=(\S+)&#x27;, attrs))
+            src, ref_ = (at.get(&#x27;7&#x27;) or at.get(&#x27;3&#x27;) or &#x27;&#x27;).upper(), at.get(&#x27;8&#x27;) or at.get(&#x27;4&#x27;) or &#x27;&#x27;
+            if src == &#x27;IMPORT&#x27;:
+                if ref_.lower() in local:
+                    return local[ref_.lower()]
+                c = self.source_column(ref_)
+                if c is None:
+                    self.todo.append(f&#x27;importer argument source `{ref_}` is not an interface column or an earlier importer value&#x27;)
+                    return &#x27;null&#x27;
+                return f&quot;g.{c[&#x27;col&#x27;].lower()}&quot; if c.get(&#x27;role&#x27;) == &#x27;sheet&#x27; else self.value(c)
+            if src == &#x27;REQUEST&#x27;:
+                pc = self.param_cols.get(ref_.lower())
+                if not pc:
+                    self.todo.append(f&#x27;importer argument from upload page parameter `{ref_}`: no hidden column carries it (add the parameter and a hidden column that defaults from it)&#x27;)
+                    return &#x27;null&#x27;
+                pcols[pc[&#x27;col&#x27;]] = pc
+                return f&quot;g.{pc[&#x27;col&#x27;].lower()}&quot;
+            lit = at.get(&#x27;5&#x27;)
+            if lit is None or lit in (&quot;&#x27;&#x27;&quot;, &#x27;CHR(0)&#x27;):
+                return None
+            return lit.lower() if lit.upper() in (&#x27;TRUE&#x27;, &#x27;FALSE&#x27;) else lit
+        success = None
+        for step, code, desc, rows in steps:
+            su = step.upper()
+            if su == &#x27;SEQUENCE&#x27; and rows:
+                var = &#x27;l_&#x27; + ident(rows[0][0], 28).lower().replace(&#x27;l_l_&#x27;, &#x27;l_&#x27;)
+                var = var if var.startswith(&#x27;l_&#x27;) else &#x27;l_&#x27; + var
+                D.append(f&#x27;{var} number;&#x27;)
+                local[rows[0][0].lower()] = var
+                I.append(f&#x27;      {var}:={rows[0][1].lower()}.nextval;&#x27;)
+            elif su in (&#x27;PLSQL&#x27;, &#x27;CLEANUP_PLSQL&#x27;) and rows:
+                at = dict(re.findall(r&#x27;(\d+)=(\S+)&#x27;, rows[0][2]))
+                call = []
+                for name, value, attrs in rows[1:]:
+                    d = dict(re.findall(r&#x27;(\d+)=(\S+)&#x27;, attrs))
+                    if &#x27;OUT&#x27; in (d.get(&#x27;3&#x27;) or &#x27;&#x27;).upper():
+                        var = &#x27;l_&#x27; + ident(name, 28).lower()
+                        D.append(f&quot;{var} {&#x27;number&#x27; if (d.get(&#x27;2&#x27;) or &#x27;&#x27;).upper() == &#x27;NUMBER&#x27; else &#x27;varchar2(4000)&#x27;};&quot;)
+                        local[name.lower()] = var
+                        call.append(f&#x27;{name.lower()}=&gt;{var}&#x27;)
+                    else:
+                        call.append(f&#x27;{name.lower()}=&gt;{arg_value(attrs, value) or &quot;null&quot;}&#x27;)
+                target = (at.get(&#x27;2&#x27;) or rows[0][0]).lower()
+                I += [f&#x27;      {target}(&#x27;] + [f&quot;      {x}{&#x27;,&#x27; if i &lt; len(call) - 1 else &#x27;&#x27;}&quot; for i, x in enumerate(call)] + [&#x27;      );&#x27;] if call else [f&#x27;      {target};&#x27;]
+            elif su == &#x27;CONCURRENT_REQUEST&#x27;:
+                vals, argn = {}, []
+                for name, value, attrs in rows:
+                    at = dict(re.findall(r&#x27;(\d+)=(\S+)&#x27;, attrs))
+                    key = (at.get(&#x27;1&#x27;) or &#x27;&#x27;).upper()
+                    if key in (&#x27;APPLICATION&#x27;, &#x27;PROGRAM&#x27;, &#x27;DESCRIPTION&#x27;, &#x27;RUN_DATE&#x27;, &#x27;SUB_REQUEST&#x27;, &#x27;END&#x27;) or not at.get(&#x27;2&#x27;) or at.get(&#x27;1&#x27;) == &quot;&#x27;&#x27;&quot;:
+                        vals[key] = (at.get(&#x27;5&#x27;) or &#x27;&#x27;).strip(&quot;&#x27;&quot;)
+                    else:
+                        argn.append(arg_value(attrs, value) or &#x27;null&#x27;)
+                for v in (&#x27;l_request_id number;&#x27;, &#x27;l_request_status varchar2(80);&#x27;):
+                    if v not in D:
+                        D.append(v)
+                local[&#x27;requestid&#x27;] = &#x27;l_request_id&#x27;
+                prog = vals.get(&#x27;PROGRAM&#x27;, &#x27;&#x27;)
+                I += [&#x27;      l_request_id:=fnd_request.submit_request(&#x27;, f&quot;      application=&gt;&#x27;{vals.get(&#x27;APPLICATION&#x27;, &#x27;&#x27;)}&#x27;,&quot;, f&quot;      program=&gt;&#x27;{prog}&#x27;{&#x27;,&#x27; if argn else &#x27;&#x27;}&quot;]
+                I += [f&quot;      argument{i}=&gt;{x}{&#x27;,&#x27; if i &lt; len(argn) else &#x27;&#x27;}&quot; for i, x in enumerate(argn, 1)]
+                I += [&#x27;      );&#x27;, &#x27;      commit;&#x27;, &#x27;      if l_request_id=0 then&#x27;, f&quot;        l_message:=&#x27;{prog} was not submitted: &#x27;||fnd_message.get;&quot;, &#x27;        update $view$ xu set xu.status_code_=xxen_upload.status_error, xu.message_=l_message where xu.status_code_=xxen_upload.status_success$group$;&#x27;,
+                      &quot;      elsif xxen_util.wait_for_request(l_request_id,l_request_status,l_message)=&#x27;Error&#x27; then&quot;, f&quot;        l_message:=&#x27;{prog} request &#x27;||l_request_id||&#x27; completed with status &#x27;||l_request_status||&#x27;. &#x27;||l_message;&quot;,
+                      &#x27;        update $view$ xu set xu.status_code_=xxen_upload.status_error, xu.message_=l_message where xu.status_code_=xxen_upload.status_success$group$;&#x27;, &#x27;      end if;&#x27;,
+                      f&#x27;      --review: {prog} reports per row in its own tables or its output: read each row\&#x27;s result back here and set xu.status_code_ and xu.message_ row by row&#x27;]
+                self.todo.append(f&quot;importer program `{prog}` ({vals.get(&#x27;APPLICATION&#x27;, &#x27;&#x27;)}): the draft submits it per group, waits and sets one message; add the per-row result from the tables the program writes; the application is the one the WebADI importer names, which manifest.txt confirms for a program gathered in the same run (the gathered program export can name another)&quot;)
+            elif su == &#x27;ERRORED_ROWS&#x27; and table:
+                sqls = [v for n, v, _ in rows if n.upper() == &#x27;SQL&#x27;]
+                look = next((v for s, _, _, r in steps if s.upper() == &#x27;ERROR_LOOKUP&#x27; for n, v, _ in r if n.upper() == &#x27;SQL&#x27;), &#x27;&#x27;)
+                I += self.errored_rows(sqls[0] if sqls else &#x27;&#x27;, look)
+            elif su == &#x27;SUCCESS_MESSAGE&#x27;:
+                success = desc
+            elif su not in (&#x27;GROUP&#x27;, &#x27;ROW_MAPPING&#x27;, &#x27;ERROR_LOOKUP&#x27;):
+                self.todo.append(f&#x27;importer step {step} is not converted: add it to the procedure&#x27;)
+        if success:
+            msg = &quot;&#x27;&quot; + re.sub(r&#x27;\s+&#x27;, &#x27; &#x27;, success).strip().replace(&quot;&#x27;&quot;, &quot;&#x27;&#x27;&quot;) + &quot;&#x27;&quot;
+            msg = re.sub(r&#x27;\$import\$\.([A-Za-z0-9_]+)&#x27;, lambda m: &quot;&#x27;||&quot; + local.get(m.group(1).lower(), &#x27;null&#x27;) + &quot;||&#x27;&quot;, msg, flags=re.I)
+            msg = re.sub(r&quot;\|\|&#x27;&#x27;$&quot;, &#x27;&#x27;, re.sub(r&quot;^&#x27;&#x27;\|\|&quot;, &#x27;&#x27;, msg))
+            I.append(f&#x27;      update $view$ xu set xu.message_={msg} where xu.status_code_=xxen_upload.status_success$group$;&#x27;)
+        if not I:
+            return []
+        I = [&#x27;      begin&#x27;, &#x27;        fnd_message.clear;&#x27;] + [&#x27;  &#x27; + x for x in I] + [&#x27;      exception&#x27;, &#x27;        when others then&#x27;, f&quot;          write_exception(&#x27;{self.proc} importer error&#x27;);&quot;, &quot;          l_message:=coalesce(fnd_message.get,regexp_replace(sqlerrm,&#x27;^ORA-20[0-9]{3}: &#x27;));&quot;,
+             &#x27;          update $view$ xu set xu.status_code_=xxen_upload.status_error, xu.message_=l_message where xu.status_code_=xxen_upload.status_success$group$;&#x27;, &#x27;      end;&#x27;]
+        cur = gsheet + [c for c in pcols.values() if c not in gsheet]
+        pred = &#x27;&#x27;.join(f&quot; and xu.{c[&#x27;col&#x27;].lower()}=g.{c[&#x27;col&#x27;].lower()}&quot; for c in gsheet)
+        I = [x.replace(&#x27;$group$&#x27;, pred) for x in I]
+        if cur:
+            sel = &#x27;,\n    &#x27;.join((f&quot;xu.{c[&#x27;col&#x27;].lower()}&quot; if c in gsheet else f&quot;max(xu.{c[&#x27;col&#x27;].lower()}) {c[&#x27;col&#x27;].lower()}&quot;) for c in cur)
+            grp = [&#x27;    group by&#x27;, &#x27;    &#x27; + &#x27;,\n    &#x27;.join(f&quot;xu.{c[&#x27;col&#x27;].lower()}&quot; for c in gsheet)] if gsheet and len(cur) &gt; len(gsheet) else [] if gsheet else [&#x27;    having&#x27;, &#x27;    count(*)&gt;0&#x27;]
+            head = [&#x27;    for g in (&#x27;, f&quot;    select{&#x27; distinct&#x27; if not grp and gsheet else &#x27;&#x27;}&quot;, &#x27;    &#x27; + sel, &#x27;    from&#x27;, &#x27;    $view$ xu&#x27;, &#x27;    where&#x27;, &#x27;    xu.status_code_=xxen_upload.status_success&#x27;] + grp + [&#x27;    ) loop&#x27;]
+            return head + I + [&#x27;    end loop;&#x27;]
+        return [x[2:] for x in I]
+
+    def notes(self):
+        g = self.g
+        L = [f&#x27;# Upload notes: {self.name}\n&#x27;, f&#x27;Generated by `webadi_upload.py` from WebADI integrator `{g.asn}:{g.code}` ({g.name}). The XML is rewritten on every run: put decisions into `{g.code}_upload.json`, never into the XML. The procedure file is yours once written.\n&#x27;,
+             &#x27;| Item | Value |\n|---|---|&#x27;, f&#x27;| Upload | {self.name} (GUID `{self.guid}`, category `Custom Uploads {self.abbr}`) |&#x27;, f&quot;| Procedure | `{self.proc}`, single call for the whole file |&quot;, f&#x27;| Writes through | {self.kind} `{self.target}` |&#x27;,
+             f&#x27;| Commit | {self.commit} |&#x27;, f&quot;| Importer | {&#x27;, &#x27;.join(s[0] for s in g.importer()) or &#x27;none&#x27;} |&quot;, f&quot;| Templates | {&#x27;, &#x27;.join(l[&#x27;name&#x27;] for l in self.layouts) or &#x27;Default&#x27;} |\n&quot;, &#x27;## Columns\n&#x27;,
+             &#x27;| # | Column | WebADI prompt | Interface column | Type | Flags | Default |\n|---|---|---|---|---|---|---|&#x27;]
+        for i, c in enumerate(self.all_columns(), 5):
+            flags = &#x27;, &#x27;.join(f for f, on in ((&#x27;required&#x27;, c.get(&#x27;required&#x27;)), (&#x27;read only&#x27;, c.get(&#x27;ro&#x27;)), (&#x27;hidden&#x27;, c.get(&#x27;hidden&#x27;)), (&#x27;list&#x27;, c.get(&#x27;lov&#x27;)), (&#x27;free text&#x27;, c.get(&#x27;lov&#x27;) and c.get(&#x27;free_text&#x27;)), (&#x27;id resolved in the procedure&#x27;, c.get(&#x27;idlist&#x27;))) if on)
+            L.append(f&quot;| {i} | {c[&#x27;col&#x27;]} | {F.md(c.get(&#x27;prompt&#x27;, &#x27;&#x27;))} | {c.get(&#x27;name&#x27;, &#x27;(added)&#x27;)} | {c[&#x27;ctype&#x27;]} | {flags} | {F.md(c.get(&#x27;default&#x27;) or &#x27;&#x27;, 90)} |&quot;)
+        L += [&#x27;\n## Interface columns outside the sheet\n&#x27;, &#x27;| Interface column | Value in the procedure | Why |\n|---|---|---|&#x27;]
+        why = {&#x27;run&#x27;: &#x27;evaluated once per upload&#x27;, &#x27;fixed&#x27;: &#x27;constant, profile or session default&#x27;, &#x27;rowseq&#x27;: &#x27;sequence per row&#x27;, &#x27;none&#x27;: &#x27;no value&#x27;, &#x27;drop&#x27;: &#x27;not converted&#x27;, &#x27;flex&#x27;: &#x27;flexfield cell, replaced by its segment columns&#x27;}
+        for c in self.cols:
+            if c.get(&#x27;role&#x27;) != &#x27;sheet&#x27;:
+                L.append(f&quot;| {c[&#x27;name&#x27;]}{&#x27; (alias)&#x27; if c[&#x27;alias&#x27;] else &#x27;&#x27;} | `{c.get(&#x27;expr&#x27;, &#x27;null&#x27;)}` | {why.get(c.get(&#x27;role&#x27;), &#x27;&#x27;)} |&quot;)
+        L += [&#x27;\n## Parameters\n&#x27;, &#x27;| Parameter | WebADI | Type | Default |\n|---|---|---|---|&#x27;, &#x27;| Upload Mode | - | LOV | |&#x27;]
+        L += [f&quot;| {p[&#x27;name&#x27;]} | {p[&#x27;source&#x27;]} parameter `{p[&#x27;webadi&#x27;]}` | {p[&#x27;type&#x27;]} | {F.md(p[&#x27;default&#x27;] or &#x27;&#x27;)} |&quot; for p in self.params]
+        asg = getattr(self, &#x27;assigned&#x27;, [])
+        table = lambda rows: [&#x27;| Level | Value | Application |\n|---|---|---|&#x27;] + [f&quot;| {lv} | {F.md(v)} | {a or &#x27;&#x27;} |&quot; for lv, v, a in rows]
+        users = getattr(self, &#x27;users&#x27;, [])
+        L += [&#x27;\n## Assignments\n&#x27;] + (table(asg) if asg else
+                                        [&#x27;None. No form function opens this integrator, and an upload is assigned at Function level only. Its own functions are on the menus of the responsibilities below: the customer assigns the upload in the setup form, &#x27;
+                                         &#x27;or the override `&quot;assignments&quot;: &quot;responsibility&quot;` writes them into the file as Responsibility assignments.\n&#x27;] + table(users) if users else
+                                        [&#x27;None: only the generic Create Document functions open this integrator, so the definition does not say who uses it. Ask the customer which responsibilities need the upload.&#x27;])
+        todo = list(dict.fromkeys(self.todo + [f&#x27;{c}: {k} `{cls}`&#x27; for c, cls, k in dict.fromkeys(g.java) if not any(c in t for t in self.todo)]))
+        L += [&#x27;\n## Decide or verify\n&#x27;] + [f&#x27;- {t}&#x27; for t in todo] + [&#x27;- the Success SQL echoes the uploaded rows: source it from the tables the upload writes once the keys are known&#x27;,
+                                                                         &#x27;- read the API and importer source for what the definition does not hold: how a row error is reported, what one run id or batch may contain, which results come back per row&#x27;]
+        return &#x27;\n&#x27;.join(L) + &#x27;\n&#x27;
+
+
+def document(abbr, uploads):
+    &quot;&quot;&quot;One import file: the category, the uploads and their assignments.&quot;&quot;&quot;
+    cat = f&#x27;Custom Uploads {abbr}&#x27;
+    L = [&#x27;&lt;ROOT&gt;&#x27;, &#x27;&lt;CATEGORIES&gt;&#x27;, &#x27; &lt;CATEGORIES_ROW&gt;&#x27;, f&#x27;  &lt;BASE_CATEGORY&gt;{esc(cat)}&lt;/BASE_CATEGORY&gt;&#x27;, &#x27;  &lt;CATEGORY_TRANSLATIONS&gt;&#x27;, &#x27;   &lt;CATEGORY_TRANSLATIONS_ROW&gt;&#x27;, &#x27;    &lt;LANGUAGE&gt;US&lt;/LANGUAGE&gt;&#x27;, f&#x27;    &lt;CATEGORY&gt;{esc(cat)}&lt;/CATEGORY&gt;&#x27;,
+         &#x27;   &lt;/CATEGORY_TRANSLATIONS_ROW&gt;&#x27;, &#x27;  &lt;/CATEGORY_TRANSLATIONS&gt;&#x27;, &#x27; &lt;/CATEGORIES_ROW&gt;&#x27;, &#x27;&lt;/CATEGORIES&gt;&#x27;, &#x27;&lt;REPORTS&gt;&#x27;]
+    asg = []
+    for u in uploads:
+        L += u.report_row()
+        asg += u.assignment_rows()
+    L.append(&#x27;&lt;/REPORTS&gt;&#x27;)
+    if asg:
+        L += [&#x27;&lt;ASSIGNMENTS&gt;&#x27;] + asg + [&#x27;&lt;/ASSIGNMENTS&gt;&#x27;]
+    return &#x27;\n&#x27;.join(L + [&#x27;&lt;/ROOT&gt;&#x27;]) + &#x27;\n&#x27;
+
+
+def view_expr(name, g):
+    base = re.sub(r&#x27;[^a-zA-Z0-9]+&#x27;, &#x27;_&#x27;, name).encode(&#x27;utf-8&#x27;)[:18].decode(&#x27;utf-8&#x27;, &#x27;ignore&#x27;).strip(&#x27;_&#x27;).lower()
+    return f&quot;&#x27;xxen_{base}_&#x27;||lpad(ora_hash(hextoraw(&#x27;{g}&#x27;),9999),4,&#x27;0&#x27;)||&#x27;_u&#x27;&quot;
+
+
+def write(path, text):
+    path.write_text(text.replace(&#x27;\r\n&#x27;, &#x27;\n&#x27;).replace(&#x27;\n&#x27;, &#x27;\r\n&#x27;), encoding=&#x27;utf-8&#x27;, newline=&#x27;&#x27;)
+
+
+HEADER = &#x27;&#x27;&#x27;/***********************************************************************************************/
+/*  Upload procedures of the Blitz Uploads converted from WebADI integrators.                  */
+/*  Each procedure processes one uploaded file through the integrator&#x27;s own interface.         */
+/***********************************************************************************************/&#x27;&#x27;&#x27;
+HELPERS = &#x27;&#x27;&#x27;procedure write_log(p_text in varchar2) is
+begin
+  if fnd_profile.value(&#x27;XXEN_REPORT_DEBUG&#x27;)=&#x27;Y&#x27; then
+    xxen_report.write_log(replace(p_text,chr(0),&#x27; &#x27;));
+  end if;
+end write_log;
+
+
+procedure write_exception(p_text in varchar2) is
+begin
+  xxen_report.write_log(replace(p_text,chr(0),&#x27; &#x27;)||chr(10)||dbms_utility.format_error_stack||dbms_utility.format_error_backtrace);
+end write_exception;&#x27;&#x27;&#x27;
+
+
+def assemble(package, out, procs, views):
+    pk = package.lower()
+    spec = [f&#x27;create or replace package apps.{pk} authid definer is&#x27;, HEADER, &#x27;&#x27;]
+    body = [f&#x27;create or replace package body apps.{pk} as&#x27;, HEADER, &#x27;&#x27;, &#x27;&#x27;, HELPERS]
+    open_items = []
+    for code, text in procs:
+        text = text.replace(&#x27;\r\n&#x27;, &#x27;\n&#x27;).strip(&#x27;\n&#x27;)
+        if &#x27;$view$&#x27; in text and code not in views:
+            open_items.append(f&#x27;{code}: no view name (run upload_views.sql on the build instance and pass its output as --views)&#x27;)
+        text = text.replace(&#x27;$view$&#x27;, views.get(code, &#x27;$view$&#x27;))
+        n = len(re.findall(r&#x27;--review:&#x27;, text))
+        if n:
+            open_items.append(f&#x27;{code}: {n} --review: marker(s) left in the procedure&#x27;)
+        m = re.match(r&#x27;procedure\s+(\w+)&#x27;, text)
+        spec += [f&#x27;procedure {m.group(1)};&#x27;, &#x27;&#x27;]
+        body += [&#x27;&#x27;, &#x27;&#x27;, text]
+    spec += [f&#x27;end {pk};&#x27;, &#x27;/&#x27;, &#x27;&#x27;]
+    body += [&#x27;&#x27;, &#x27;&#x27;, f&#x27;end {pk};&#x27;, &#x27;/&#x27;, &#x27;&#x27;]
+    write(out / f&#x27;{package.upper()}.pks&#x27;, &#x27;\n&#x27;.join(spec))
+    write(out / f&#x27;{package.upper()}.pkb&#x27;, &#x27;\n&#x27;.join(body))
+    return open_items
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument(&#x27;path&#x27;)
+    ap.add_argument(&#x27;--abbr&#x27;, help=&#x27;customer abbreviation (default: manifest.txt)&#x27;)
+    ap.add_argument(&#x27;--package&#x27;, help=&#x27;assemble this package from the procedure files&#x27;)
+    ap.add_argument(&#x27;--out&#x27;, help=&#x27;output folder (default: next to the definitions)&#x27;)
+    ap.add_argument(&#x27;--views&#x27;, help=&#x27;file with &lt;INTEGRATOR&gt;=&lt;view name&gt; lines, the output of upload_views.sql&#x27;)
+    ap.add_argument(&#x27;--force&#x27;, action=&#x27;store_true&#x27;, help=&#x27;rewrite existing procedure files&#x27;)
+    args = ap.parse_args()
+    path = pathlib.Path(args.path)
+    if path.is_file():
+        ldts, root = [path], path.parent
+    else:
+        ldts, root = sorted(path.glob(&#x27;*_integrator.ldt&#x27;)) or sorted(path.glob(&#x27;*/*_integrator.ldt&#x27;)), path
+    if not ldts:
+        sys.exit(f&#x27;no *_integrator.ldt under {path}&#x27;)
+    meta_dir = root if (root / &#x27;manifest.txt&#x27;).exists() else root.parent
+    meta = F.manifest(meta_dir)
+    prefixes = [p.strip() for p in re.split(r&#x27;[,;\s]+&#x27;, meta.get(&#x27;custom_object_prefix&#x27;, &#x27;&#x27;)) if p.strip()]
+    abbr = args.abbr or meta.get(&#x27;customer_abbreviation&#x27;, &#x27;&#x27;)
+    if not abbr:
+        sys.exit(&#x27;no customer abbreviation: pass --abbr&#x27;)
+    out = pathlib.Path(args.out) if args.out else root
+    views = {}
+    if args.views:
+        for line in pathlib.Path(args.views).read_text(encoding=&#x27;utf-8&#x27;, errors=&#x27;replace&#x27;).splitlines():
+            if &#x27;=&#x27; in line:
+                k, v = line.split(&#x27;=&#x27;, 1)
+                views[k.strip()] = v.strip().lower()
+    vsql, procs, done = [&#x27;set heading off feedback off pagesize 0 linesize 200&#x27;], [], []
+    for ldt in ldts:
+        integ = F.Integrator(ldt, prefixes)
+        if integ.kind != &#x27;Upload&#x27;:
+            continue
+        folder = out / integ.code if args.out else ldt.parent
+        folder.mkdir(parents=True, exist_ok=True)
+        of = folder / f&#x27;{integ.code}_upload.json&#x27;
+        over = json.loads(of.read_text(encoding=&#x27;utf-8&#x27;)) if of.exists() else {}
+        u = Upload(integ, abbr, over)
+        u.package = args.package
+        pf = folder / f&#x27;{integ.code}_procedure.sql&#x27;
+        draft = u.procedure()
+        if args.force or not pf.exists():
+            write(pf, draft)
+        u.view = views.get(integ.code, &#x27;$view$&#x27;)
+        write(folder / (re.sub(r&#x27;[^A-Za-z0-9]+&#x27;, &#x27;_&#x27;, u.name).strip(&#x27;_&#x27;) + &#x27;.xml&#x27;), document(abbr, [u]))
+        done.append(u)
+        write(folder / f&#x27;UPLOAD_NOTES_{integ.code}.md&#x27;, u.notes())
+        vsql.append(f&quot;select &#x27;{integ.code}=&#x27;||{view_expr(u.name, u.guid)} from dual;&quot;)
+        procs.append((integ.code, pf.read_text(encoding=&#x27;utf-8&#x27;)))
+        print(f&quot;{integ.code}: {u.name}, {len(u.all_columns())} columns, {len(u.layouts) or 1} template(s), {len(u.params)} parameter(s), {len(set(u.todo))} point(s) to decide&quot;)
+    write(out / &#x27;upload_views.sql&#x27;, &#x27;\n&#x27;.join(vsql) + &#x27;\n&#x27;)
+    if done:
+        write(out / f&#x27;uploads_Custom_Uploads_{abbr}.xml&#x27;, document(abbr, done))
+    if args.package:
+        for item in assemble(args.package, out, procs, views):
+            print(&#x27;open:&#x27;, item)
+        print(f&#x27;wrote {out / (args.package.upper() + &quot;.pkb&quot;)}&#x27;)
 
 
 if __name__ == &#x27;__main__&#x27;:

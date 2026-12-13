@@ -545,7 +545,12 @@ def write_fad(integ, content_dir, abbrev, extensions_dir=None):
                 w(f"| {md(name)} | {'`' + v + '`' if v else ''} | {md(attrs, 160)} |")
             w('')
     for ap, p in progs:
-        if integ.is_custom(p):
+        if not integ.is_custom(p):
+            continue
+        # a program selected in the same converter run is gathered into its own folder next to the integrator's
+        if (integ.folder.parent / p / f'{p}.ldt').is_file():
+            w(f'Importer program `{p}` ({ap}): definition, executable and custom objects gathered in `../{p}/`.\n')
+        else:
             integ.issues.append(f'importer program `{p}` ({ap}) is customer-built: gather it as a concurrent program in a converter run')
     needed = [integ.api(i)[1].split('.')[0].upper() for i in integ.interfaces if a(i, 'UPLOAD_TYPE') in ('1', '2', '5')]
     needed += [m.group(1).split('.')[0].upper() for step, _, _, rows in steps if step.upper() in ('PLSQL', 'CLEANUP_PLSQL') for _, _, attrs in rows for m in [re.search(r'(?:^| )1=(?:PROCEDURE|FUNCTION) 2=(\S+)', attrs)] if m]

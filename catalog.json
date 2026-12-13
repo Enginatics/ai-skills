@@ -57,10 +57,11 @@
     "title": "Migrate WebADI Integrators",
     "type": "development",
     "category": "Migration",
-    "description": "Convert a customer's Oracle WebADI integrators, gathered by the Blitz Report Custom Reports Converter (Include WebADI Integrators), into Blitz Uploads - inventory the gathered zip, generate a form analysis document per integrator from its definition, decide between a template of a shipped upload and a new upload, build it with the upload-builder skill keeping the integrator's commit behaviour, and prove it against the customer's own spreadsheet on an instance of the customer's release.",
+    "description": "Convert a customer's Oracle WebADI integrators, gathered by the Blitz Report Custom Reports Converter (Include WebADI Integrators), into Blitz Uploads - inventory the gathered zip, generate a form analysis document per integrator from its definition, decide between a template of a shipped upload and a new upload, draft each new upload (definition, procedure, review notes) with the generator, finish it keeping the integrator's commit behaviour and importer, test it without a workbook through the test script generator, and prove it against the customer's own spreadsheet on an instance of the customer's release.",
     "reports": [
       "Blitz Report Custom Reports Converter",
-      "DBA Objects"
+      "DBA Objects",
+      "FND Concurrent Requests"
     ],
     "path": "plugins/blitz-report-ai-skills/skills/migrate-webadi",
     "prompts": [
