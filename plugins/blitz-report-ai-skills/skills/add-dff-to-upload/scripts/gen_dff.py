@@ -85,11 +85,11 @@ def main():
 
     def attr_lov(i):
         sib = ",\n".join([f"p_attribute{j}=>:$column$.{col_alias(j)}" for j in attrs])
-        return "\n".join(["select", "substrb(lov.column_value,1,instrb(lov.column_value,'~',1,1)-1) value,",
-            "substrb(lov.column_value,instrb(lov.column_value,'~',1,1)+1,lengthb(lov.column_value)) description",
+        return "\n".join(["select", "substrb(lov.column_value,1,instrb(lov.column_value,chr(1),1,1)-1) value,",
+            "substrb(lov.column_value,instrb(lov.column_value,chr(1),1,1)+1,lengthb(lov.column_value)) description",
             "from", "table(xxen_util.dff_attribute_lov(", f"p_application_id=>{app},",
             f"p_descriptive_flexfield_name=>'{dff}',", f"p_context_name=>:$column$.{ctx_alias},",
-            f"p_column_name=>'{fam}{i}',", sib, ")) lov", "order by", "value"])
+            f"p_column_name=>'{fam}{i}',", "p_lov_delimter=>chr(1),", sib, ")) lov", "order by", "value"])
 
     def comment(i):
         return "\n".join(["select",

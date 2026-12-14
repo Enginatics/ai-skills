@@ -485,8 +485,8 @@ class Upload:
                     segs = sorted(fg['segs'], key=lambda s: int(re.search(r'(\d+)$', s['name']).group(1)) if re.search(r'(\d+)$', s['name']) else 0)
                     ctx = f":$column$.{fg['ctx']['col'].lower()}" if fg['ctx'] and fg['ctx'].get('role') == 'sheet' else 'null'
                     binds = ',\n'.join(f" p_attribute{re.search(r'(\d+)$', s['name']).group(1)}=>:$column$.{s['col'].lower()}" for s in segs if re.search(r'(\d+)$', s['name']) and int(re.search(r'(\d+)$', s['name']).group(1)) <= 30 and s.get('role') == 'sheet')
-                    c['lov'] = ("select\nsubstrb(lov.column_value,1,instrb(lov.column_value,'~',1,1)-1) value,\nsubstrb(lov.column_value,instrb(lov.column_value,'~',1,1)+1,lengthb(lov.column_value)) description\nfrom\ntable(\nxxen_util.dff_attribute_lov\n"
-                                f"(p_application_id=>{app or 0},\n p_descriptive_flexfield_name=>'{code}',\n p_context_name=>{ctx},\n p_column_name=>'ATTRIBUTE{n.group(1) if n else c['segment']}'" + (',\n' + binds if binds else '') + "\n)\n) lov\norder by\nvalue")
+                    c['lov'] = ("select\nsubstrb(lov.column_value,1,instrb(lov.column_value,chr(1),1,1)-1) value,\nsubstrb(lov.column_value,instrb(lov.column_value,chr(1),1,1)+1,lengthb(lov.column_value)) description\nfrom\ntable(\nxxen_util.dff_attribute_lov\n"
+                                f"(p_application_id=>{app or 0},\n p_descriptive_flexfield_name=>'{code}',\n p_context_name=>{ctx},\n p_column_name=>'ATTRIBUTE{n.group(1) if n else c['segment']}',\n p_lov_delimter=>chr(1)" + (',\n' + binds if binds else '') + "\n)\n) lov\norder by\nvalue")
                 else:
                     num = lower_code(self.tokens(ph['flex_num'], where)) or 'null'
                     c['lov'] = ("select distinct\nsubstrb(l.column_value,instrb(l.column_value,'~',1,1)+1,instrb(l.column_value,'~',1,2)-instrb(l.column_value,'~',1,1)-1) value,\nsubstrb(l.column_value,instrb(l.column_value,'~',1,2)+1) description\nfrom\n"

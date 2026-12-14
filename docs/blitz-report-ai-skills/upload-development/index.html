@@ -82,13 +82,13 @@ Workflow for a new upload: `/analyze-form` (form analysis document, FAD, saved u
 **If the upload has DFF attributes, ALL of the following are required:**
 
 - [ ] **E1. Context column** (`attribute_category`/`value_category`) has `COLUMN_TYPE_DSP=LOV custom` with LOV querying `fnd_descr_flex_contexts_vl` for the DFF
-- [ ] **E2. Every attribute column has `COLUMN_TYPE_DSP=LOV custom`** with `xxen_util.dff_attribute_lov()` LOV query referencing context and all sibling attributes via `:$column$`. **`dff_attribute_lov` returns each row as a single `value~description` string in `column_value` — the LOV MUST split it into separate `value` and `description` columns**, never `select lov.column_value value` (that returns the whole `value~description` as the value, so the dropdown shows `machine~My desc` and validation fails on the stored bare `machine`). Canonical split (copy verbatim from AR Customer Upload / any shipped DFF upload):
+- [ ] **E2. Every attribute column has `COLUMN_TYPE_DSP=LOV custom`** with `xxen_util.dff_attribute_lov()` LOV query referencing context and all sibling attributes via `:$column$`. **`dff_attribute_lov` returns each row as a single string of value, delimiter and description in `column_value` — the LOV MUST pass `p_lov_delimter=&gt;chr(1)` and split at `chr(1)` into separate `value` and `description` columns**, never `select lov.column_value value` (the dropdown then shows value and description joined, and validation fails on the stored bare value). Never split at the default `~`: a free-text segment value containing `~` is cut at it, and the add-in writes the cut value back into the cell. Canonical split (copy verbatim from AR Customer Upload / any shipped DFF upload):
   ```sql
   select
-  substrb(lov.column_value,1,instrb(lov.column_value,&#x27;~&#x27;,1,1)-1) value,
-  substrb(lov.column_value,instrb(lov.column_value,&#x27;~&#x27;,1,1)+1,lengthb(lov.column_value)) description
+  substrb(lov.column_value,1,instrb(lov.column_value,chr(1),1,1)-1) value,
+  substrb(lov.column_value,instrb(lov.column_value,chr(1),1,1)+1,lengthb(lov.column_value)) description
   from
-  table(xxen_util.dff_attribute_lov(p_application_id=&gt;..., p_descriptive_flexfield_name=&gt;&#x27;...&#x27;, p_context_name=&gt;:$column$.&lt;context_col&gt;, p_column_name=&gt;&#x27;ATTRIBUTEn&#x27;, p_attribute1=&gt;:$column$.&lt;attr1&gt;, ...)) lov
+  table(xxen_util.dff_attribute_lov(p_application_id=&gt;..., p_descriptive_flexfield_name=&gt;&#x27;...&#x27;, p_context_name=&gt;:$column$.&lt;context_col&gt;, p_column_name=&gt;&#x27;ATTRIBUTEn&#x27;, p_lov_delimter=&gt;chr(1), p_attribute1=&gt;:$column$.&lt;attr1&gt;, ...)) lov
   order by value
   ```
 - [ ] **E3. No attribute column is Free Text** (no `FREE_TEXT` element)
