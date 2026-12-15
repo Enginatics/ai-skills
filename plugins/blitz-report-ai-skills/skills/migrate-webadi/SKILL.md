@@ -26,6 +26,7 @@ Preparing the build instance for a customer-built integrator:
 
 - Compile the gathered `.sql` files of every integrator and program folder in dependency order (sequences and tables, then views and package specs, then bodies), and recompile until the invalid count stops falling. What stays invalid names objects outside the gather: ask for them (step 1.4).
 - The gather holds database objects and FNDLOAD definitions, not the customer's setup: the custom application, descriptive flexfields, lookups, profile values and importer programs exist on the build instance only when you load them. A test there reaches the row API and stops where the code needs that setup (flexfield validation, program submission, a chart of accounts or organization id the customer's code names as a literal). Record per integrator how far the build instance took the test; the rest is proven on the customer's test instance.
+- Define each customer descriptive flexfield on the build instance from the customer's definition before testing its upload. Without it the flexfield validation rejects every row before the row API is called, so the test never reaches the path of a row that succeeds, and the sheet shows the build instance's headings instead of the customer's.
 
 ## Workflow
 
@@ -46,7 +47,7 @@ Preparing the build instance for a customer-built integrator:
    - for every importer program the document flags as customer-built: a converter run that selects that program as a concurrent program, so that its definition and executable are gathered;
    - the source of every customer Java class the document names (validators, defaults, download classes).
    - for every importer program: the argument text of one request the integrator submitted (report FND Concurrent Requests), the reference for flag and constant arguments;
-   - for every customer descriptive flexfield the document names: its FNDLOAD export, when its validation is to be tested on the build instance.
+   - for every customer descriptive flexfield the document names: its definition, through the report FND Descriptive Flexfields (Name, the flexfield names semicolon-separated, Show LOV Query Yes). Its segment names head the upload's columns, and the build instance needs the flexfield to test the upload.
    - where the inventory's next step says re-gather: a converter run after upgrading Blitz Report, and meanwhile the DDL of the objects the documents list as not gathered, through the report DBA Objects (`webadi-migration` skill, Gathered files).
 
 ### 2. Review the form analysis document
@@ -69,7 +70,7 @@ The document is generated: verify each section against the API source before bui
 ### 4. Build
 
 1. Draft every new upload: `python ${CLAUDE_PLUGIN_ROOT}/skills/migrate-webadi/webadi_upload.py <gathered folder> --abbr <ABBR> --package XXEN_<ABBR>_UPLOAD --out <build folder>`. Per integrator it writes the upload XML (rewritten on every run), the procedure draft `<INTEGRATOR>_procedure.sql` (written once, then yours) and `UPLOAD_NOTES_<INTEGRATOR>.md` with the columns, the parameters and every point to decide or verify; into the build folder the category file holding every upload, `upload_views.sql` and the assembled package. A decision goes into `<INTEGRATOR>_upload.json` next to the procedure (keys in the script header), never into the generated XML, so that a rerun keeps it.
-2. Import the category file on the build instance, which creates the upload views, run `upload_views.sql` there and pass its output as `--views`, so that the package names the views, then compile spec and body. The XML comes first: the package does not compile before its views exist.
+2. Import the category file on the build instance, which creates the upload views, then the column headings file, run `upload_views.sql` there and pass its output as `--views`, so that the package names the views, then compile spec and body. The XML comes first: the package does not compile before its views exist.
 3. Finish each procedure from the source review (below), rerun the generator, and keep the per-upload XMLs clean under `${CLAUDE_PLUGIN_ROOT}/scripts/lint_upload_xml.py` and the package under `${CLAUDE_PLUGIN_ROOT}/scripts/lint_plsql.py`.
 4. Follow the `upload-builder` skill for everything the draft leaves open (shared lists, descriptions, the main SQL of a download), and keep the processing WebADI used: call the integrator's own API or interface, never a reimplementation of it.
 
@@ -83,6 +84,7 @@ What the draft already decides:
 - The importer steps run in the same procedure after the row statuses are written, in a block of their own: WebADI commits the uploaded rows before the importer runs, so the savepoint covers the row phase only, and once the importer has started nothing is rolled back.
 - A parameter of the WebADI upload page that the importer takes becomes an upload parameter and a hidden column holding its value, which the procedure reads from the rows.
 - Each layout becomes a template with the layout's columns.
+- Each column is headed by the prompt its WebADI sheet shows, and each flexfield segment column by its segment names with the segments per context as its cell comment, through the column translation rules of the headings file (`webadi-migration` skill, Column headings).
 - Assignments are written at Function level only.
 
 What you finish by hand:
@@ -95,6 +97,7 @@ What you finish by hand:
 - A context field the layouts default differently (a document type per layout): WebADI enters it once per document, and one upload column has one default, so derive it in the procedure from the template or make it a required list column, and reject a file that mixes values where the importer reads one.
 - A display value that can match several ids (a customer name, an item in several organizations): raise a row error naming the column instead of taking the first match.
 - The Success SQL: source it from the table the upload wrote, joined by the key (override `success_source`).
+- The flexfield columns, from the customer's definition: `flex_columns` for a flexfield defined on other columns than `ATTRIBUTE<n>`, `"template": false` for each segment column no context displays, and another heading (override `heading`) where the notes report a prompt that several columns share.
 
 The finishing of one procedure can be delegated to another agent with the draft, the notes, the source review and the gathered source. Treat what comes back as a proposal: check each change against the source, then compile and test it. A finish done without the instance typically goes wrong on the program's application (taken from the gathered program export), on flag values (taken from the value set), and on messages that show ids.
 
@@ -102,7 +105,7 @@ The mapping:
 
 | WebADI | Blitz Upload |
 |---|---|
-| Line block columns, in layout order | Upload columns, headed by the WebADI prompt |
+| Line block columns, in layout order | Upload columns, headed by the prompt the sheet shows |
 | Context and header block columns | An upload parameter when the value scopes the whole file (ledger, budget, organization), otherwise a column repeated on every row; the Database context value is dropped |
 | Required interface column outside the layout | A hidden column with its default, or set in the procedure |
 | Alias column (interface column type 2) | A column the user sees that feeds a flexfield or list; not passed to the API |
@@ -111,7 +114,7 @@ The mapping:
 | Layout | A template with the layout's columns |
 | Table validation | A list of values: the shared list, else the section 5 draft |
 | Key flexfield (and its segments) | Concatenated segments with segment lists (`xxen_util.kff_segment_lov`); a combination id resolved in the procedure |
-| Descriptive flexfield (and its segments) | Attribute columns, built with the `add-dff-to-upload` skill |
+| Descriptive flexfield (and its segments) | Attribute columns with segment lists and validation, headed by their segment names; what the draft leaves open follows the `add-dff-to-upload` skill |
 | Expanded SQL column set (period amounts) | One row per expanded value (a period and its amount), or fixed columns when the set is fixed |
 | Java validator or default | A check or derivation in the procedure, from what the class does |
 | SQL, constant, profile, parameter or environment default | `DEFAULT_VALUE` from section 4 |
@@ -151,7 +154,7 @@ Cases per upload, in addition to the test matrix of `upload-development` skill (
 
 ### 6. Deliver
 
-- New uploads: one XML per category with every upload of it, plus the package files. Install order: import the XML, then compile the package spec and body.
+- New uploads: one XML per category with every upload of it, the column headings XML, plus the package files. Install order: import the uploads XML, then the column headings XML, then compile the package spec and body.
 - A template of a shipped upload: as an Outcome 1 template of `custom-reports-migration` skill, the shipped upload's XML with the template and without an `ASSIGNMENTS` block.
 - Per integrator, a line in the delivery mail with its route (upload, template, report, nothing to convert), the input still open from step 1, and what the build instance could not prove.
-- Tell the customer where the upload behaves differently from the integrator: a run or batch id WebADI kept per document is new for every upload, so a duplicate check keyed on it no longer stops a second upload of the same file; a failed All Rows file shows an error on every row, with the cause on the rows that failed.
+- Tell the customer where the upload behaves differently from the integrator: a run or batch id WebADI kept per document is new for every upload, so a duplicate check keyed on it no longer stops a second upload of the same file; a failed All Rows file shows an error on every row, with the cause on the rows that failed. Tell them as well what deleting an upload leaves behind (`webadi-migration` skill, Column headings).

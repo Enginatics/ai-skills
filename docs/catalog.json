@@ -61,7 +61,8 @@
     "reports": [
       "Blitz Report Custom Reports Converter",
       "DBA Objects",
-      "FND Concurrent Requests"
+      "FND Concurrent Requests",
+      "FND Descriptive Flexfields"
     ],
     "path": "plugins/blitz-report-ai-skills/skills/migrate-webadi",
     "prompts": [

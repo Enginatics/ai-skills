@@ -5,9 +5,13 @@ usage: python webadi_upload.py <gathered folder | integrator folder | <INTEGRATO
 
 Per integrator that uploads data, into <out>/<INTEGRATOR>/ (default: the integrator's own folder):
   <Upload_Name>.xml             the upload definition; rewritten on every run from the definition and <INTEGRATOR>_upload.json
+  <Upload_Name>_column_headings.xml  the upload's column heading rules, when it has any; rewritten on every run
   <INTEGRATOR>_procedure.sql    the upload procedure draft; written once, then finished by hand (--force rewrites it)
   UPLOAD_NOTES_<INTEGRATOR>.md  what was generated and every point to decide or verify
 Into <out>:
+  uploads_Custom_Uploads_<ABBR>.xml                  every upload in one import file
+  uploads_Custom_Uploads_<ABBR>_column_headings.xml  the column heading rules of every upload: import it after the uploads file,
+                                                     since the import skips a rule whose upload does not exist yet
   upload_views.sql              prints <INTEGRATOR>=<upload view name> per upload; run it on the build instance, pass the output as --views
   <package>.pks, <package>.pkb  with --package: the package assembled from the procedure files, $view$ replaced by the view names
 
@@ -17,14 +21,18 @@ Into <out>:
    "success_source": {"from": "<table the upload writes> <alias>", "where": "<join of xu to its row, (+) on the table's side>",
                       "columns": {"<UPLOAD COLUMN>": "<expression, such as nvl(<alias>.<column>,xu.<upload column>)>"}},
    "assignments": "responsibility", "lint_ignore": ["<rule id> <reason>"],
-   "columns": {"<INTERFACE COLUMN>": {"name": "...", "type": "Char|Number|Date|DateTime|LOV custom", "lov": "<SQL>", "free_text": true, "default": "...",
-               "required": true, "read_only": true, "hidden": true, "sheet": true, "drop": true, "template": false}},
-   "extra_columns": [{"name": "...", "type": "Char", "hidden": true, "read_only": true, "default": "...", "after": "<column name>"}],
+   "flex_columns": {"<FLEXFIELD GROUP>": "<prefix of the flexfield's own columns, such as GLOBAL_ATTRIBUTE>"},
+   "columns": {"<INTERFACE COLUMN>": {"name": "...", "heading": "...", "type": "Char|Number|Date|DateTime|LOV custom", "lov": "<SQL>", "free_text": true,
+               "default": "...", "required": true, "read_only": true, "hidden": true, "sheet": true, "drop": true, "template": false}},
+   "extra_columns": [{"name": "...", "heading": "...", "type": "Char", "hidden": true, "read_only": true, "default": "...", "after": "<column name>"}],
    "parameters": {"<WebADI parameter>": {"name": "...", "type": "...", "lov": "<SQL>", "default": "...", "required": true, "drop": true,
                   "expression": "<SQL expression that replaces the parameter everywhere>"}}}
 free_text makes a column's list a pick list that accepts other values, for a column whose API or importer accepts values outside the list.
 success_source builds the Success SQL from the table the upload wrote; assignments writes the responsibilities of the responsibilities file as
 Responsibility assignments (default: Function assignments only); lint_ignore writes a documented suppression comment for ${CLAUDE_PLUGIN_ROOT}/scripts/lint_upload_xml.py.
+A column is headed by the prompt its WebADI sheet shows (heading names another one) and a flexfield segment column by its segment names.
+flex_columns names the columns a descriptive flexfield is defined on when they are not ATTRIBUTE<n>: the segment lists, the validation
+and the headings read the flexfield definition by these names.
 """
 import argparse
 import hashlib
@@ -49,6 +57,95 @@ UPLOAD_MODE_LOV = ("select xxen_upload.action_create id, xxen_upload.action_mean
                    "select xxen_upload.action_create||','||xxen_upload.action_update id, xxen_upload.action_meaning(xxen_upload.action_create)||', '||xxen_upload.action_meaning(xxen_upload.action_update) value, null description from dual")
 YES_LOV = "select 'Y' id, xxen_util.meaning('Y','YES_NO',0) value, null description from dual"
 SQL_TYPES = {'Number': 'number', 'Date': 'date', 'DateTime': 'date'}
+FRAMEWORK_HEADINGS = {'action', 'status', 'message', 'modified columns', 'upload row'}
+# cell comment of a descriptive flexfield segment column: the segment that uses the column in each context
+DFF_COMMENT = '''select
+'(Context) '||initcap(y.application_column_name)||': '||listagg(y.entry,', ') within group (order by y.sort_key) comments
+from
+(
+select
+x.application_column_name,
+x.entry,
+x.sort_key,
+sum(lengthb(x.entry)+2) over (order by x.sort_key) len
+from
+(
+select
+fdfcu.application_column_name,
+decode(fdfc.descriptive_flex_context_code,'Global Data Elements','(Global)','('||fdfc.descriptive_flex_context_code||')')||' '||fdfcu.form_left_prompt entry,
+decode(fdfc.descriptive_flex_context_code,'Global Data Elements','1','2'||fdfc.descriptive_flex_context_code) sort_key
+from
+fnd_descr_flex_contexts fdfc,
+fnd_descr_flex_col_usage_vl fdfcu
+where
+fdfc.application_id={app} and
+fdfc.descriptive_flexfield_name='{dff}' and
+fdfc.enabled_flag='Y' and
+fdfc.application_id=fdfcu.application_id and
+fdfc.descriptive_flexfield_name=fdfcu.descriptive_flexfield_name and
+fdfc.descriptive_flex_context_code=fdfcu.descriptive_flex_context_code and
+fdfcu.enabled_flag='Y' and
+fdfcu.application_column_name='{column}'
+) x
+) y
+where
+y.len<=3900
+group by
+y.application_column_name'''
+# heading of each descriptive flexfield segment column: the prompts of the segments that use it, the global one first
+DFF_RULE = '''select
+{target} column_name,
+case when lengthb(z.heading)>xxen_report.max_column_length then substrb(z.heading,1,xxen_report.max_column_length-4)||'(..)' else z.heading end translation
+from
+(
+select
+y.application_column_name,
+{label}||listagg(y.form_left_prompt,', ') within group (order by y.sort_key) heading
+from
+(
+select
+x.application_column_name,
+x.form_left_prompt,
+x.sort_key,
+sum(lengthb(x.form_left_prompt)+2) over (partition by x.application_column_name order by x.sort_key) len
+from
+(
+select
+fdfcu.application_column_name,
+fdfcu.form_left_prompt,
+min(decode(fdfc.descriptive_flex_context_code,'Global Data Elements','1','2'||fdfc.descriptive_flex_context_code)) sort_key
+from
+fnd_descr_flex_contexts fdfc,
+fnd_descr_flex_col_usage_vl fdfcu
+where
+fdfc.application_id={app} and
+fdfc.descriptive_flexfield_name='{dff}' and
+fdfc.enabled_flag='Y' and
+fdfc.application_id=fdfcu.application_id and
+fdfc.descriptive_flexfield_name=fdfcu.descriptive_flexfield_name and
+fdfc.descriptive_flex_context_code=fdfcu.descriptive_flex_context_code and
+fdfcu.enabled_flag='Y' and
+fdfcu.application_column_name {columns}
+group by
+fdfcu.application_column_name,
+fdfcu.form_left_prompt
+) x
+) y
+where
+y.len<=3800
+group by
+y.application_column_name
+) z'''
+KFF_RULE = '''select
+{target} column_name,
+fifsv.form_left_prompt translation
+from
+fnd_id_flex_segments_vl fifsv
+where
+fifsv.application_id={app} and
+fifsv.id_flex_code='{kff}' and
+fifsv.id_flex_num={num} and
+fifsv.enabled_flag='Y\''''
 
 
 def esc(s):
@@ -57,6 +154,16 @@ def esc(s):
 
 def guid(*parts):
     return hashlib.md5(':'.join(parts).encode('utf-8')).hexdigest().upper()
+
+
+def words(name):
+    """The heading a column gets without a translation: its name in words."""
+    return ' '.join(w[:1].upper() + w[1:].lower() for w in name.split('_') if w)
+
+
+def sql_text(s):
+    """A SQL string literal; a colon before a letter is written as chr(58), since a rule's SQL is searched for binds."""
+    return re.sub(r':(?=\w)', "'||chr(58)||'", "'" + s.replace("'", "''") + "'")
 
 
 def ident(text, limit=30):
@@ -161,6 +268,7 @@ class Upload:
         self.lists()
         self.mapped = {}
         self.download()
+        self.headings()
 
     # upload parameters: document parameters and upload page parameters the user sets
     def parameters(self):
@@ -292,6 +400,11 @@ class Upload:
             return c['expr']
         return 'null'
 
+    def flex_column(self, c):
+        """The flexfield's own column behind a segment column: the column prefix of its flexfield with the segment's number."""
+        n = re.search(r'(\d+)$', c['name']) if c['vtype'].upper() == 'DESCFLEXSEG' else None
+        return self.flexgroups[c['group']]['family'] + (n.group(1) if n else c['segment'])
+
     def column_model(self):
         g, co = self.g, self.over.get('columns', {})
         self.runs, self.flexgroups = [], {}
@@ -309,6 +422,14 @@ class Upload:
                     fg['ctx'] = c
                 else:
                     fg['segs'].append(c)
+        # the columns the flexfield is defined on: the definition is not in the export, so they are ATTRIBUTE<n> unless the builder names them
+        for k, fg in self.flexgroups.items():
+            dff = [s for s in fg['segs'] if s['vtype'].upper() == 'DESCFLEXSEG']
+            fg['family'] = self.over.get('flex_columns', {}).get(k) or ('ATTRIBUTE' if dff else 'SEGMENT')
+            other = [s['name'] for s in dff if not re.fullmatch(r'(P_)?ATTRIBUTE\d+', s['name'], re.I)]
+            if other and k not in self.over.get('flex_columns', {}):
+                self.todo.append(f"flexfield `{(fg['ph'] or dff[0])['flex'] or k}`: the upload reads its definition by the columns ATTRIBUTE<n>, while the interface columns are named `{other[0]}`, ...: "
+                                 f'when the flexfield is defined on columns of another name, name their prefix with the override `"flex_columns": {{"{k}": "<prefix>"}}`')
         # a flexfield shows as one cell in WebADI; the upload shows its context and segment columns in that place
         order, inlay = [], {l['code']: set(l['rows']) for l in self.layouts}
         for seq in self.order:
@@ -481,16 +602,15 @@ class Upload:
                     c['lov'] = ("select distinct\nfdfcv.descriptive_flex_context_name value,\nfdfcv.description\nfrom\nfnd_descr_flex_contexts_vl fdfcv\nwhere\n"
                                 f"fdfcv.application_id={app or 0} and\nfdfcv.descriptive_flexfield_name='{code}' and\nfdfcv.enabled_flag='Y' and\nfdfcv.descriptive_flex_context_code<>'Global Data Elements'\norder by\nfdfcv.descriptive_flex_context_name")
                 elif vt == 'DESCFLEXSEG':
-                    n = re.search(r'(\d+)$', c['name'])
                     segs = sorted(fg['segs'], key=lambda s: int(re.search(r'(\d+)$', s['name']).group(1)) if re.search(r'(\d+)$', s['name']) else 0)
                     ctx = f":$column$.{fg['ctx']['col'].lower()}" if fg['ctx'] and fg['ctx'].get('role') == 'sheet' else 'null'
                     binds = ',\n'.join(f" p_attribute{re.search(r'(\d+)$', s['name']).group(1)}=>:$column$.{s['col'].lower()}" for s in segs if re.search(r'(\d+)$', s['name']) and int(re.search(r'(\d+)$', s['name']).group(1)) <= 30 and s.get('role') == 'sheet')
                     c['lov'] = ("select\nsubstrb(lov.column_value,1,instrb(lov.column_value,chr(1),1,1)-1) value,\nsubstrb(lov.column_value,instrb(lov.column_value,chr(1),1,1)+1,lengthb(lov.column_value)) description\nfrom\ntable(\nxxen_util.dff_attribute_lov\n"
-                                f"(p_application_id=>{app or 0},\n p_descriptive_flexfield_name=>'{code}',\n p_context_name=>{ctx},\n p_column_name=>'ATTRIBUTE{n.group(1) if n else c['segment']}',\n p_lov_delimter=>chr(1)" + (',\n' + binds if binds else '') + "\n)\n) lov\norder by\nvalue")
+                                f"(p_application_id=>{app or 0},\n p_descriptive_flexfield_name=>'{code}',\n p_context_name=>{ctx},\n p_column_name=>'{self.flex_column(c)}',\n p_lov_delimter=>chr(1)" + (',\n' + binds if binds else '') + "\n)\n) lov\norder by\nvalue")
                 else:
-                    num = lower_code(self.tokens(ph['flex_num'], where)) or 'null'
+                    num = fg['num'] = lower_code(self.tokens(ph['flex_num'], where)) or 'null'
                     c['lov'] = ("select distinct\nsubstrb(l.column_value,instrb(l.column_value,'~',1,1)+1,instrb(l.column_value,'~',1,2)-instrb(l.column_value,'~',1,1)-1) value,\nsubstrb(l.column_value,instrb(l.column_value,'~',1,2)+1) description\nfrom\n"
-                                f"table(xxen_util.kff_segment_lov(\np_application_id=>{app or 0},\np_id_flex_code=>'{code}',\np_id_flex_num=>{num},\np_application_column_name=>'SEGMENT{c['segment']}'\n)) l\norder by\nvalue")
+                                f"table(xxen_util.kff_segment_lov(\np_application_id=>{app or 0},\np_id_flex_code=>'{code}',\np_id_flex_num=>{num},\np_application_column_name=>'{self.flex_column(c)}'\n)) l\norder by\nvalue")
                     self.todo.append(f'{where}: key flexfield segment list generated from structure `{ph["flex_num"]}`: check the structure and the segment column')
             elif vt in ('JAVA', 'GROUP'):
                 cls = c['vobj'] or a(g.components.get(c['vcomp']), 'COMPONENT_JAVA_CLASS')
@@ -526,6 +646,105 @@ class Upload:
         self.content_sql = F.translate(sql, issues, f'download content `{ccode}`').strip()
         self.todo += issues
         self.todo.append('the main SQL is the WebADI download SQL as an inline view: check each parameter (a parameter left empty binds null), reformat it to the coding standards, and make sure it returns display values for list columns')
+
+    # column headings
+    def prompts(self, c):
+        """A column's typed WebADI prompts, first the one its sheet shows: above a line block column, left of a context or header field."""
+        block = next((l['rows'][c['seq']]['block'] for l in self.layouts if c['seq'] in l['rows']), None)
+        order = (c['prompt'], c['left'], c['above']) if block is None else (c['above'], c['left']) if block.upper().startswith('LINE') else (c['left'], c['above'])
+        out = []
+        for p in order:
+            p = re.sub(r'\s+', ' ', p or '').strip()
+            if p and not F.generated(p, c['name']) and p.lower() not in [x.lower() for x in out]:
+                out.append(p)
+        # a prompt that is the last words of the column's other prompt (Type of New Quote Type) relies on its neighbours in the WebADI sheet
+        return out[1::-1] + out[2:] if len(out) > 1 and out[1].lower().endswith(' ' + out[0].lower()) else out
+
+    def headings(self):
+        """Column translation rules of this upload: a flexfield segment column is headed by its segment names, read from the flexfield
+        definition when the sheet is created, every other column by the prompt its WebADI sheet shows. Headings are unique per upload."""
+        code, co = self.g.code, self.over.get('columns', {})
+        self.rules, self.hnotes = [], []
+
+        def rule(name, sql):
+            self.rules.append((name if len(name) <= 60 else f'{name[:51]} {guid(name)[:8]}', sql))
+
+        def target(pairs, family, source):
+            """SQL that turns a flexfield column into its upload column, and the condition for the flexfield columns the upload has."""
+            nums = [f[len(family):] for f, _ in pairs]
+            if all(f == u for f, u in pairs):
+                return source, None
+            if all(n and u.endswith(n) for (_, u), n in zip(pairs, nums)) and len({u[:len(u) - len(n)] for (_, u), n in zip(pairs, nums)}) == 1:
+                return f"'{pairs[0][1][:len(pairs[0][1]) - len(nums[0])]}'||substr({source},{len(family) + 1})", None
+            names = [f"'{f}'" for f, _ in pairs]
+            return (f'decode({source},' + ','.join(f"'{f}','{u}'" for f, u in pairs) + ')',
+                    'in (\n' + ',\n'.join(','.join(names[i:i + 8]) for i in range(0, len(names), 8)) + '\n)')
+
+        dynamic = set()
+        for k, fg in self.flexgroups.items():
+            segs = [s for s in fg['segs'] if s.get('role') == 'sheet']
+            if not segs:
+                continue
+            ph = fg['ph'] or segs[0]
+            app, flex, family = ph['flex_app'] or segs[0]['flex_app'] or '0', ph['flex'] or segs[0]['flex'], fg['family']
+            pairs = [(self.flex_column(s), s['col']) for s in segs]
+            if segs[0]['vtype'].upper() == 'DESCFLEXSEG':
+                for s in segs:
+                    s['comments'] = DFF_COMMENT.format(app=app, dff=flex, column=self.flex_column(s))
+                # WebADI shows the flexfield as one cell: its prompt goes before the segment names, which can repeat the prompt of another column
+                label = (self.prompts(fg['ph']) if fg['ph'] else []) or [words(ph['name'] if fg['ph'] else k)]
+                expr, cond = target(pairs, family, 'z.application_column_name')
+                rule(f'{code} flexfield {k}', DFF_RULE.format(target=expr, label=sql_text(label[0] + ': '), app=app, dff=flex, columns=cond or f"like '{family}%'"))
+                dynamic |= {s['col'] for s in segs}
+                self.hnotes.append(f"descriptive flexfield `{flex}`: its {len(segs)} segment columns are headed `{label[0]}: <segment names>` and carry the segments of each context as the cell comment; "
+                                   'a segment the flexfield does not define keeps its column name as the heading')
+                continue
+            num = fg.get('num') or lower_code(self.tokens(ph['flex_num'], f'flexfield `{flex}`')) or 'null'
+            if num == 'null' or re.search(r'[:$]', ''.join(re.split(r"'(?:[^']|'')*'", num))):
+                self.hnotes.append(f"key flexfield `{flex}`: its structure is `{num}`, which a heading rule cannot read: the segment columns keep their WebADI prompts; "
+                                   'write the rule by hand with the bind of the parameter that sets the structure')
+                continue
+            expr, cond = target(pairs, family, 'fifsv.application_column_name')
+            rule(f'{code} flexfield {k}', KFF_RULE.format(target=expr, app=app, kff=flex, num=num) + (f' and\nfifsv.application_column_name {cond}' if cond else ''))
+            dynamic |= {s['col'] for s in segs}
+            self.hnotes.append(f'key flexfield `{flex}`: its {len(segs)} segment columns are headed by the segment names of structure `{num}`')
+        # every other column: the first of its prompts that no other column of the upload carries, else its name
+        cols = self.all_columns()
+        extra = {e['name'].upper(): e.get('heading') for e in self.extra}
+        cand = {}
+        for c in cols:
+            wanted = co.get(c.get('name'), {}).get('heading') or extra.get(c['col'])
+            cand[c['col']] = [] if c['col'] in dynamic else [wanted] if wanted else self.prompts(c) if 'seq' in c and not c.get('hidden') else []
+        final, used = {k: (v[0] if v else words(k)) for k, v in cand.items()}, {k: 0 for k in cand}
+        while True:
+            same = {}
+            for k, h in final.items():
+                same.setdefault(h.lower(), []).append(k)
+            clash = {h: [k for k in ks if final[k] != words(k)] for h, ks in same.items() if len(ks) > 1 or h in FRAMEWORK_HEADINGS}
+            if not any(clash.values()):
+                break
+            for h, ks in clash.items():
+                if ks:
+                    self.hnotes.append(f"the prompt `{final[ks[0]]}` belongs to {len(same[h])} columns ({', '.join(same[h])})" if len(same[h]) > 1 else f"the prompt `{final[ks[0]]}` of column {ks[0]} is the heading of a column every upload has")
+                    self.hnotes[-1] += f": a heading is unique in the sheet, so {', '.join(ks)} {'takes its' if len(ks) == 1 else 'take their'} next prompt or the column name; name another heading with the override `heading`"
+                for k in ks:
+                    used[k] += 1
+                    final[k] = cand[k][used[k]] if used[k] < len(cand[k]) else words(k)
+        self.heading, self.dynamic = final, dynamic
+        lines = [f'select {sql_text(c["col"])} column_name, {sql_text(final[c["col"]])} translation from dual' for c in cols if final[c['col']] != words(c['col'])]
+        chunks = [[]]
+        for line in lines:
+            if chunks[-1] and sum(len(x.encode('utf-8')) + 11 for x in chunks[-1] + [line]) > 3800:
+                chunks.append([])
+            chunks[-1].append(line)
+        for n, chunk in enumerate(chunks, 1):
+            if chunk:
+                rule(f'{code} headings {n}', ' union all\n'.join(chunk))
+        if lines:
+            self.hnotes.append(f'columns headed by a WebADI prompt that differs from their column name: {len(lines)}')
+        long = [h for h in final.values() if len(h.encode('utf-8')) > 30]
+        if long:
+            self.hnotes.append(f'headings longer than 30 bytes: {len(long)} (the first: `{long[0]}`); a database before 12.2 shows their first 30 bytes')
 
     # output
     def report_row(self):
@@ -595,6 +814,8 @@ class Upload:
                 L.append('    <READ_ONLY>Y</READ_ONLY>')
             if c.get('hidden'):
                 L.append('    <HIDDEN>Y</HIDDEN>')
+            if c.get('comments'):
+                L.append(f"    <COMMENTS>{esc(c['comments'])}</COMMENTS>")
             L.append('   </UPLOAD_COLUMNS_ROW>')
         keys = ', '.join(c['col'].lower() for c in allcols[:3] if not c.get('hidden'))
         stored = self.stored_columns()
@@ -731,7 +952,7 @@ class Upload:
                     s['dffvar'] = f'l_dff.attribute{n.group(1)}'
             if fg['ctx'] and fg['ctx'].get('role') == 'sheet':
                 fg['ctx']['dffvar'] = 'l_dff.attribute_category'
-            B += [f"      xxen_fnd_upload.validate_dff_attributes(l_application_{ph['flex_app'] or '0'},'{ph['flex']}','V','I','ATTRIBUTE',l_dff,l_message);", '      if l_message is not null then', '        raise_application_error(-20001,l_message);', '      end if;']
+            B += [f"      xxen_fnd_upload.validate_dff_attributes(l_application_{ph['flex_app'] or '0'},'{ph['flex']}','V','I','{fg['family']}',l_dff,l_message);", '      if l_message is not null then', '        raise_application_error(-20001,l_message);', '      end if;']
         B.append('      fnd_message.clear;')
         val = lambda c: c.get('dffvar') or self.value(c)
         if table:
@@ -934,10 +1155,13 @@ class Upload:
         L = [f'# Upload notes: {self.name}\n', f'Generated by `webadi_upload.py` from WebADI integrator `{g.asn}:{g.code}` ({g.name}). The XML is rewritten on every run: put decisions into `{g.code}_upload.json`, never into the XML. The procedure file is yours once written.\n',
              '| Item | Value |\n|---|---|', f'| Upload | {self.name} (GUID `{self.guid}`, category `Custom Uploads {self.abbr}`) |', f"| Procedure | `{self.proc}`, single call for the whole file |", f'| Writes through | {self.kind} `{self.target}` |',
              f'| Commit | {self.commit} |', f"| Importer | {', '.join(s[0] for s in g.importer()) or 'none'} |", f"| Templates | {', '.join(l['name'] for l in self.layouts) or 'Default'} |\n", '## Columns\n',
-             '| # | Column | WebADI prompt | Interface column | Type | Flags | Default |\n|---|---|---|---|---|---|---|']
+             '| # | Column | Heading | Interface column | Type | Flags | Default |\n|---|---|---|---|---|---|---|']
         for i, c in enumerate(self.all_columns(), 5):
             flags = ', '.join(f for f, on in (('required', c.get('required')), ('read only', c.get('ro')), ('hidden', c.get('hidden')), ('list', c.get('lov')), ('free text', c.get('lov') and c.get('free_text')), ('id resolved in the procedure', c.get('idlist'))) if on)
-            L.append(f"| {i} | {c['col']} | {F.md(c.get('prompt', ''))} | {c.get('name', '(added)')} | {c['ctype']} | {flags} | {F.md(c.get('default') or '', 90)} |")
+            L.append(f"| {i} | {c['col']} | {'(segment names)' if c['col'] in self.dynamic else F.md(self.heading[c['col']])} | {c.get('name', '(added)')} | {c['ctype']} | {flags} | {F.md(c.get('default') or '', 90)} |")
+        if self.rules:
+            L += ['\n## Column headings\n', f'{len(self.rules)} column translation rule(s), restricted to this upload, in the column headings file: import it after the upload file, since the import skips a rule whose upload does not exist yet.\n']
+            L += [f'- {t}' for t in self.hnotes]
         L += ['\n## Interface columns outside the sheet\n', '| Interface column | Value in the procedure | Why |\n|---|---|---|']
         why = {'run': 'evaluated once per upload', 'fixed': 'constant, profile or session default', 'rowseq': 'sequence per row', 'none': 'no value', 'drop': 'not converted', 'flex': 'flexfield cell, replaced by its segment columns'}
         for c in self.cols:
@@ -971,6 +1195,16 @@ def document(abbr, uploads):
     if asg:
         L += ['<ASSIGNMENTS>'] + asg + ['</ASSIGNMENTS>']
     return '\n'.join(L + ['</ROOT>']) + '\n'
+
+
+def rules_document(uploads):
+    """A second import file: the column translation rules that head the uploads' columns, each restricted to its upload."""
+    L = ['<ROOT>', '<DYNAMIC_COLUMN_TRANSLATION_RULES>']
+    for u in uploads:
+        for name, sql in u.rules:
+            L += [f'<!-- loader xml for Enginatics Blitz Report translation rule: {esc(name)} -->', ' <DYNAMIC_COLUMN_TRANSLATION_RULES_ROW>', f'  <RULE_NAME>{esc(name)}</RULE_NAME>', f'  <RULE_SQL>{esc(sql)}</RULE_SQL>', '  <ENABLED>Y</ENABLED>',
+                  '  <REPORTS>', '   <REPORTS_ROW>', f'    <GUID>{u.guid}</GUID>', '   </REPORTS_ROW>', '  </REPORTS>', ' </DYNAMIC_COLUMN_TRANSLATION_RULES_ROW>']
+    return '\n'.join(L + ['</DYNAMIC_COLUMN_TRANSLATION_RULES>', '</ROOT>']) + '\n'
 
 
 def view_expr(name, g):
@@ -1068,7 +1302,10 @@ def main():
         if args.force or not pf.exists():
             write(pf, draft)
         u.view = views.get(integ.code, '$view$')
-        write(folder / (re.sub(r'[^A-Za-z0-9]+', '_', u.name).strip('_') + '.xml'), document(abbr, [u]))
+        base = re.sub(r'[^A-Za-z0-9]+', '_', u.name).strip('_')
+        write(folder / f'{base}.xml', document(abbr, [u]))
+        if u.rules:
+            write(folder / f'{base}_column_headings.xml', rules_document([u]))
         done.append(u)
         write(folder / f'UPLOAD_NOTES_{integ.code}.md', u.notes())
         vsql.append(f"select '{integ.code}='||{view_expr(u.name, u.guid)} from dual;")
@@ -1077,6 +1314,8 @@ def main():
     write(out / 'upload_views.sql', '\n'.join(vsql) + '\n')
     if done:
         write(out / f'uploads_Custom_Uploads_{abbr}.xml', document(abbr, done))
+    if any(u.rules for u in done):
+        write(out / f'uploads_Custom_Uploads_{abbr}_column_headings.xml', rules_document(done))
     if args.package:
         for item in assemble(args.package, out, procs, views):
             print('open:', item)

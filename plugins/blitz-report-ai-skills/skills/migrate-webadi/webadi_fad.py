@@ -136,6 +136,16 @@ def md(s, width=None):
     return s if not width or len(s) <= width else s[:width - 3] + '...'
 
 
+def generated(prompt, name):
+    """A prompt WebADI wrote from the interface column name, or a bare column name: the builder typed no label."""
+    return prompt == name[2:] or bool(re.fullmatch(r'[A-Z0-9]+(_[A-Z0-9]+)+', prompt or ''))
+
+
+def prompt_of(left, above, name):
+    """The prompt the builder typed: the one above the column when the one left of it is empty or generated."""
+    return above if above and not generated(above, name) and (not left or generated(left, name)) else left or above or name
+
+
 class Integrator:
     def __init__(self, ldt, prefixes):
         self.ldt = pathlib.Path(ldt)
@@ -215,7 +225,7 @@ class Integrator:
             cols.append({
                 'seq': int(c['keys'][-1]) if c['keys'] and c['keys'][-1].isdigit() else 0,
                 'name': g('INTERFACE_COL_NAME'), 'alias': g('INTERFACE_COL_TYPE') == '2',
-                'prompt': g('PROMPT_LEFT') or g('PROMPT_ABOVE') or g('INTERFACE_COL_NAME'),
+                'prompt': prompt_of(g('PROMPT_LEFT'), g('PROMPT_ABOVE'), g('INTERFACE_COL_NAME')), 'left': g('PROMPT_LEFT'), 'above': g('PROMPT_ABOVE'),
                 'type': DATA_TYPES.get(g('DATA_TYPE'), g('DATA_TYPE') or '-'), 'size': g('FIELD_SIZE'),
                 'enabled': g('ENABLED_FLAG') == 'Y', 'required': g('REQUIRED_FLAG') == 'Y', 'display': g('DISPLAY_FLAG') == 'Y',
                 'read_only': g('READ_ONLY_FLAG') == 'Y', 'dtype': g('DEFAULT_TYPE'), 'dvalue': g('DEFAULT_VALUE'),
