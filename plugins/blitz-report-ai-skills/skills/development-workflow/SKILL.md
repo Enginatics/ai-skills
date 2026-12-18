@@ -28,7 +28,7 @@ When the user asks for a change to an existing report or upload (add a column, c
 2. **Make the XML change** locally in the report/upload XML (and any PL/SQL change in the upload package if needed), including the descriptions: a new parameter gets its `<DESCRIPTION>` in the US translation row, and a user-visible behaviour change gets a sentence in the report description — in the same edit, never as a follow-up.
 3. **Deploy to the development instance** — `scp` + `import_xml` (which derives parameter and upload dependencies automatically).
 4. **Re-run with the SAME parameters** — same customer, same dates, same OU.
-5. **E2E-test the output** — verify the new/changed column appears and is populated correctly. For a new column, cross-check against the source table for at least one populated row.
+5. **E2E-test the output** — check every Excel output with `python ${CLAUDE_PLUGIN_ROOT}/scripts/xlsx_check.py <file>`: an error fails the test, also one outside the change. Then verify the new/changed column appears and is populated correctly; an empty result (no rows, a blank column, an empty answer) fails until it is explained. For a new column, cross-check against the source table for at least one populated row.
 6. **Regression-test** — compare the buffer gets of the report's cursor (`v$sql` for the run) with the baseline run's, for every change of the SQL, a cleanup that keeps the output identical included: a dropped predicate can change the plan by orders of magnitude, and a development instance with little data shows it only in the gets, not in the run time. Diff every shared column for every row against the baseline. Sums of key amounts (Original, Outstanding, Past Due, Functional Amount, etc.) must match exactly. Zero cell diffs in shared columns is the bar. Rows tied on the report's `order by` come back in plan order, which a changed predicate can alter: when cells differ only in place, compare the two outputs as sets of rows and their `order by` columns row by row, and treat equal sets with equal sort columns as no difference.
 7. **Check the EBS 11i side** — if the report/upload has a `<name> 11i` twin, apply the equivalent change to the twin; if it is dual-use (Enginatics category, no twin, not 'R12 only'), verify the changed SQL/LOV/default executes on an 11i instance. See `ebs-11i-compatibility` skill.
 8. **Report back** with concrete numbers (row count, sum match, populated-cell sample), not just "looks fine".
@@ -39,6 +39,8 @@ When the user asks for a change to an existing report or upload (add a column, c
 
 ## Test Data Rules
 - NEVER use made-up values. Check required cols, LOV validations, value sets first.
+- Feed inputs exactly as users produce them: a template or upload file written by another tool (openpyxl, Google Sheets, LibreOffice) goes in unchanged, never converted or repaired by the test harness.
+- Test a change to a shared routine through every caller (search the repository for them), not only the one the change was made for.
 - Run "Blitz Upload Data" / upload history reports to see example data from previous uploads.
 - Start from a known-working XLSM and modify only the column being tested.
 

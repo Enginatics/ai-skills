@@ -260,6 +260,8 @@ dbms_output.put_line('request_id: '||l_request_id);
 end;
 ```
 
+Copy the output file (`fnd_concurrent_requests.outfile_name`) and check it with `python ${CLAUDE_PLUGIN_ROOT}/scripts/xlsx_check.py <file>` before using it as the test input.
+
 ### 3.3 Test Scenarios
 
 **For all uploads:**
@@ -324,7 +326,7 @@ end;
 ### 3.6 Result Verification
 
 1. Wait for concurrent request to complete
-2. Fetch output XLSM from fnd_lobs
+2. Copy the result workbook (output file of the result report sub-request) and check it, like the downloaded template, with `python ${CLAUDE_PLUGIN_ROOT}/scripts/xlsx_check.py <file>`: an error fails the test
 3. Check: row count matches, Status=Success for valid rows, error messages descriptive and concatenated
 4. Verify records in Oracle tables
 5. Compare with form: records look same as if entered through Oracle form

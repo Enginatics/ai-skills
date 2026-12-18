@@ -245,15 +245,13 @@ end;
 
 ### 3.2 Retrieve Blitz Output
 
-```sql
--- Find the output XLSM in fnd_lobs
-select fl.file_id, fl.file_name, dbms_lob.getlength(fl.file_data) file_size
-from fnd_lobs fl, fnd_concurrent_requests fcr
-where fcr.request_id=:blitz_request_id and
-fl.file_id=fcr.output_file_id;
+The Blitz output is the file in `fcr.outfile_name` (`<report>_<request_id>.xlsx` in the concurrent output directory of the apps tier). Copy it as your `blitz-environment.md` describes and check it before comparing:
+
+```bash
+python ${CLAUDE_PLUGIN_ROOT}/scripts/xlsx_check.py <output file>
 ```
 
-The Blitz output is an XLSM file. To compare, extract the data sheet.
+An error fails the test, also one unrelated to the report's data: Excel refuses or repairs such a file, or another reader misses part of it. To compare, extract the data sheet.
 
 ## Phase 4: Compare Outputs
 

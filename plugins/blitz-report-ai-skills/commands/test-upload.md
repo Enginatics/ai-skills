@@ -31,7 +31,7 @@ $ARGUMENTS should contain the report/upload name (e.g., "AR Transaction Upload")
    dbms_output.put_line('request_id: '||l_request_id);
    end;
    ```
-2. Wait for request to complete, then locate the output XLSM file
+2. Wait for request to complete, copy the output file (`fnd_concurrent_requests.outfile_name`) and check it with `python ${CLAUDE_PLUGIN_ROOT}/scripts/xlsx_check.py <file>`: an error fails the test
 
 ### Phase 2: Modify Template
 
@@ -58,7 +58,8 @@ $ARGUMENTS should contain the report/upload name (e.g., "AR Transaction Upload")
 2. Check the **result report sub-request** — look in the main request log for "Request id: NNNNN" after "Report completed". Check that sub-request also completed normally (`status_code='C'`). A `status_code='E'` (Error) on the result report means the Success SQL or output generation failed.
 3. Check upload data results in `xxen_upload_data` — verify `column2` (status) = 'S' and `column3` (message) shows expected outcome
 4. Verify the actual data was created/updated in the target Oracle tables
-5. Report success/failure with details
+5. Copy the result workbook (output of the result report sub-request) and check it with `python ${CLAUDE_PLUGIN_ROOT}/scripts/xlsx_check.py <file>`
+6. Report success/failure with details
 
 **CRITICAL: A "Normal completion" on the upload process request does NOT mean the upload succeeded end-to-end.** Always check:
 - The result report sub-request status (errors here mean the Success SQL failed, e.g. ORA-01799 if outer join used with subquery)
