@@ -90,3 +90,4 @@ Rule numbers are fixed: the linter and other files refer to them. Examples, exce
 - **#73** a temporary table's LOB passed to an autonomous transaction
 - **#74** a comparison with `substr` that can run past the end of the string
 - **#75** a `regexp_*` function on a CLOB column
+- **#76** an assignment to a field of a cursor `for` loop record
