@@ -111,8 +111,9 @@ clear it before re-running, rather than working down the sheet into ground you a
 3. **Run the upload.** On `blitz_`, in an empty cell:
    `=br_run_upload_external("<Upload Name>","<params>","<template or blank>")`
    - `params` format is identical to reports: `"Name=Value; Name2=A,B,C"`. For uploads that HAVE an
-     Upload Mode parameter it defaults to `Create, Update` (pass `Upload Mode=Create` for an empty
-     template); uploads without that parameter are run untouched, so never add it yourself.
+     Upload Mode parameter it defaults to `Create, Update`, so omit it for that mode (the comma would
+     split the value in two); pass `Upload Mode=Create` for an empty template. Uploads without that
+     parameter are run untouched, so never add it yourself.
    - The cell returns `BLITZ_RUNNING: ...`; a **new upload sheet** appears with the grid.
    - **Immediately overwrite that formula cell with a plain value** so a recalc can't re-fire a second
      run, then poll `_blitz_run_status` for `DONE: <n> rows on sheet '<name>'` / `ERROR: <message>`.
@@ -299,7 +300,7 @@ User: "Create a new standard PO line item on document 6504."
 1. `=br_report_list_external("purchasing document upload")` → `PO Purchasing Document Upload` (Type U).
 2. `=br_report_params_external("PO Purchasing Document Upload")` → note Upload Mode, Operating Unit,
    Document Type.
-3. `=br_run_upload_external("PO Purchasing Document Upload","Operating Unit=Vision Operations; Document Type=Standard Purchase Order; Upload Mode=Create, Update")`
+3. `=br_run_upload_external("PO Purchasing Document Upload","Operating Unit=Vision Operations; Document Type=Standard Purchase Order")`
    → a new sheet appears with existing standard POs.
 4. `=_blitz_run_status` → `DONE: 778 rows on sheet 'PO Purchasing Document Upload'`.
 5. Find document 6504's rows, edit the business columns as requested (or add a new row).

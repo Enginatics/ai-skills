@@ -115,8 +115,9 @@ clear it before re-running, rather than working down the sheet into ground you a
 3. **Run the upload.** On `blitz_`, in an empty cell:
    `=br_run_upload_external(&quot;&lt;Upload Name&gt;&quot;,&quot;&lt;params&gt;&quot;,&quot;&lt;template or blank&gt;&quot;)`
    - `params` format is identical to reports: `&quot;Name=Value; Name2=A,B,C&quot;`. For uploads that HAVE an
-     Upload Mode parameter it defaults to `Create, Update` (pass `Upload Mode=Create` for an empty
-     template); uploads without that parameter are run untouched, so never add it yourself.
+     Upload Mode parameter it defaults to `Create, Update`, so omit it for that mode (the comma would
+     split the value in two); pass `Upload Mode=Create` for an empty template. Uploads without that
+     parameter are run untouched, so never add it yourself.
    - The cell returns `BLITZ_RUNNING: ...`; a **new upload sheet** appears with the grid.
    - **Immediately overwrite that formula cell with a plain value** so a recalc can&#x27;t re-fire a second
      run, then poll `_blitz_run_status` for `DONE: &lt;n&gt; rows on sheet &#x27;&lt;name&gt;&#x27;` / `ERROR: &lt;message&gt;`.
@@ -303,7 +304,7 @@ User: &quot;Create a new standard PO line item on document 6504.&quot;
 1. `=br_report_list_external(&quot;purchasing document upload&quot;)` → `PO Purchasing Document Upload` (Type U).
 2. `=br_report_params_external(&quot;PO Purchasing Document Upload&quot;)` → note Upload Mode, Operating Unit,
    Document Type.
-3. `=br_run_upload_external(&quot;PO Purchasing Document Upload&quot;,&quot;Operating Unit=Vision Operations; Document Type=Standard Purchase Order; Upload Mode=Create, Update&quot;)`
+3. `=br_run_upload_external(&quot;PO Purchasing Document Upload&quot;,&quot;Operating Unit=Vision Operations; Document Type=Standard Purchase Order&quot;)`
    → a new sheet appears with existing standard POs.
 4. `=_blitz_run_status` → `DONE: 778 rows on sheet &#x27;PO Purchasing Document Upload&#x27;`.
 5. Find document 6504&#x27;s rows, edit the business columns as requested (or add a new row).
