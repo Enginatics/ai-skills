@@ -156,7 +156,7 @@ def check(rep, sql):
 def template_rows(rep):
     """TEMPLATES_ROW per entry of the report's TEMPLATES list: NAME, GUID, COLUMNS (ordered column names),
     PIVOT (list of (column, ROW|COLUMN|VALUE|FILTER[, aggregation of a VALUE field, or SUBTOTAL for a ROW or COLUMN field
-    that adds a subtotal line per value in the tabular layout])), optional DYNAMIC_COLUMNS (default N),
+    that adds a subtotal line per value in the tabular layout])), optional DYNAMIC_COLUMNS (Y also lists the columns the template does not name),
     PIVOT_LAYOUT (T = tabular) and REPEAT_LABELS (Y = every row shows all its row field values),
     SHARED (default True: a Site sharing row, so every user of the report can pick it), DISTINCT (Y = one row per distinct
     combination of the template's columns), EXCLUDED_PARAMETERS (parameters hidden and not applied when the template is chosen),
@@ -188,7 +188,7 @@ def template_rows(rep):
         if missing:
             raise SystemExit(f"{rep['NAME']}/{t['NAME']}: pivot columns not in TEMPLATE_COLUMNS: {sorted(missing)}")
         pivot = f"\n    <TEMPLATE_PIVOT>\n{chr(10).join(piv)}\n    </TEMPLATE_PIVOT>" if piv else ""
-        pivot += "".join(f"\n    <{k}>{t[k]}</{k}>" for k in ("PIVOT_LAYOUT", "REPEAT_LABELS") if t.get(k))
+        pivot += "".join(f"\n    <{k}>{t[k]}</{k}>" for k in ("PIVOT_LAYOUT", "REPEAT_LABELS") if t.get(k) not in (None, "N"))
         unknown = set(t.get("EXCLUDED_PARAMETERS", [])) - {p["name"] for p in rep["PARAMS"]}
         if unknown:
             raise SystemExit(f"{rep['NAME']}/{t['NAME']}: excluded parameters not in PARAMS: {sorted(unknown)}")
@@ -200,8 +200,7 @@ def template_rows(rep):
                    "      <LEVEL_VALUE>Site</LEVEL_VALUE>\n     </TEMPLATE_SHARING_ROW>\n    </TEMPLATE_SHARING>") if t.get("SHARED", True) else ""
         out.append(f"""   <TEMPLATES_ROW>
     <GUID>{t['GUID']}</GUID>
-    <TEMPLATE_NAME>{e(t['NAME'])}</TEMPLATE_NAME>{chr(10) + '    <DESCRIPTION>' + e(t['DESCRIPTION']) + '</DESCRIPTION>' if t.get('DESCRIPTION') else ''}{chr(10) + '    <DISTINCT_FLAG>Y</DISTINCT_FLAG>' if t.get('DISTINCT') == 'Y' else ''}
-    <DYNAMIC_COLUMNS>{t.get('DYNAMIC_COLUMNS', 'N')}</DYNAMIC_COLUMNS>
+    <TEMPLATE_NAME>{e(t['NAME'])}</TEMPLATE_NAME>{chr(10) + '    <DESCRIPTION>' + e(t['DESCRIPTION']) + '</DESCRIPTION>' if t.get('DESCRIPTION') else ''}{chr(10) + '    <DISTINCT_FLAG>Y</DISTINCT_FLAG>' if t.get('DISTINCT') == 'Y' else ''}{chr(10) + '    <DYNAMIC_COLUMNS>Y</DYNAMIC_COLUMNS>' if t.get('DYNAMIC_COLUMNS') == 'Y' else ''}
     <OWNER>SYSADMIN</OWNER>
     <TEMPLATE_COLUMNS>
 {cols}

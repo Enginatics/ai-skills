@@ -1,16 +1,18 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Migrate Custom Reports - Blitz Report Development</title><meta name="description" content="Phase-2 engagement workflow for migrating a customer&#x27;s gathered custom Oracle EBS reports (the Blitz Report Custom Reports Converter zip output) into Blitz Reports — inventory, extract SQL, classify each report into one of three outcomes (complete map / enhance / new custom build), build/recommend, ">
+<title>Migrate Custom Reports - Blitz Report Development</title><meta name="description" content="Phase-2 engagement workflow for migrating a customer&#x27;s gathered custom Oracle EBS reports (the Blitz Report Custom Reports Converter zip output), or Excel4apps Reports Wand workbooks, into Blitz Reports — inventory, extract SQL, classify each report into one of three outcomes (complete map / enhance">
 <link rel="canonical" href="https://www.enginatics.com/ai-skills/migrate-custom-reports/"><meta property="og:type" content="website"><meta property="og:site_name" content="Enginatics AI Skills">
-<meta property="og:title" content="Migrate Custom Reports - Blitz Report Development"><meta property="og:description" content="Phase-2 engagement workflow for migrating a customer&#x27;s gathered custom Oracle EBS reports (the Blitz Report Custom Reports Converter zip output) into Blitz Reports — inventory, extract SQL, classify each report into one of three outcomes (complete map / enhance / new custom build), build/recommend, "><meta property="og:url" content="https://www.enginatics.com/ai-skills/migrate-custom-reports/">
+<meta property="og:title" content="Migrate Custom Reports - Blitz Report Development"><meta property="og:description" content="Phase-2 engagement workflow for migrating a customer&#x27;s gathered custom Oracle EBS reports (the Blitz Report Custom Reports Converter zip output), or Excel4apps Reports Wand workbooks, into Blitz Reports — inventory, extract SQL, classify each report into one of three outcomes (complete map / enhance"><meta property="og:url" content="https://www.enginatics.com/ai-skills/migrate-custom-reports/">
 <link rel="stylesheet" href="../../assets/site.css"></head>
 <body><header><div class="in"><a class="brand" href="../../">Enginatics AI Skills</a>
 <nav><a href="../../blitz-report-ai-skills/">Developers</a><a href="../../blitz-report-excel-addin-ai-skills/">Excel</a><a href="https://www.enginatics.com/">Blitz Report</a></nav></div></header>
 <main>
-<div data-src='https://github.com/enginatics/ai-skills/blob/main/plugins/blitz-report-ai-skills/skills/migrate-custom-reports/'><p class='crumbs'><a href='../'>Blitz Report Development</a> / Migration</p><h1>Migrate Custom Reports</h1><p class='name'>migrate-custom-reports</p><p class='lead'>Phase-2 engagement workflow for migrating a customer&#x27;s gathered custom Oracle EBS reports (the Blitz Report Custom Reports Converter zip output) into Blitz Reports — inventory, extract SQL, classify each report into one of three outcomes (complete map / enhance / new custom build), build/recommend, categorize as &quot;Custom Reports &lt;ABBR&gt;&quot;, and prove each report prints what the original prints (field inventory + value fidelity gate) on the conversion instance.</p><h2>Use</h2><pre><code>/plugin marketplace add enginatics/ai-skills
-/plugin install blitz-report-ai-skills@enginatics</code></pre><p>Then ask Claude for the task, or run:</p><pre><code>/blitz-report-ai-skills:migrate-custom-reports</code></pre><h2>Blitz Reports used</h2><ul class='reports'><li><a href='https://www.enginatics.com/reports/blitz-report-custom-reports-converter/'>Blitz Report Custom Reports Converter</a></li><li><a href='https://www.enginatics.com/reports/fa-depreciation-projection/'>FA Depreciation Projection</a></li><li><a href='https://www.enginatics.com/reports/gl-account-analysis/'>GL Account Analysis</a></li><li><a href='https://www.enginatics.com/reports/gl-trial-balance-detail/'>GL Trial Balance - Detail</a></li><li><a href='https://www.enginatics.com/reports/msc-horizontal-plan/'>MSC Horizontal Plan</a></li></ul><p><a href='https://github.com/enginatics/ai-skills/tree/main/plugins/blitz-report-ai-skills/skills/migrate-custom-reports'>View source on GitHub</a></p><h2>Skill contents</h2><p class='files'><a href='#file-skill-md'>SKILL.md</a><a href='#file-build-xml-py'>build_xml.py</a><a href='#file-classify-probe-py'>classify_probe.py</a><a href='#file-field-inventory-py'>field_inventory.py</a><a href='#file-references-fidelity-audit-prompt-md'>references/fidelity-audit-prompt.md</a><a href='#file-references-value-fidelity-md'>references/value-fidelity.md</a><a href='#file-rex-parse-py'>rex_parse.py</a><a href='#file-verify-assignments-py'>verify_assignments.py</a><a href='#file-vs-parse-py'>vs_parse.py</a></p><section id='file-skill-md'><h3 class='fname'>SKILL.md</h3><pre class='md'>## When to use
+<div data-src='https://github.com/enginatics/ai-skills/blob/main/plugins/blitz-report-ai-skills/skills/migrate-custom-reports/'><p class='crumbs'><a href='../'>Blitz Report Development</a> / Migration</p><h1>Migrate Custom Reports</h1><p class='name'>migrate-custom-reports</p><p class='lead'>Phase-2 engagement workflow for migrating a customer&#x27;s gathered custom Oracle EBS reports (the Blitz Report Custom Reports Converter zip output), or Excel4apps Reports Wand workbooks, into Blitz Reports — inventory, extract SQL, classify each report into one of three outcomes (complete map / enhance / new custom build), build/recommend, categorize as &quot;Custom Reports &lt;ABBR&gt;&quot;, and prove each report prints what the original prints (field inventory + value fidelity gate) on the conversion instance.</p><h2>Use</h2><pre><code>/plugin marketplace add enginatics/ai-skills
+/plugin install blitz-report-ai-skills@enginatics</code></pre><p>Then ask Claude for the task, or run:</p><pre><code>/blitz-report-ai-skills:migrate-custom-reports</code></pre><h2>Blitz Reports used</h2><ul class='reports'><li><a href='https://www.enginatics.com/reports/blitz-report-custom-reports-converter/'>Blitz Report Custom Reports Converter</a></li><li><a href='https://www.enginatics.com/reports/fa-depreciation-projection/'>FA Depreciation Projection</a></li><li><a href='https://www.enginatics.com/reports/gl-account-analysis/'>GL Account Analysis</a></li><li><a href='https://www.enginatics.com/reports/gl-trial-balance-detail/'>GL Trial Balance - Detail</a></li><li><a href='https://www.enginatics.com/reports/msc-horizontal-plan/'>MSC Horizontal Plan</a></li></ul><p><a href='https://github.com/enginatics/ai-skills/tree/main/plugins/blitz-report-ai-skills/skills/migrate-custom-reports'>View source on GitHub</a></p><h2>Skill contents</h2><p class='files'><a href='#file-skill-md'>SKILL.md</a><a href='#file-build-xml-py'>build_xml.py</a><a href='#file-classify-probe-py'>classify_probe.py</a><a href='#file-field-inventory-py'>field_inventory.py</a><a href='#file-references-fidelity-audit-prompt-md'>references/fidelity-audit-prompt.md</a><a href='#file-references-value-fidelity-md'>references/value-fidelity.md</a><a href='#file-rex-parse-py'>rex_parse.py</a><a href='#file-verify-assignments-py'>verify_assignments.py</a><a href='#file-vs-parse-py'>vs_parse.py</a><a href='#file-wand-parse-py'>wand_parse.py</a></p><section id='file-skill-md'><h3 class='fname'>SKILL.md</h3><pre class='md'>## When to use
 
 A customer has run the **Blitz Report Custom Reports Converter** Blitz Upload on their instance and handed over the gathered zip (`CONV_&lt;ABBR&gt;_&lt;reqid&gt;_&lt;timestamp&gt;/`). This skill takes that zip and turns each custom report into a recommendation or a built Blitz Report, in a customer-specific category.
+
+A customer replacing Excel4apps Reports Wand often sends only the workbooks: start with *Reports Wand workbooks* in step 1.
 
 Read `custom-reports-migration` skill first — it holds the durable taxonomy, the gathered-folder layout, the gotchas, and the category-naming rule this skill depends on. For the per-report RDF/BIP→Blitz mechanics (SQL consolidation, anchors, assignments, parameter binding), delegate to the `convert-bip-and-rdf-reports-to-blitz` skill.
 
@@ -19,6 +21,7 @@ Read `custom-reports-migration` skill first — it holds the durable taxonomy, t
 `$ARGUMENTS` should contain:
 - The **customer abbreviation** (e.g. `ABC`) — drives the category name `Custom Reports &lt;ABBR&gt;`.
 - The **path to the gathered zip OR an unzipped folder** (e.g. `.../CONV_ABC_72146542_20260527_163231.zip` or the extracted folder). A zip is fine — unzip it first (step 0).
+- For Reports Wand, the **folder with the workbooks**, with or without a gathered zip.
 - Optionally, a single program name to process just one report.
 
 ## Instance
@@ -32,6 +35,10 @@ Run against the **conversion instance** (see `blitz-environment.md` for how to r
 - Read `manifest.txt` and `gather_summary.txt` — list each program, its execution method (P=Reports, I=PL/SQL, Q=SQL*Plus, H=Host, K/J=Java), and which artifacts came through.
 - Note, per program, whether `&lt;PROG&gt;_rdf.xml` is present (rwconverter succeeded) and whether any `&lt;OWNER&gt;.&lt;NAME&gt;.&lt;type&gt;.sql` custom-dependency files exist.
 - **Noetix detection:** a `noetix/_noetix_conversion.txt` marker in an item&#x27;s folder (program type `Noetix View` or `Excel4apps` in the manifest) means this is a **Noetix conversion** — route it through the Noetix path in step 4 (see `custom-reports-migration` skill → &quot;Noetix conversion&quot;). The `noetix/` subfolder holds the recursive `NOETIX_SYS` view/package closure; `&lt;PROG&gt;_wand.sql` (Excel4apps items) holds the consumer report SQL.
+- **Reports Wand workbooks:** `python wand_parse.py &lt;workbook or folder&gt; --out &lt;folder&gt;` reads every `RW_Run_Report` formula and writes `wand_inventory.md` (program, parameters, filters with their operators and input cells, field names, headings, hidden columns, formulas the user added), `wand_calls.json` and `programs.txt`, and prints the program short names separated by semicolons. The inventory takes the place of the field inventory of step 2.
+  1. The workbooks hold no SQL. Ask the customer to run the converter for exactly these programs: Program Type `Excel4apps`, the printed list in Concurrent Program Short Name, all their custom prefixes in Custom Object Prefix. Ask for one output per workbook with its data and the values it was run with; workbooks are often sent with the data deleted. A customer without Blitz Report installed can send the program definitions instead, which hold the SQL but not the views and packages it reads: `FNDLOAD apps/$APPS_PWD 0 Y DOWNLOAD $FND_TOP/patch/115/import/afcpprog.lct &lt;PROG&gt;.ldt PROGRAM CONCURRENT_PROGRAM_NAME=&quot;&lt;PROG&gt;&quot; APPLICATION_SHORT_NAME=&quot;&lt;application&gt;&quot;`, the application being the one the program is registered under (`XXE4ARW` in a standard Wand installation).
+  2. When the zip or the `.ldt` files arrive, run it again with `--gather &lt;folder&gt;`: it reports a program without `&lt;PROG&gt;_wand.sql`, the program&#x27;s own parameters, and workbook fields that are missing from the SQL. Then continue with step 2 per program; a program on `NOETIX_SYS` views follows the Noetix path.
+  3. `.xls` and `.xlsb` files are skipped: save them as `.xlsx` first.
 - **Two-step extract→report detection:** a PL/SQL **wrapper/data-extract program** gathered alongside a BIP/report child (manifest shows e.g. `XX_EXTRACT_WRAPPER|Data Extract|...` next to `XX_EXTRACT_REPORT|BI Publisher|...`), both folders sharing the SAME custom staging-table dependency closure, and the wrapper package spec exposing a conc-program `MAIN` entry + a populate procedure + a submit-child procedure — pair them and plan **ONE combined conversion**, not two (see `custom-reports-migration` skill → &quot;Two-step extract → temp table → report processes&quot;).
 - **🚨 Request the reference outputs NOW, with the scope confirmation:** one output of each original program from the customer&#x27;s system (Excel, CSV or the XML/PDF it produces), with the parameters it was run with and the run time. It is the arbiter of the value fidelity gate (step 6): printed columns, order and headings, row grain, and every value the file lets you recompute. A report without one can still be built, but its delivery email says that the figures are unverified until the customer compares them. Our own earlier Blitz output is never a reference.
 
@@ -99,6 +106,7 @@ an unrecognised customer naming convention is exactly how a customer package goe
 
 - `field_inventory.py &lt;program folder&gt; [&lt;PROG&gt;] [--out &lt;file&gt;]` writes the field inventory of step 2. It reads `_rdf.xml`, `.rex` (through `rex_parse.py`), data templates, RTF layouts and custom package bodies.
 - `rex_parse.py &lt;folder&gt; &lt;PROG&gt;` decodes a `.rex` text export when rwconverter fails, writing each query&#x27;s SQL and the PL/SQL units next to it.
+- `wand_parse.py &lt;workbook or folder&gt; [--gather &lt;CONV folder&gt;] [--out &lt;folder&gt;]` reads Excel4apps Reports Wand workbooks (step 1).
 - `vs_parse.py` (run inside a program&#x27;s folder) prints every gathered value set: validation type, table, id and value columns, where clause. Use it to pick the shared LOV that matches each parameter.
 - `build_xml.py &lt;spec.py&gt; &lt;out.xml&gt;` writes the import XML. The spec defines `CATEGORY` and `REPORTS`, a list of report dicts (`NAME`, `DESCRIPTION`, `SQL` file, `GUID`, `ASSIGNMENTS` = the converter&#x27;s `_assignments.xml`, `PARAMS`, optional `DB_PACKAGE`, and `SHORT_NAME` and `PROGRAM` of the program the report replaces, written as the description&#x27;s last lines `Source:` and `Short Name:`), so one call writes the category deliverable with every report and all assignments; a single report at top level still works. A `PARAMS` row takes name, anchor, sql (omit for a `:bind` anchor), type `LOV`/`LOV Oracle`/`LOV custom`/`Date`/`Char`/`Number`, `lov` or `lov_query`, `required`, `default`, `matching`, `hidden`, and `sub` for a further anchor of the parameter above. A report&#x27;s `TEMPLATES` and `DEFAULT_TEMPLATE` take the keys listed in `template_rows` (columns, pivot, excluded parameters, parameter defaults with their lock, and `WORKBOOK_XML` for a template with an uploaded workbook). Shared LOVs are copied with their fallback payload from the shipped report XMLs (`content/r12/reports` in the Blitz Report repository, or the folder named by the environment variable `BLITZ_CONTENT_DIR`, e.g. `xxen_api.export_report` exports of shipped reports using those LOVs); the build stops when a parameter has other than one display row or an `n=n` anchor is not unique in the SQL. Keep the spec and SQL files next to the category file so a re-issue rebuilds from them. Run this script in place, or set `BLITZ_CONTENT_DIR` for a copy: it finds the shipped reports relative to itself, and a copy stops with `shared LOV not found`.
 - A report cloned from a shipped one (an aging, a trial balance) is built by transforming the shipped XML instead: new GUID, name, description (ending with the `Source:` and `Short Name:` lines), category and assignments, extra columns inserted at the level where their keys are, extra parameters appended. Invoice-level extras go into the detail lexical as `max(x1.col)` so summary mode is untouched.
@@ -330,7 +338,7 @@ def check(rep, sql):
 def template_rows(rep):
     &quot;&quot;&quot;TEMPLATES_ROW per entry of the report&#x27;s TEMPLATES list: NAME, GUID, COLUMNS (ordered column names),
     PIVOT (list of (column, ROW|COLUMN|VALUE|FILTER[, aggregation of a VALUE field, or SUBTOTAL for a ROW or COLUMN field
-    that adds a subtotal line per value in the tabular layout])), optional DYNAMIC_COLUMNS (default N),
+    that adds a subtotal line per value in the tabular layout])), optional DYNAMIC_COLUMNS (Y also lists the columns the template does not name),
     PIVOT_LAYOUT (T = tabular) and REPEAT_LABELS (Y = every row shows all its row field values),
     SHARED (default True: a Site sharing row, so every user of the report can pick it), DISTINCT (Y = one row per distinct
     combination of the template&#x27;s columns), EXCLUDED_PARAMETERS (parameters hidden and not applied when the template is chosen),
@@ -362,7 +370,7 @@ def template_rows(rep):
         if missing:
             raise SystemExit(f&quot;{rep[&#x27;NAME&#x27;]}/{t[&#x27;NAME&#x27;]}: pivot columns not in TEMPLATE_COLUMNS: {sorted(missing)}&quot;)
         pivot = f&quot;\n    &lt;TEMPLATE_PIVOT&gt;\n{chr(10).join(piv)}\n    &lt;/TEMPLATE_PIVOT&gt;&quot; if piv else &quot;&quot;
-        pivot += &quot;&quot;.join(f&quot;\n    &lt;{k}&gt;{t[k]}&lt;/{k}&gt;&quot; for k in (&quot;PIVOT_LAYOUT&quot;, &quot;REPEAT_LABELS&quot;) if t.get(k))
+        pivot += &quot;&quot;.join(f&quot;\n    &lt;{k}&gt;{t[k]}&lt;/{k}&gt;&quot; for k in (&quot;PIVOT_LAYOUT&quot;, &quot;REPEAT_LABELS&quot;) if t.get(k) not in (None, &quot;N&quot;))
         unknown = set(t.get(&quot;EXCLUDED_PARAMETERS&quot;, [])) - {p[&quot;name&quot;] for p in rep[&quot;PARAMS&quot;]}
         if unknown:
             raise SystemExit(f&quot;{rep[&#x27;NAME&#x27;]}/{t[&#x27;NAME&#x27;]}: excluded parameters not in PARAMS: {sorted(unknown)}&quot;)
@@ -374,8 +382,7 @@ def template_rows(rep):
                    &quot;      &lt;LEVEL_VALUE&gt;Site&lt;/LEVEL_VALUE&gt;\n     &lt;/TEMPLATE_SHARING_ROW&gt;\n    &lt;/TEMPLATE_SHARING&gt;&quot;) if t.get(&quot;SHARED&quot;, True) else &quot;&quot;
         out.append(f&quot;&quot;&quot;   &lt;TEMPLATES_ROW&gt;
     &lt;GUID&gt;{t[&#x27;GUID&#x27;]}&lt;/GUID&gt;
-    &lt;TEMPLATE_NAME&gt;{e(t[&#x27;NAME&#x27;])}&lt;/TEMPLATE_NAME&gt;{chr(10) + &#x27;    &lt;DESCRIPTION&gt;&#x27; + e(t[&#x27;DESCRIPTION&#x27;]) + &#x27;&lt;/DESCRIPTION&gt;&#x27; if t.get(&#x27;DESCRIPTION&#x27;) else &#x27;&#x27;}{chr(10) + &#x27;    &lt;DISTINCT_FLAG&gt;Y&lt;/DISTINCT_FLAG&gt;&#x27; if t.get(&#x27;DISTINCT&#x27;) == &#x27;Y&#x27; else &#x27;&#x27;}
-    &lt;DYNAMIC_COLUMNS&gt;{t.get(&#x27;DYNAMIC_COLUMNS&#x27;, &#x27;N&#x27;)}&lt;/DYNAMIC_COLUMNS&gt;
+    &lt;TEMPLATE_NAME&gt;{e(t[&#x27;NAME&#x27;])}&lt;/TEMPLATE_NAME&gt;{chr(10) + &#x27;    &lt;DESCRIPTION&gt;&#x27; + e(t[&#x27;DESCRIPTION&#x27;]) + &#x27;&lt;/DESCRIPTION&gt;&#x27; if t.get(&#x27;DESCRIPTION&#x27;) else &#x27;&#x27;}{chr(10) + &#x27;    &lt;DISTINCT_FLAG&gt;Y&lt;/DISTINCT_FLAG&gt;&#x27; if t.get(&#x27;DISTINCT&#x27;) == &#x27;Y&#x27; else &#x27;&#x27;}{chr(10) + &#x27;    &lt;DYNAMIC_COLUMNS&gt;Y&lt;/DYNAMIC_COLUMNS&gt;&#x27; if t.get(&#x27;DYNAMIC_COLUMNS&#x27;) == &#x27;Y&#x27; else &#x27;&#x27;}
     &lt;OWNER&gt;SYSADMIN&lt;/OWNER&gt;
     &lt;TEMPLATE_COLUMNS&gt;
 {cols}
@@ -1612,7 +1619,328 @@ for f in sorted(glob.glob(&quot;*vs_*.ldt&quot;)):
     print(&quot;==&quot;,re.search(r&#x27;BEGIN VALUE_SET &quot;([^&quot;]+)&quot;&#x27;,t).group(1),&quot;validation&quot;,attr(t,&quot;VALIDATION_TYPE&quot;))
     for k in (&quot;TABLE_NAME&quot;,&quot;ID_COLUMN_NAME&quot;,&quot;VALUE_COLUMN_NAME&quot;,&quot;MEANING_COLUMN_NAME&quot;,&quot;ADDITIONAL_WHERE_CLAUSE&quot;):
         v=attr(t,k)
-        if v: print(&quot;   &quot;,k,&quot;=&quot;,re.sub(r&quot;\s+&quot;,&quot; &quot;,v)[:900])</code></pre></details></section></div>
+        if v: print(&quot;   &quot;,k,&quot;=&quot;,re.sub(r&quot;\s+&quot;,&quot; &quot;,v)[:900])</code></pre></details></section><section id='file-wand-parse-py'><h3 class='fname'>wand_parse.py</h3><details><summary>Show wand_parse.py</summary><pre><code class='language-python'>&quot;&quot;&quot;Inventory of Excel4apps Reports Wand workbooks: python wand_parse.py &lt;workbook or folder&gt; [--gather &lt;CONV folder&gt;] [--out &lt;folder&gt;]
+
+A Wand workbook holds no SQL. Each output sheet is filled by one =RW_Run_Report() formula, which names the concurrent program
+(the report&#x27;s SQL is in that program&#x27;s definition in EBS), its parameters and the filters the workbook adds, and writes into
+the sheet&#x27;s range e4awand_oracle_rw: title, status line (the formula), field names (hidden), one more hidden row, headings, data.
+The inventory is what the converted report has to reproduce; the SQL comes from the converter&#x27;s gather (&lt;PROG&gt;_wand.sql).
+
+Writes to --out (default: a folder wand_inventory next to the input):
+  wand_inventory.md   per call: program, parameters, filters, filter logic, columns with their headings, sheets reading the output
+  wand_calls.json     the same as data
+  programs.txt        SHORT_NAME|title per program, the input of a migration tracker
+and prints the short names as the semicolon separated list the converter&#x27;s Concurrent Program Short Name parameter takes.
+--gather checks every program against the gathered folder: SQL present, parameters of the .ldt, fields missing from the select list.
+A folder of FNDLOAD downloads (&lt;PROG&gt;.ldt, afcpprog.lct) works as well: the SQL is then written to &lt;PROG&gt;_wand.sql from the .ldt.
+&quot;&quot;&quot;
+import argparse
+import json
+import pathlib
+import re
+import sys
+import xml.etree.ElementTree as ET
+import zipfile
+
+M = &quot;{http://schemas.openxmlformats.org/spreadsheetml/2006/main}&quot;
+R = &quot;{http://schemas.openxmlformats.org/officeDocument/2006/relationships}&quot;
+RANGE_NAME = &quot;e4awand_oracle_rw&quot;
+# argument positions of RW_Run_Report, counted from 1
+ARG_PARAMETERS, ARG_FILTERS, ARG_LOGIC, ARG_CAPTION = range(6, 15), range(15, 25), 25, 28
+
+
+def col_number(letters):
+    n = 0
+    for c in letters:
+        n = n * 26 + ord(c) - 64
+    return n
+
+
+def col_letters(n):
+    s = &quot;&quot;
+    while n:
+        n, r = divmod(n - 1, 26)
+        s = chr(65 + r) + s
+    return s
+
+
+class Sheet:
+    def __init__(self, name, state, root, strings):
+        self.name, self.state, self.cells, self.formulas = name, state, {}, {}
+        self.hidden_rows, self.hidden_cols = set(), set()
+        for c in root.iter(M + &quot;col&quot;):
+            if c.get(&quot;hidden&quot;) in (&quot;1&quot;, &quot;true&quot;):
+                self.hidden_cols.update(range(int(c.get(&quot;min&quot;)), int(c.get(&quot;max&quot;)) + 1))
+        for row in root.iter(M + &quot;row&quot;):
+            if row.get(&quot;hidden&quot;) in (&quot;1&quot;, &quot;true&quot;):
+                self.hidden_rows.add(int(row.get(&quot;r&quot;)))
+            for c in row.iter(M + &quot;c&quot;):
+                m = re.match(r&quot;([A-Z]+)(\d+)&quot;, c.get(&quot;r&quot;))
+                key = (int(m[2]), col_number(m[1]))
+                f, v, i = c.find(M + &quot;f&quot;), c.find(M + &quot;v&quot;), c.find(M + &quot;is&quot;)
+                if f is not None and f.text:
+                    self.formulas[key] = f.text
+                if i is not None:
+                    self.cells[key] = &quot;&quot;.join(t.text or &quot;&quot; for t in i.iter(M + &quot;t&quot;))
+                elif v is not None and v.text is not None:
+                    self.cells[key] = strings[int(v.text)] if c.get(&quot;t&quot;) == &quot;s&quot; else v.text
+
+
+def read_workbook(path):
+    z = zipfile.ZipFile(path)
+    names = set(z.namelist())
+    strings = []
+    if &quot;xl/sharedStrings.xml&quot; in names:
+        strings = [&quot;&quot;.join(t.text or &quot;&quot; for t in si.iter(M + &quot;t&quot;)) for si in ET.fromstring(z.read(&quot;xl/sharedStrings.xml&quot;))]
+    targets = {r.get(&quot;Id&quot;): r.get(&quot;Target&quot;) for r in ET.fromstring(z.read(&quot;xl/_rels/workbook.xml.rels&quot;))}
+    root = ET.fromstring(z.read(&quot;xl/workbook.xml&quot;))
+    sheets, ranges = [], {}
+    for s in root.find(M + &quot;sheets&quot;):
+        part = &quot;xl/&quot; + targets[s.get(R + &quot;id&quot;)].replace(&quot;/xl/&quot;, &quot;&quot;)
+        if part.startswith(&quot;xl/worksheets/&quot;) and part in names:
+            sheets.append(Sheet(s.get(&quot;name&quot;), s.get(&quot;state&quot;) or &quot;visible&quot;, ET.fromstring(z.read(part)), strings))
+    for d in root.iter(M + &quot;definedName&quot;):
+        m = re.fullmatch(r&quot;(.+)!\$([A-Z]+)\$(\d+):\$([A-Z]+)\$(\d+)&quot;, d.text or &quot;&quot;)
+        if d.get(&quot;name&quot;) == RANGE_NAME and m:
+            ranges[m[1].strip(&quot;&#x27;&quot;).replace(&quot;&#x27;&#x27;&quot;, &quot;&#x27;&quot;)] = (int(m[3]), col_number(m[2]), int(m[5]), col_number(m[4]))
+    return sheets, ranges
+
+
+def split_args(text):
+    &quot;&quot;&quot;top-level arguments of a function call&#x27;s argument text&quot;&quot;&quot;
+    args, cur, depth, quoted = [], &quot;&quot;, 0, None
+    for c in text:
+        if quoted:
+            quoted = None if c == quoted else quoted
+        elif c in &quot;\&quot;&#x27;&quot;:
+            quoted = c
+        elif c == &quot;(&quot;:
+            depth += 1
+        elif c == &quot;)&quot;:
+            if depth == 0:
+                break
+            depth -= 1
+        elif c == &quot;,&quot; and depth == 0:
+            args.append(cur.strip())
+            cur = &quot;&quot;
+            continue
+        cur += c
+    return args + [cur.strip()]
+
+
+def calls(formula, name):
+    return [split_args(formula[m.end():]) for m in re.finditer(re.escape(name) + r&quot;\(&quot;, formula)]
+
+
+def resolve(arg, sheet, sheets):
+    &quot;&quot;&quot;value, cell and label (the text left of or above the cell) of an argument&quot;&quot;&quot;
+    if not arg:
+        return {&quot;value&quot;: None}
+    if arg.startswith(&#x27;&quot;&#x27;) and arg.endswith(&#x27;&quot;&#x27;):
+        return {&quot;value&quot;: arg[1:-1].replace(&#x27;&quot;&quot;&#x27;, &#x27;&quot;&#x27;)}
+    m = re.fullmatch(r&quot;(?:(&#x27;(?:[^&#x27;]|&#x27;&#x27;)+&#x27;|[\w.]+)!)?\$?([A-Z]{1,3})\$?(\d+)&quot;, arg)
+    if not m:
+        return {&quot;value&quot;: arg}
+    if m[1]:
+        name = m[1].strip(&quot;&#x27;&quot;).replace(&quot;&#x27;&#x27;&quot;, &quot;&#x27;&quot;)
+        sheet = next((s for s in sheets if s.name == name), None)
+        if sheet is None:
+            return {&quot;value&quot;: None, &quot;cell&quot;: arg}
+    row, col = int(m[3]), col_number(m[2])
+    label = next((sheet.cells[(row, c)] for c in range(col - 1, max(col - 4, 0), -1) if sheet.cells.get((row, c), &quot;&quot;).strip()), None) or sheet.cells.get((row - 1, col))
+    return {&quot;value&quot;: sheet.cells.get((row, col)), &quot;cell&quot;: f&quot;{sheet.name}!{m[2]}{m[3]}&quot;, &quot;label&quot;: label.strip().rstrip(&quot;:&quot;) if label else None}
+
+
+def caption_parameters(caption):
+    &quot;&quot;&quot;parameter names and values in the status line the last run wrote: PROG || A=1, B= || WHERE ...&quot;&quot;&quot;
+    parts = [p.strip() for p in (caption or &quot;&quot;).split(&quot;||&quot;)]
+    for p in parts[1:]:
+        if &quot;=&quot; in p and not p.upper().startswith(&quot;WHERE&quot;):
+            return re.findall(r&quot;(?:^|, )([^=,]+)=((?:(?!, [^=,]+=).)*)&quot;, p)
+    return []
+
+
+def parse_call(args, sheet, cell, sheets, ranges):
+    arg = lambda n: args[n - 1] if len(args) &gt;= n else &quot;&quot;
+    target = resolve(arg(4), sheet, sheets)
+    out_name = (target.get(&quot;cell&quot;) or sheet.name + &quot;!A1&quot;).rsplit(&quot;!&quot;, 1)[0]
+    call = {&quot;program&quot;: resolve(arg(1), sheet, sheets)[&quot;value&quot;], &quot;title&quot;: resolve(arg(2), sheet, sheets)[&quot;value&quot;],
+            &quot;formula_cell&quot;: f&quot;{sheet.name}!{col_letters(cell[1])}{cell[0]}&quot;, &quot;output_sheet&quot;: out_name,
+            &quot;status_line&quot;: sheet.cells.get(cell), &quot;parameters&quot;: [], &quot;filters&quot;: [], &quot;columns&quot;: [], &quot;rows&quot;: None}
+    named = caption_parameters(resolve(arg(ARG_CAPTION), sheet, sheets)[&quot;value&quot;])
+    for i, n in enumerate(ARG_PARAMETERS):
+        p = resolve(arg(n), sheet, sheets)
+        if arg(n) or i &lt; len(named):
+            p.update({&quot;position&quot;: i + 1, &quot;name&quot;: named[i][0].strip() if i &lt; len(named) else None})
+            call[&quot;parameters&quot;].append(p)
+    for i, n in enumerate(ARG_FILTERS):
+        for f in calls(arg(n), &quot;RW_Run_Report_Filter&quot;):
+            v = resolve(f[2] if len(f) &gt; 2 else &quot;&quot;, sheet, sheets)
+            v.update({&quot;number&quot;: i + 1, &quot;field&quot;: resolve(f[0], sheet, sheets)[&quot;value&quot;], &quot;operator&quot;: resolve(f[1], sheet, sheets)[&quot;value&quot;] if len(f) &gt; 1 else None})
+            call[&quot;filters&quot;].append(v)
+    call[&quot;filter_logic&quot;] = resolve(arg(ARG_LOGIC), sheet, sheets)[&quot;value&quot;]
+    out = next((s for s in sheets if s.name == out_name), None)
+    if out and out_name in ranges:
+        top, left, bottom, right = ranges[out_name]
+        fields, headings = top + 2, top + 4
+        for c in range(left, right + 1):
+            field, heading = out.cells.get((fields, c)), out.cells.get((headings, c))
+            if field or heading:
+                call[&quot;columns&quot;].append({&quot;column&quot;: col_letters(c), &quot;field&quot;: field, &quot;heading&quot;: heading, &quot;hidden&quot;: c in out.hidden_cols,
+                                        &quot;extra&quot;: out.formulas.get((fields + 1, c)) or out.cells.get((fields + 1, c))})
+        # the range ends one row below the data
+        call[&quot;rows&quot;] = sum(any((r, c) in out.cells for c in range(left, right + 1)) for r in range(headings + 1, bottom + 1))
+        call[&quot;row_range&quot;] = bottom - headings - 1
+        call[&quot;added_formulas&quot;] = [f&quot;{col_letters(c)}{r}: {t[:120]}&quot; for (r, c), t in sorted(out.formulas.items()) if &quot;RW_Run_Report&quot; not in t][:20]
+    call[&quot;readers&quot;] = sorted({s.name for s in sheets if s.name != out_name for t in s.formulas.values()
+                              if &quot;RW_Run_Report&quot; not in t and (out_name + &quot;!&quot; in t or f&quot;&#x27;{out_name}&#x27;!&quot; in t)})
+    return call
+
+
+def select_list(sql):
+    &quot;&quot;&quot;aliases and column names of the outermost select list, compared without case, blanks and underscores&quot;&quot;&quot;
+    m = re.search(r&quot;\bselect\b(.*)&quot;, sql, re.I | re.S)
+    names, depth, item = set(), 0, &quot;&quot;
+    for t in re.findall(r&quot;&#x27;(?:[^&#x27;]|&#x27;&#x27;)*&#x27;|\&quot;[^\&quot;]*\&quot;|[(),]|[\w$#.]+|\s+|.&quot;, m[1] if m else &quot;&quot;, re.S):
+        if depth == 0 and (t == &quot;,&quot; or t.lower() == &quot;from&quot;):
+            last = re.search(r&quot;\&quot;([^\&quot;]*)\&quot;\s*$|([\w$#]+)\s*$&quot;, item)
+            if last:
+                names.add(fold(last[1] or last[2]))
+            item = &quot;&quot;
+            if t != &quot;,&quot;:
+                break
+            continue
+        depth += {&quot;(&quot;: 1, &quot;)&quot;: -1}.get(t, 0)
+        item += t
+    return names
+
+
+def fold(name):
+    return re.sub(r&quot;[\s_]&quot;, &quot;&quot;, name or &quot;&quot;).lower()
+
+
+def ldt_segments(path):
+    &quot;&quot;&quot;parameters of an afcpprog.lct download as {sequence: (prompt, default value)}&quot;&quot;&quot;
+    text = path.read_text(encoding=&quot;utf-8&quot;, errors=&quot;replace&quot;).replace(&quot;\r\n&quot;, &quot;\n&quot;)
+    string = r&#x27;&quot;((?:[^&quot;\\]|\\.)*)&quot;&#x27;
+    unescape = {&quot;n&quot;: &quot;\n&quot;, &quot;t&quot;: &quot;\t&quot;, &quot;\n&quot;: &quot;&quot;}
+    segments = {}
+    for block in re.findall(r&quot;BEGIN DFF_SEGMENT .*?END DFF_SEGMENT&quot;, text, re.S):
+        values = {k: re.sub(r&quot;\\(.)&quot;, lambda m: unescape.get(m[1], m[1]), v, flags=re.S)
+                  for k, v in re.findall(r&quot;^\s*(COLUMN_SEQ_NUM|FORM_LEFT_PROMPT|DEFAULT_VALUE)\s*=\s*&quot; + string, block, re.S | re.M)}
+        segments[int(values[&quot;COLUMN_SEQ_NUM&quot;])] = values.get(&quot;FORM_LEFT_PROMPT&quot;, &quot;&quot;), values.get(&quot;DEFAULT_VALUE&quot;, &quot;&quot;)
+    return segments
+
+
+def check_gather(call, gather):
+    folder = gather / (call[&quot;program&quot;] or &quot;&quot;)
+    if not folder.is_dir():
+        folder = gather
+    sql, ldt = folder / f&quot;{call[&#x27;program&#x27;]}_wand.sql&quot;, folder / f&quot;{call[&#x27;program&#x27;]}.ldt&quot;
+    segments = ldt_segments(ldt) if ldt.is_file() else {}
+    source = &quot;gathered&quot;
+    if not sql.is_file():
+        text = &quot;&quot;.join(v for n, (_, v) in sorted(segments.items()) if 900 &lt;= n &lt;= 998)
+        if text:
+            sql.write_text(text, encoding=&quot;utf-8&quot;)
+            source = &quot;written from the .ldt&quot;
+    out = [f&quot;SQL: {source}, {sql.stat().st_size} bytes&quot; if sql.is_file() else &quot;SQL: NOT gathered&quot;]
+    if segments:
+        out.append(&quot;Parameters in the .ldt: &quot; + (&quot;, &quot;.join(p for n, (p, _) in sorted(segments.items()) if n &lt; 900) or &quot;none&quot;))
+    if sql.is_file():
+        names = select_list(sql.read_text(encoding=&quot;utf-8&quot;, errors=&quot;replace&quot;))
+        used = {c[&quot;field&quot;] for c in call[&quot;columns&quot;] if c[&quot;field&quot;]} | {f[&quot;field&quot;] for f in call[&quot;filters&quot;] if f[&quot;field&quot;]}
+        missing = sorted(u for u in used if fold(u) not in names)
+        out.append(&quot;Workbook fields not in the select list: &quot; + (&quot;, &quot;.join(missing) or &quot;none&quot;))
+    return out
+
+
+def cell_text(v):
+    return &quot;&quot; if v is None else str(v).replace(&quot;|&quot;, &quot;\\|&quot;).replace(&quot;\n&quot;, &quot; &quot;)
+
+
+def markdown(workbooks):
+    out = [&quot;# Reports Wand workbook inventory&quot;, &quot;&quot;]
+    for w in workbooks:
+        out += [f&quot;## {w[&#x27;workbook&#x27;]}&quot;, &quot;&quot;]
+        for c in w[&quot;calls&quot;]:
+            out += [f&quot;### {c[&#x27;output_sheet&#x27;]}: {c[&#x27;program&#x27;]}&quot;, &quot;&quot;, f&quot;- Title: {c[&#x27;title&#x27;]}&quot;, f&quot;- Formula: {c[&#x27;formula_cell&#x27;]}&quot;, f&quot;- Status line: `{(c[&#x27;status_line&#x27;] or &#x27;&#x27;).strip()}`&quot;,
+                    f&quot;- Rows in the workbook: {c[&#x27;rows&#x27;]} (range for {c.get(&#x27;row_range&#x27;)})&quot;]
+            out += [f&quot;- Read by sheets: {&#x27;, &#x27;.join(c[&#x27;readers&#x27;])}&quot;] if c[&quot;readers&quot;] else []
+            out += [f&quot;- {g}&quot; for g in c.get(&quot;gather&quot;, [])] + [&quot;&quot;]
+            if c[&quot;parameters&quot;]:
+                out += [&quot;| Parameter | Name | Label | Cell | Value |&quot;, &quot;|---|---|---|---|---|&quot;]
+                out += [f&quot;| {p[&#x27;position&#x27;]} | {cell_text(p.get(&#x27;name&#x27;))} | {cell_text(p.get(&#x27;label&#x27;))} | {cell_text(p.get(&#x27;cell&#x27;))} | {cell_text(p.get(&#x27;value&#x27;))} |&quot; for p in c[&quot;parameters&quot;]] + [&quot;&quot;]
+            if c[&quot;filters&quot;]:
+                out += [&quot;| Filter | Field | Operator | Value | Cell | Label |&quot;, &quot;|---|---|---|---|---|---|&quot;]
+                out += [f&quot;| {f[&#x27;number&#x27;]} | {cell_text(f[&#x27;field&#x27;])} | {cell_text(f[&#x27;operator&#x27;])} | {cell_text(f.get(&#x27;value&#x27;))} | {cell_text(f.get(&#x27;cell&#x27;))} | {cell_text(f.get(&#x27;label&#x27;))} |&quot; for f in c[&quot;filters&quot;]]
+                out += [&quot;&quot;, f&quot;Filter logic: {c[&#x27;filter_logic&#x27;] or &#x27;all filters (AND)&#x27;}&quot;, &quot;&quot;]
+            if c[&quot;columns&quot;]:
+                out += [&quot;| Column | Field | Heading | Hidden | Row below the field names |&quot;, &quot;|---|---|---|---|---|&quot;]
+                out += [f&quot;| {x[&#x27;column&#x27;]} | {cell_text(x[&#x27;field&#x27;])} | {cell_text(x[&#x27;heading&#x27;])} | {&#x27;Yes&#x27; if x[&#x27;hidden&#x27;] else &#x27;&#x27;} | {cell_text(x[&#x27;extra&#x27;])} |&quot; for x in c[&quot;columns&quot;]] + [&quot;&quot;]
+            if c.get(&quot;added_formulas&quot;):
+                out += [&quot;Formulas the user added on the output sheet:&quot;, &quot;&quot;] + [f&quot;- `{f}`&quot; for f in c[&quot;added_formulas&quot;]] + [&quot;&quot;]
+        if w[&quot;other_sheets&quot;]:
+            out += [f&quot;Other sheets: {&#x27;, &#x27;.join(w[&#x27;other_sheets&#x27;])}&quot;, &quot;&quot;]
+    return &quot;\n&quot;.join(out)
+
+
+def main():
+    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    a.add_argument(&quot;source&quot;, type=pathlib.Path)
+    a.add_argument(&quot;--gather&quot;, type=pathlib.Path)
+    a.add_argument(&quot;--out&quot;, type=pathlib.Path)
+    a = a.parse_args()
+    files = sorted(p for p in a.source.rglob(&quot;*&quot;) if p.is_file() and not p.name.startswith(&quot;~$&quot;)) if a.source.is_dir() else [a.source]
+    workbooks, skipped = [], []
+    for f in files:
+        if f.suffix.lower() in (&quot;.xls&quot;, &quot;.xlsb&quot;):
+            skipped.append(f&quot;{f.name}: save it as .xlsx first&quot;)
+        if f.suffix.lower() not in (&quot;.xlsx&quot;, &quot;.xlsm&quot;):
+            continue
+        sheets, ranges = read_workbook(f)
+        found = [parse_call(args, s, cell, sheets, ranges) for s in sheets for cell, t in sorted(s.formulas.items()) for args in calls(t, &quot;RW_Run_Report&quot;)]
+        # an output range without its formula (replaced by its value): the status line still names the program, parameters and filters
+        for name in sorted(set(ranges) - {c[&quot;output_sheet&quot;] for c in found}):
+            sheet, (top, left, _, _) = next(s for s in sheets if s.name == name), ranges[name]
+            status = sheet.cells.get((top + 1, left), &quot;&quot;)
+            if &quot;||&quot; not in status:
+                skipped.append(f&quot;{f.name}: sheet {name} holds Reports Wand output, but neither the formula nor the status line that names its program&quot;)
+                continue
+            call = parse_call([f&#x27;&quot;{status.split(&quot;||&quot;)[0].strip()}&quot;&#x27;, f&#x27;&quot;{sheet.cells.get((top, left), &quot;&quot;)}&quot;&#x27;, &quot;&quot;, &quot;A1&quot;], sheet, (top + 1, left), sheets, ranges)
+            call[&quot;parameters&quot;] = [{&quot;position&quot;: i, &quot;name&quot;: n.strip(), &quot;value&quot;: v} for i, (n, v) in enumerate(caption_parameters(status), 1)]
+            call[&quot;formula_cell&quot;] += &quot; (formula replaced by its value, filters only in the status line)&quot;
+            found.append(call)
+        if not found:
+            skipped.append(f&quot;{f.name}: no Reports Wand output&quot;)
+            continue
+        if a.gather:
+            for c in found:
+                c[&quot;gather&quot;] = check_gather(c, a.gather)
+        workbooks.append({&quot;workbook&quot;: f.name, &quot;calls&quot;: found, &quot;other_sheets&quot;: [s.name + (&quot; (hidden)&quot; if s.state != &quot;visible&quot; else &quot;&quot;) for s in sheets if s.name not in {c[&quot;output_sheet&quot;] for c in found}]})
+    out = a.out or (a.source if a.source.is_dir() else a.source.parent) / &quot;wand_inventory&quot;
+    out.mkdir(parents=True, exist_ok=True)
+    programs = {}
+    for w in workbooks:
+        for c in w[&quot;calls&quot;]:
+            programs.setdefault(c[&quot;program&quot;], c[&quot;title&quot;])
+    (out / &quot;wand_inventory.md&quot;).write_text(markdown(workbooks), encoding=&quot;utf-8&quot;)
+    (out / &quot;wand_calls.json&quot;).write_text(json.dumps(workbooks, indent=1, ensure_ascii=False), encoding=&quot;utf-8&quot;)
+    (out / &quot;programs.txt&quot;).write_text(&quot;&quot;.join(f&quot;{p}|{t}\n&quot; for p, t in programs.items()), encoding=&quot;utf-8&quot;)
+    for w in workbooks:
+        for c in w[&quot;calls&quot;]:
+            print(f&quot;{w[&#x27;workbook&#x27;]} | {c[&#x27;output_sheet&#x27;]} | {c[&#x27;program&#x27;]} | {len(c[&#x27;parameters&#x27;])} parameters, {len(c[&#x27;filters&#x27;])} filters, {len(c[&#x27;columns&#x27;])} columns, {c[&#x27;rows&#x27;]} rows&quot;)
+            for g in c.get(&quot;gather&quot;, []):
+                print(&quot;  &quot; + g)
+    for s in skipped:
+        print(&quot;SKIPPED &quot; + s)
+    print(f&quot;\nConcurrent Program Short Name for the converter ({len(programs)} programs):\n&quot; + &quot;;&quot;.join(programs))
+    print(f&quot;\nwrote {out}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    sys.stdout.reconfigure(encoding=&quot;utf-8&quot;)
+    main()</code></pre></details></section></div>
 </main>
 <footer><div class="in">Enginatics AI skills for Oracle E-Business Suite and <a href="https://www.enginatics.com/">Blitz Report</a>. Feedback: <a href="mailto:support@enginatics.com">support@enginatics.com</a></div></footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script><script src="../../assets/site.js"></script></body></html>

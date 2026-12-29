@@ -37,7 +37,7 @@
     "title": "Migrate Custom Reports",
     "type": "development",
     "category": "Migration",
-    "description": "Phase-2 engagement workflow for migrating a customer's gathered custom Oracle EBS reports (the Blitz Report Custom Reports Converter zip output) into Blitz Reports \u2014 inventory, extract SQL, classify each report into one of three outcomes (complete map / enhance / new custom build), build/recommend, categorize as \"Custom Reports <ABBR>\", and prove each report prints what the original prints (field inventory + value fidelity gate) on the conversion instance.",
+    "description": "Phase-2 engagement workflow for migrating a customer's gathered custom Oracle EBS reports (the Blitz Report Custom Reports Converter zip output), or Excel4apps Reports Wand workbooks, into Blitz Reports \u2014 inventory, extract SQL, classify each report into one of three outcomes (complete map / enhance / new custom build), build/recommend, categorize as \"Custom Reports <ABBR>\", and prove each report prints what the original prints (field inventory + value fidelity gate) on the conversion instance.",
     "reports": [
       "Blitz Report Custom Reports Converter",
       "FA Depreciation Projection",
