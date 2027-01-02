@@ -536,6 +536,7 @@ The full text of the rules listed in `coding-standards` skill, under the same nu
     -- Good (the message the Cost Import itself writes):
     message_:=substrb(fnd_message.get_string(&#x27;BOM&#x27;,&#x27;CST_CANT_INSERT&#x27;),1,240);
     ```
+    - Read the text of a seeded message on the 12.2 instance as well before using it: Oracle reuses message names. `FND_ROWS_DELETED` (`FND`) is the number of deleted records on 12.1.3 and `Selected view instances have been deleted successfully` on 12.2; use `AR_ROWS_DELETED` (`AR`, token `NUM_ROWS`) for deleted rows.
 
 33. **Only one space between column expression and alias**
     - No alignment padding with multiple spaces

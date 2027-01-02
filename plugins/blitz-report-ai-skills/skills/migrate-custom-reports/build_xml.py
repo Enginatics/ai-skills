@@ -165,7 +165,9 @@ def template_rows(rep):
     xxen_api.export_report(<id>,null,null,null,'Y') export, taken after xxen_report.upload_excel_template registered the workbook).
     A layout on a NEW report ships inside its definition; the standalone template file is only for a shipped report."""
     out = []
+    stored = lambda c: c.upper() if re.fullmatch(r"[a-z][a-z0-9_$#]*", c) else c  # an unquoted alias is stored in upper case, a name that differs in case drops the column
     for t in rep.get("TEMPLATES", []):
+        t = {**t, "COLUMNS": [stored(c) for c in t["COLUMNS"]], "PIVOT": [(stored(r[0]), *r[1:]) for r in t.get("PIVOT", [])]}
         unknown = {d[0] for d in t.get("PARAMETER_DEFAULTS", [])} - {p["name"] for p in rep["PARAMS"]}
         if unknown:
             raise SystemExit(f"{rep['NAME']}/{t['NAME']}: parameter defaults not in PARAMS: {sorted(unknown)}")

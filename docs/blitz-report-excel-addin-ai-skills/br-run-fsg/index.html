@@ -48,7 +48,10 @@ An IFRS 18 statement of profit or loss (its categories, operating profit and IFR
 5. **Refresh.** `=br_fsg_refresh_external(&quot;&lt;Sheet name&gt;&quot;)` (the same two operations): the status
    reads `DONE: &lt;n&gt; value(s) refreshed` and names any cell still without an answer; fix those cells
    and refresh again.
-6. **Read and answer** from the cells. Never compute a balance yourself or invent one.
+6. **Read and answer** from the cells. Never compute a balance yourself or invent one. End the
+   answer with two short lines: *Source* - ledger, period, currency, amount type, actual or budget,
+   and the statement sheet; *Not verified* - a cell without an answer, a total you did not tie to a
+   second figure, a cause you inferred without drilling. Write `nothing open` only when none applies.
 7. **Explain a number** on request: `=br_fsg_drill_external(&quot;&lt;cell&gt;&quot;,&quot;Journals&quot;,&quot;&lt;Sheet name&gt;&quot;)`
    puts the journal lines behind it on a new sheet; drill on to the subledger, and from there to the
    documents: follow the links the drill sheet carries where the site defined them, else run a

@@ -128,6 +128,8 @@ Verify every suspect object/column against the 11i dictionary (`all_tab_columns`
 | `gl_ledgers` / `<alias>.ledger_id` on GL tables | `xxen_gl_ledgers_v` compat view (`sql/extensions/XXEN_GL_LEDGERS_V_11i.sql`) / `set_of_books_id` |
 | `xxen_util.meaning(code,'<FA lookup type>',140)` | returns null on 11i, where FA lookups live in `fa_lookups_b`/`fa_lookups_tl` rather than `fnd_lookup_values`: join `fa_lookups` (`fl.lookup_type='ASSET TYPE'`) in dual-use FA content, as the shipped FA reports do |
 | GL data access sets (`gl_access_set_norm_assign_v`, `GL_ACCESS_SET_ID` profile) | one SOB per responsibility: `GL_SET_OF_BKS_ID` profile |
+| `fnd_documents_tl.title`, `fnd_documents.url` | not there: users identify a document by `fnd_documents_tl.description` (255 bytes), and the address of a web page document is in `fnd_documents_tl.file_name` |
+| message `FND_ROWS_DELETED` | not seeded: `AM_PARAMREGSTRY_DELETE_CONFIRM` (`Record(s) have been deleted successfully.`), on both releases |
 | `ap_suppliers` / `ap_supplier_sites_all` | `po_vendors` / `po_vendor_sites_all` (`vendor_id`/`vendor_site_id` match) |
 | R12 CE bank model (`ce_bank_accounts`, `ce_bank_acct_uses_all`, `ce_bank_branches_v`) | `ap_bank_accounts_all` / `ap_bank_branches` (`ar_receipt_method_accounts_all` carries `bank_account_id` directly; `inactive_date` not `end_date`) |
 | EBTax `zx_*` (rates, exemptions, regimes) | `ar_vat_tax` for tax codes; `ra_tax_exemptions_all` for exemptions; lookups `ZX_EXEMPTION_CONTROL`→`TAX_CONTROL_FLAG` (app 222), `ZX_EXEMPTION_REASON_CODE`→`TAX_REASON` (222) |
@@ -289,6 +291,10 @@ Equivalence-testing an ` 11i` twin needs a substitution, because neither instanc
 Oracle evaluates every analytic function that shares one `over (partition by ...)` and `within group (order by ...)` in a single WINDOW SORT, and on 11.2 and 12.1 that sort rejects the 16th `listagg` whatever the data volume (15 pass; a listagg with a different `order by` lands in its own sort and does not count). 12.2+ has no such limit, so a 19c instance never shows it.
 
 Write such a merge as aggregate `listagg(...) within group (order by ...)` with `group by` on the constant columns instead of `select distinct` over analytic listaggs; 30 aggregate listaggs run on 11.2. A pre-12.2 database (a 12.2.4 instance, 11.2.0.4) is the only proof; the equivalence proof is the byte-identical output of the two shapes on the development instance.
+
+### An `unpivot` over hundreds of columns takes a minute to parse on 11.2
+
+An `unpivot` of the 998 columns of `xxen_upload_data` hard-parses for 54 s on 11.2.0.4 and in 0.03 s on 19c, once per statement in the shared pool, so only the first run after a database start shows it. Select the columns and read them in a loop with `dbms_sql.column_value` (0.02 s on both).
 
 ## The 11i apps tier runs SQL*Plus 8.0.6 and an old FNDLOAD
 

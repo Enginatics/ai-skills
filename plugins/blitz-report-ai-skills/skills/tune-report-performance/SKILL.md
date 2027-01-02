@@ -97,7 +97,7 @@ Common performance killers in Blitz Reports:
    - This makes Oracle skip the CTE entirely when the parameter is null
 
 2. **Expensive Oracle views in CTEs**
-   - `ce_bank_branches_v` — joins many internal tables, very expensive
+   - `ce_bank_branches_v` — joins many internal tables, very expensive. A join on bank and branch can evaluate every bank branch per row, since the branch predicate is applied only after the view is built and `push_pred` is ignored there. Select the column in a scalar subquery of its own (`where ieba.bank_id=cbbv.bank_party_id and ieba.branch_id=cbbv.branch_party_id and rownum=1`)
    - `ap_supplier_sites_all` with DFF columns
    - Fix: Ensure these are gated by parameters
 

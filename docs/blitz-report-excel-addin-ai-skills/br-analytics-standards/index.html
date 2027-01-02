@@ -97,6 +97,14 @@ to `br-ap-close-readiness` and the other close checks), each sub-skill must foll
 pipeline. The orchestrator must not insert extra read calls between sub-skill invocations
 to inspect their output — read the return values from the sub-skill&#x27;s final JS call instead.
 
+## Rule 9 — Every result names its source and what was not verified
+The closing message of every analysis ends with the *Source* and *Not verified* lines of
+br-run-reports (workflow step 6), and the summary sheet carries the same two lines at its foot,
+written in the call that writes the sheet. For an analysis, *Not verified* also names:
+- an anchor (Rule 7) that did not tie, with the difference;
+- a threshold or assumption of the skill that the user has not confirmed;
+- a check that was skipped, failed or returned no rows - it is not a pass.
+
 ## Quick reference — permitted call counts per pipeline step
 
 | Step type | Max calls |

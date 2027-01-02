@@ -347,7 +347,9 @@ def template_rows(rep):
     xxen_api.export_report(&lt;id&gt;,null,null,null,&#x27;Y&#x27;) export, taken after xxen_report.upload_excel_template registered the workbook).
     A layout on a NEW report ships inside its definition; the standalone template file is only for a shipped report.&quot;&quot;&quot;
     out = []
+    stored = lambda c: c.upper() if re.fullmatch(r&quot;[a-z][a-z0-9_$#]*&quot;, c) else c  # an unquoted alias is stored in upper case, a name that differs in case drops the column
     for t in rep.get(&quot;TEMPLATES&quot;, []):
+        t = {**t, &quot;COLUMNS&quot;: [stored(c) for c in t[&quot;COLUMNS&quot;]], &quot;PIVOT&quot;: [(stored(r[0]), *r[1:]) for r in t.get(&quot;PIVOT&quot;, [])]}
         unknown = {d[0] for d in t.get(&quot;PARAMETER_DEFAULTS&quot;, [])} - {p[&quot;name&quot;] for p in rep[&quot;PARAMS&quot;]}
         if unknown:
             raise SystemExit(f&quot;{rep[&#x27;NAME&#x27;]}/{t[&#x27;NAME&#x27;]}: parameter defaults not in PARAMS: {sorted(unknown)}&quot;)
@@ -1309,7 +1311,7 @@ The gate applies to the first delivery and to every correction. Record each resu
    - Every relation the file lets you recompute holds on every row: totals equal their components, FC equals IC times rate, ages equal as-of minus due date, bucket sums equal outstanding.
    - Row grain matches: one row per what the ERP prints one row for, with the same row order.
 4. **Old against new** (a correction of a delivered report): every column the change does not intend to alter has 0 differences, rows joined on the report&#x27;s key, and `minus` both ways on the key set (skeleton B). A performance rewrite that replaces correlated sub-queries with aggregates is also checked sub-query by sub-query: each aggregate&#x27;s key must equal the sub-query&#x27;s correlation, outer-join `(+)` predicates included, because the instance may hold no row that exercises the difference (an adjustment on an invoice with several instalments).
-5. **Full-fetch cost.** Fetch every output column of old and new over the same window, twice, and report elapsed seconds and buffer gets per row from the second run (skeleton C). A `count(*)` is not a measurement, because Oracle prunes the columns it does not reference. A new column that multiplies the cost is tuned before delivery.
+5. **Full-fetch cost.** Fetch every output column of old and new over the same window, twice, and report elapsed seconds and buffer gets per row from the second run (skeleton C). A `count(*)` is not a measurement, because Oracle prunes the columns it does not reference. A new column that multiplies the cost is tuned before delivery. Fill a stand-in for a customer table to a realistic volume (several hundred thousand rows) before you measure or read the plan: a view on a nearly empty table that is evaluated once per row costs nothing there, and scans the whole table per row at the customer. Read `Starts` and `Buffers` per plan line (`statistics_level=all`, `dbms_xplan.display_cursor(...,&#x27;ALLSTATS LAST&#x27;)`) with test rows that reach the join. A table without a usable index is read once per run with `no_push_pred(&lt;view&gt;) use_hash(&lt;view&gt;)` in the query block that joins the view.
 6. **Independent audit** before the first delivery: a second agent, given only the original&#x27;s files and the Blitz XML, lists every item and its verdict (`fidelity-audit-prompt.md`). Every DIFFERENT or MISSING is fixed or answered from the source before the file goes out.
 
 ## Edge behaviour the original prints
